@@ -111,6 +111,26 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/profile" className="text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]">
+                  Member Profile &amp; Feed
+                </Link>
+              </li>
+              <li>
+                <Link href="/bookmarks" className="text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]">
+                  Bookmarks &amp; History
+                </Link>
+              </li>
+              <li>
+                <Link href="/notifications" className="text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]">
+                  Notifications
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]">
+                  Sign In / Register
+                </Link>
+              </li>
+              <li>
                 <Link href="/design-system" className="text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]">
                   Visual Design System
                 </Link>

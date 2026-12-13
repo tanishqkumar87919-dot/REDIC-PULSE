@@ -29,5 +29,10 @@ export const SITE_CONFIG = {
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
     { label: 'Newsletter', href: '/newsletter' },
+    { label: 'Member Profile', href: '/profile' },
+    { label: 'Saved Bookmarks', href: '/bookmarks' },
+    { label: 'Notifications', href: '/notifications' },
+    { label: 'Sign In', href: '/login' },
+    { label: 'Register', href: '/register' },
   ],
 } as const;

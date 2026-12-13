@@ -10,7 +10,16 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { apiRequest } from '@/lib/api/client';
-import { canPublishContent, type AdminSectionKey, type PlatformRoleSlug } from '@/lib/auth/rbac';
+import {
+  CANONICAL_PLATFORM_ROLES,
+  ROLE_DISPLAY_LABELS,
+  canAssignRole,
+  canPublishContent,
+  isAdminRole,
+  parseRawPlatformRole,
+  type AdminSectionKey,
+  type PlatformRoleSlug,
+} from '@/lib/auth/rbac';
 import type { AdminTableRow } from '@/lib/data/admin-queries';
 
 const STATUS_BADGE: Record<string, 'positive' | 'warning' | 'neutral' | 'negative' | 'electric'> = {
@@ -531,20 +540,66 @@ export function AdminModuleClient({
                           </Button>
                         ) : null}
 
-                        {section === 'users' && actorRole === 'admin' ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              requestRoleToggle(
-                                row,
-                                row.slugOrKey === 'editor' ? 'analyst' : 'editor'
-                              )
-                            }
-                          >
-                            Toggle Editor/Analyst
-                          </Button>
+                        {section === 'users' && isAdminRole(actorRole) ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <select
+                              aria-label={`Assign RBAC role for ${row.subtitle}`}
+                              value={parseRawPlatformRole(row.slugOrKey)}
+                              onChange={(e) => {
+                                const chosen = e.target.value as PlatformRoleSlug;
+                                requestRoleToggle(row, chosen);
+                              }}
+                              className="h-8 rounded-md border border-[var(--rp-border-strong)] bg-[var(--rp-bg-canvas)] px-2 font-mono text-xs text-[var(--rp-text-primary)]"
+                            >
+                              {CANONICAL_PLATFORM_ROLES.map((rSlug) => (
+                                <option
+                                  key={rSlug}
+                                  value={rSlug}
+                                  disabled={
+                                    !canAssignRole(
+                                      actorRole,
+                                      rSlug,
+                                      parseRawPlatformRole(row.slugOrKey)
+                                    )
+                                  }
+                                >
+                                  {ROLE_DISPLAY_LABELS[rSlug]}
+                                </option>
+                              ))}
+                            </select>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const nextActive = row.status !== 'active';
+                                setConfirmState({
+                                  open: true,
+                                  title: `${nextActive ? 'Activate' : 'Suspend'} user account?`,
+                                  description: `${nextActive ? 'Restore access for' : 'Suspend'} ${row.subtitle}.`,
+                                  confirmLabel: nextActive ? 'Activate' : 'Suspend',
+                                  destructive: !nextActive,
+                                  action: async () => {
+                                    await apiRequest('/api/admin/records', {
+                                      method: 'PATCH',
+                                      body: {
+                                        section: 'users',
+                                        id: row.id,
+                                        isActive: nextActive,
+                                      },
+                                    });
+                                    setActionFeedback({
+                                      type: 'success',
+                                      text: `${nextActive ? 'Activated' : 'Suspended'} ${row.subtitle}.`,
+                                    });
+                                    await reloadRows();
+                                  },
+                                });
+                              }}
+                            >
+                              {row.status === 'active' ? 'Suspend' : 'Activate'}
+                            </Button>
+                          </div>
                         ) : null}
 
                         {PUBLISH_SECTIONS.has(section) && canPublish ? (

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { MemberHeaderControls } from '@/components/layout/MemberHeaderControls';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Container } from '@/components/ui/Container';
 import { SITE_CONFIG } from '@/config/site';
@@ -84,12 +85,7 @@ export function SiteHeader() {
 
           <ThemeToggle />
 
-          <Link
-            href="/newsletter"
-            className="hidden rounded-md border border-[var(--rp-accent)] bg-[var(--rp-accent)] px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--rp-accent-hover)] xl:inline-flex"
-          >
-            Subscribe
-          </Link>
+          <MemberHeaderControls />
 
           <button
             type="button"

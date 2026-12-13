@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleRichContent } from '@/components/cms/ArticleRichContent';
 import { ResearchChartsView } from '@/components/research/ResearchChartsView';
+import { ReadingHistoryBeacon } from '@/components/user/ReadingHistoryBeacon';
+import { SaveBookmarkButton } from '@/components/user/SaveBookmarkButton';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getResearchReportBySlug } from '@/lib/data/queries';
 import { formatShortDate } from '@/lib/utils/date';
 
@@ -41,8 +44,17 @@ export default async function ResearchReportDetailPage({
     notFound();
   }
 
+  const engagement = await getViewerEngagementState({
+    researchReportId: report.id,
+  });
+
   return (
     <Container className="space-y-10 py-12 sm:py-16">
+      <ReadingHistoryBeacon
+        targetType="report"
+        targetId={report.id}
+        enabled={engagement.signedIn && !report.isSample}
+      />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--rp-text-muted)]">
         <Link href="/research" className="text-[var(--rp-accent-ink)] hover:underline">
           ← All Research Reports
@@ -87,7 +99,7 @@ export default async function ResearchReportDetailPage({
           <strong>Factual vs Forecast Disclosure:</strong> {report.forecastNotice}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-start gap-3 pt-1">
           {report.hasPdfAsset ? (
             <Button href={`/api/research/${report.slug}/pdf`} variant="primary" size="md">
               Download Verified PDF →
@@ -100,6 +112,13 @@ export default async function ResearchReportDetailPage({
           <Button href={`/future/${report.researchCategory}`} variant="outline" size="md">
             Open 9-Section {report.sectorLabel} Dossier →
           </Button>
+          <SaveBookmarkButton
+            targetType="report"
+            targetId={report.id}
+            isSample={report.isSample}
+            signedIn={engagement.signedIn}
+            initialSaved={engagement.saved}
+          />
         </div>
       </header>
 

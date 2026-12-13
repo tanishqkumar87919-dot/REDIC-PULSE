@@ -66,7 +66,10 @@ export interface Database {
           email: string;
           full_name: string | null;
           bio: string | null;
+          organization: string | null;
+          job_title: string | null;
           avatar_storage_path: string | null;
+          email_verified_at: string | null;
           is_active: boolean;
           last_seen_at: string | null;
           created_at: string;
@@ -78,7 +81,10 @@ export interface Database {
           email: string;
           full_name?: string | null;
           bio?: string | null;
+          organization?: string | null;
+          job_title?: string | null;
           avatar_storage_path?: string | null;
+          email_verified_at?: string | null;
           is_active?: boolean;
           last_seen_at?: string | null;
           created_at?: string;
@@ -89,7 +95,10 @@ export interface Database {
           email?: string;
           full_name?: string | null;
           bio?: string | null;
+          organization?: string | null;
+          job_title?: string | null;
           avatar_storage_path?: string | null;
+          email_verified_at?: string | null;
           is_active?: boolean;
           last_seen_at?: string | null;
           updated_at?: string;
@@ -975,6 +984,52 @@ export interface Database {
         Update: {
           is_read?: boolean;
           read_at?: string | null;
+        };
+        Relationships: TableRelationship[];
+      };
+      user_category_follows: {
+        Row: {
+          id: string;
+          user_id: string;
+          category_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          category_id: string;
+          created_at?: string;
+        };
+        Update: {
+          category_id?: string;
+        };
+        Relationships: TableRelationship[];
+      };
+      reading_history: {
+        Row: {
+          id: string;
+          user_id: string;
+          article_id: string | null;
+          research_report_id: string | null;
+          progress_percent: number;
+          read_count: number;
+          last_read_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          article_id?: string | null;
+          research_report_id?: string | null;
+          progress_percent?: number;
+          read_count?: number;
+          last_read_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          progress_percent?: number;
+          read_count?: number;
+          last_read_at?: string;
         };
         Relationships: TableRelationship[];
       };

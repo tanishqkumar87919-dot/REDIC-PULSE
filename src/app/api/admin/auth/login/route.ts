@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     if (!typedProfile?.is_active || !isStaffRole(roleSlug)) {
       await supabase.auth.signOut();
       throw new ForbiddenError(
-        'Access denied: account lacks analyst, editor, or admin RBAC role.'
+        'Access denied: registered users cannot sign in to /admin. Requires Author, Editor, Admin, or Super Admin role.'
       );
     }
 

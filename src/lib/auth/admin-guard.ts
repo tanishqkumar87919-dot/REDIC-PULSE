@@ -4,6 +4,7 @@ import { ConfigurationError, ForbiddenError, UnauthorizedError } from '@/lib/api
 import {
   canAccessAdminSection,
   isStaffRole,
+  parseRawPlatformRole,
   type AdminSectionKey,
   type PlatformRoleSlug,
 } from '@/lib/auth/rbac';
@@ -83,10 +84,7 @@ export async function getAdminSession(): Promise<AdminSessionResult> {
       ? joinedRole[0]?.slug
       : joinedRole?.slug;
 
-    const roleSlug: PlatformRoleSlug =
-      rawSlug === 'admin' || rawSlug === 'editor' || rawSlug === 'analyst'
-        ? rawSlug
-        : 'reader';
+    const roleSlug: PlatformRoleSlug = parseRawPlatformRole(rawSlug);
 
     const actor: AdminActor = {
       id: typedProfile.id,

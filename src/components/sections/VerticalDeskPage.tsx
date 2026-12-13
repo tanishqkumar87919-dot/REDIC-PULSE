@@ -9,7 +9,9 @@ import { Container } from '@/components/ui/Container';
 import { Pagination } from '@/components/ui/Pagination';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
 import type { ModuleBeatDefinition } from '@/config/module-beats';
+import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { cn } from '@/lib/utils/cn';
 import type { ArticleItem, PaginatedResult } from '@/types/content';
 import type { IntelligenceVertical } from '@/types/domain';
@@ -32,7 +34,7 @@ function buildBeatHref(basePath: string, beatSlug?: string, query?: string): str
   return qs ? `${basePath}?${qs}` : basePath;
 }
 
-export function VerticalDeskPage({
+export async function VerticalDeskPage({
   vertical,
   basePath,
   articles,
@@ -42,16 +44,25 @@ export function VerticalDeskPage({
   topModule,
 }: VerticalDeskPageProps) {
   const activeBeat = beats.find((b) => b.slug === beat);
+  const engagement = await getViewerEngagementState({ categorySlug: vertical.slug });
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
       <div className="space-y-4 border-b border-[var(--rp-border-subtle)] pb-8">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Badge variant="electric">DESK {vertical.code}</Badge>
-          <Badge variant="neutral">{vertical.shortLabel}</Badge>
-          <Badge variant={articles.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
-            {articles.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'SAMPLE CONTENT'}
-          </Badge>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant="electric">DESK {vertical.code}</Badge>
+            <Badge variant="neutral">{vertical.shortLabel}</Badge>
+            <Badge variant={articles.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
+              {articles.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'SAMPLE CONTENT'}
+            </Badge>
+          </div>
+          <FollowCategoryButton
+            categorySlug={vertical.slug}
+            categoryLabel={vertical.shortLabel}
+            signedIn={engagement.signedIn}
+            initialFollowing={engagement.followingCategory}
+          />
         </div>
 
         <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">

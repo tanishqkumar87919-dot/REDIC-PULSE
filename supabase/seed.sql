@@ -5,10 +5,11 @@
 
 INSERT INTO public.user_roles (slug, name, description, permissions)
 VALUES
-  ('reader', 'Reader', 'Authenticated reader with bookmarking and alert preferences', '{"read": true, "bookmark": true}'::jsonb),
-  ('analyst', 'Analyst', 'Research contributor able to author drafts and market updates', '{"read": true, "draft": true, "research": true}'::jsonb),
-  ('editor', 'Editor', 'Editorial desk lead with full publishing permissions', '{"read": true, "draft": true, "publish": true, "media": true}'::jsonb),
-  ('admin', 'Administrator', 'Full system, RBAC, settings, and audit governance access', '{"all": true}'::jsonb)
+  ('registered_user', 'Registered User', 'Authenticated public member with bookmarks, category follows, notifications, and reading history', '{"read": true, "bookmark": true, "follow": true, "history": true}'::jsonb),
+  ('author', 'Author', 'Contributor able to author drafts and submit coverage for review', '{"read": true, "draft": true, "submit_review": true}'::jsonb),
+  ('editor', 'Editor', 'Editorial desk lead with full review, scheduling, publishing, and media permissions', '{"read": true, "draft": true, "schedule": true, "publish": true, "media": true}'::jsonb),
+  ('admin', 'Admin', 'Platform governance for editorial operations, user moderation, and settings', '{"admin": true, "manage_staff": true, "publish": true, "draft": true, "read": true}'::jsonb),
+  ('super_admin', 'Super Admin', 'Root platform governance including admin elevation, security, and audit oversight', '{"all": true, "manage_admins": true}'::jsonb)
 ON CONFLICT (slug) DO UPDATE SET
   name = EXCLUDED.name,
   description = EXCLUDED.description,

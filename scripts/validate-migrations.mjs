@@ -25,6 +25,8 @@ const REQUIRED_TABLES = [
   'newsletter_subscribers',
   'bookmarks',
   'notifications',
+  'user_category_follows',
+  'reading_history',
   'admin_activity_logs',
   'website_settings',
 ];

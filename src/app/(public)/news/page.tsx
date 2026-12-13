@@ -8,7 +8,9 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { Pagination } from '@/components/ui/Pagination';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
+import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
+import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getPaginatedArticles } from '@/lib/data/queries';
 import { cn } from '@/lib/utils/cn';
 import type { VerticalSlug } from '@/types/domain';
@@ -24,39 +26,62 @@ export const metadata: Metadata = {
 export default async function LatestNewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; page?: string; feed?: string }>;
 }) {
   const sp = await searchParams;
   const query = sp.q?.trim() ?? '';
   const validCategory = sp.category ? getVerticalBySlug(sp.category)?.slug : undefined;
+  const validVertical = validCategory ? getVerticalBySlug(validCategory) : undefined;
+  const isPersonalizedMode = sp.feed === 'following';
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const result = await getPaginatedArticles({
-    query: query || undefined,
-    categorySlug: validCategory,
-    page,
-    pageSize: 6,
-  });
+  const [engagement, baseResult] = await Promise.all([
+    getViewerEngagementState({ categorySlug: validCategory }),
+    getPaginatedArticles({
+      query: query || undefined,
+      categorySlug: isPersonalizedMode ? undefined : validCategory,
+      page: isPersonalizedMode ? 1 : page,
+      pageSize: isPersonalizedMode ? 30 : 6,
+    }),
+  ]);
+
+  const followedSet = new Set(engagement.followedCategorySlugs);
+  const items =
+    isPersonalizedMode && engagement.signedIn && followedSet.size > 0
+      ? baseResult.items.filter((item) => followedSet.has(item.categorySlug))
+      : baseResult.items;
 
   return (
     <Container className="space-y-8 py-12 sm:py-16">
       <div className="space-y-3 border-b border-[var(--rp-border-subtle)] pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="electric">NEWSROOM WIRE</Badge>
-          <Badge variant={result.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
-            {result.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'SAMPLE CONTENT'}
-          </Badge>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="electric">NEWSROOM WIRE</Badge>
+            <Badge variant={baseResult.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
+              {baseResult.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'SAMPLE CONTENT'}
+            </Badge>
+            {isPersonalizedMode ? <Badge variant="positive">MY FOLLOWED FEED</Badge> : null}
+          </div>
+
+          {validVertical ? (
+            <FollowCategoryButton
+              categorySlug={validVertical.slug}
+              categoryLabel={validVertical.shortLabel}
+              signedIn={engagement.signedIn}
+              initialFollowing={engagement.followingCategory}
+            />
+          ) : null}
         </div>
         <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
-          Latest News &amp; Intelligence
+          {isPersonalizedMode ? 'Your Personalized News Feed' : 'Latest News & Intelligence'}
         </h1>
         <p className="max-w-3xl text-base text-[var(--rp-text-secondary)]">
-          Filter real-time or development-sample dispatches by intelligence vertical, search by
-          keyword, and navigate paginated archives.
+          Filter real-time or development-sample dispatches by intelligence vertical, follow your
+          priority categories, search by keyword, and navigate paginated archives.
         </p>
       </div>
 
-      <SampleContentBanner dataOrigin={result.dataOrigin} />
+      <SampleContentBanner dataOrigin={baseResult.dataOrigin} />
 
       <SearchFilterBar
         actionPath="/news"
@@ -64,24 +89,35 @@ export default async function LatestNewsPage({
         initialCategory={validCategory ?? 'all'}
       />
 
-      {/* Category Filter Pills */}
+      {/* Category Filter Pills + Personalized Feed Toggle */}
       <nav aria-label="Filter news by category" className="flex flex-wrap gap-2">
         <Link
           href={query ? `/news?q=${encodeURIComponent(query)}` : '/news'}
           className={cn(
             'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
-            !validCategory
+            !validCategory && !isPersonalizedMode
               ? 'border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white'
               : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]'
           )}
         >
           All Categories
         </Link>
+        <Link
+          href="/news?feed=following"
+          className={cn(
+            'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+            isPersonalizedMode
+              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]'
+          )}
+        >
+          My Followed Feed
+        </Link>
         {INTELLIGENCE_VERTICALS.map((v) => {
           const params = new URLSearchParams();
           if (query) params.set('q', query);
           params.set('category', v.slug);
-          const active = validCategory === (v.slug as VerticalSlug);
+          const active = !isPersonalizedMode && validCategory === (v.slug as VerticalSlug);
           return (
             <Link
               key={v.slug}
@@ -99,7 +135,44 @@ export default async function LatestNewsPage({
         })}
       </nav>
 
-      {result.items.length === 0 ? (
+      {isPersonalizedMode && !engagement.signedIn ? (
+        <Card>
+          <CardBody className="flex flex-wrap items-center justify-between gap-4 py-8">
+            <div className="space-y-1">
+              <p className="font-editorial text-xl font-semibold text-[var(--rp-text-primary)]">
+                Sign in to unlock your followed category stream
+              </p>
+              <p className="text-sm text-[var(--rp-text-secondary)]">
+                Follow priority sectors from your Member Profile and return here for a tailored feed.
+              </p>
+            </div>
+            <Button href="/login?next=%2Fnews%3Ffeed%3Dfollowing" variant="primary" size="sm">
+              Sign In to Personalize →
+            </Button>
+          </CardBody>
+        </Card>
+      ) : null}
+
+      {isPersonalizedMode && engagement.signedIn && followedSet.size === 0 ? (
+        <Card>
+          <CardBody className="flex flex-wrap items-center justify-between gap-4 py-8">
+            <div className="space-y-1">
+              <p className="font-editorial text-xl font-semibold text-[var(--rp-text-primary)]">
+                You haven&apos;t followed any verticals yet
+              </p>
+              <p className="text-sm text-[var(--rp-text-secondary)]">
+                Select sectors inside your Profile preferences to tailor this stream. Showing top
+                wire stories below in the meantime.
+              </p>
+            </div>
+            <Button href="/profile" variant="primary" size="sm">
+              Manage Followed Categories →
+            </Button>
+          </CardBody>
+        </Card>
+      ) : null}
+
+      {items.length === 0 ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3 py-10">
             <p className="font-editorial text-xl font-medium text-[var(--rp-text-primary)]">
@@ -111,16 +184,18 @@ export default async function LatestNewsPage({
           </CardBody>
         </Card>
       ) : (
-        <ArticleListGrid articles={result.items} />
+        <ArticleListGrid articles={items} />
       )}
 
-      <Pagination
-        basePath="/news"
-        page={result.page}
-        totalPages={result.totalPages}
-        totalCount={result.totalCount}
-        searchParams={{ q: query || undefined, category: validCategory }}
-      />
+      {!isPersonalizedMode ? (
+        <Pagination
+          basePath="/news"
+          page={baseResult.page}
+          totalPages={baseResult.totalPages}
+          totalCount={baseResult.totalCount}
+          searchParams={{ q: query || undefined, category: validCategory }}
+        />
+      ) : null}
     </Container>
   );
 }

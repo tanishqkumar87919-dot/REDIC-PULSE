@@ -1,4 +1,11 @@
-export type PlatformRoleSlug = 'reader' | 'analyst' | 'editor' | 'admin';
+export type CanonicalPlatformRoleSlug =
+  | 'super_admin'
+  | 'admin'
+  | 'editor'
+  | 'author'
+  | 'registered_user';
+
+export type PlatformRoleSlug = CanonicalPlatformRoleSlug | 'analyst' | 'reader';
 
 export type AdminSectionKey =
   | 'overview'
@@ -28,9 +35,33 @@ export interface AdminNavItem {
   description: string;
 }
 
-const EDITORIAL_ROLES: readonly PlatformRoleSlug[] = ['analyst', 'editor', 'admin'];
-const EDITOR_PLUS: readonly PlatformRoleSlug[] = ['editor', 'admin'];
-const ADMIN_ONLY: readonly PlatformRoleSlug[] = ['admin'];
+export const CANONICAL_PLATFORM_ROLES: readonly CanonicalPlatformRoleSlug[] = [
+  'super_admin',
+  'admin',
+  'editor',
+  'author',
+  'registered_user',
+] as const;
+
+export const ROLE_DISPLAY_LABELS: Record<PlatformRoleSlug, string> = {
+  super_admin: 'Super Admin',
+  admin: 'Admin',
+  editor: 'Editor',
+  author: 'Author',
+  registered_user: 'Registered User',
+  analyst: 'Author',
+  reader: 'Registered User',
+};
+
+const EDITORIAL_ROLES: readonly PlatformRoleSlug[] = [
+  'author',
+  'analyst',
+  'editor',
+  'admin',
+  'super_admin',
+];
+const EDITOR_PLUS: readonly PlatformRoleSlug[] = ['editor', 'admin', 'super_admin'];
+const ADMIN_ONLY: readonly PlatformRoleSlug[] = ['admin', 'super_admin'];
 
 export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   {
@@ -148,7 +179,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     href: '/admin/users',
     group: 'Governance',
     allowedRoles: ADMIN_ONLY,
-    description: 'Inspect registered platform accounts, assign RBAC roles, and toggle active status.',
+    description: 'Inspect registered platform accounts, assign 5-tier RBAC roles, and toggle active status.',
   },
   {
     key: 'seo',
@@ -179,8 +210,53 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   },
 ] as const;
 
-export function isStaffRole(role: string | null | undefined): role is 'analyst' | 'editor' | 'admin' {
-  return role === 'analyst' || role === 'editor' || role === 'admin';
+export function normalizePlatformRole(
+  role: string | null | undefined
+): CanonicalPlatformRoleSlug {
+  if (role === 'super_admin') return 'super_admin';
+  if (role === 'admin') return 'admin';
+  if (role === 'editor') return 'editor';
+  if (role === 'author' || role === 'analyst') return 'author';
+  return 'registered_user';
+}
+
+export function parseRawPlatformRole(role: string | null | undefined): PlatformRoleSlug {
+  if (
+    role === 'super_admin' ||
+    role === 'admin' ||
+    role === 'editor' ||
+    role === 'author' ||
+    role === 'registered_user' ||
+    role === 'analyst' ||
+    role === 'reader'
+  ) {
+    return role;
+  }
+  return 'registered_user';
+}
+
+export function getRoleDisplayLabel(role: string | null | undefined): string {
+  const normalized = normalizePlatformRole(role);
+  return ROLE_DISPLAY_LABELS[normalized];
+}
+
+export function isStaffRole(role: string | null | undefined): boolean {
+  const normalized = normalizePlatformRole(role);
+  return (
+    normalized === 'author' ||
+    normalized === 'editor' ||
+    normalized === 'admin' ||
+    normalized === 'super_admin'
+  );
+}
+
+export function isAdminRole(role: string | null | undefined): boolean {
+  const normalized = normalizePlatformRole(role);
+  return normalized === 'admin' || normalized === 'super_admin';
+}
+
+export function isSuperAdminRole(role: string | null | undefined): boolean {
+  return normalizePlatformRole(role) === 'super_admin';
 }
 
 export function canAccessAdminSection(
@@ -193,7 +269,29 @@ export function canAccessAdminSection(
 }
 
 export function canPublishContent(role: PlatformRoleSlug | null | undefined): boolean {
-  return role === 'editor' || role === 'admin';
+  const normalized = normalizePlatformRole(role);
+  return normalized === 'editor' || normalized === 'admin' || normalized === 'super_admin';
+}
+
+/**
+ * Only `super_admin` may grant or modify `super_admin` / `admin` accounts.
+ * `admin` may manage `editor`, `author`, and `registered_user` accounts.
+ */
+export function canAssignRole(
+  actorRole: PlatformRoleSlug | null | undefined,
+  targetRole: PlatformRoleSlug,
+  existingTargetRole?: PlatformRoleSlug | null
+): boolean {
+  const actor = normalizePlatformRole(actorRole);
+  const next = normalizePlatformRole(targetRole);
+  const current = existingTargetRole ? normalizePlatformRole(existingTargetRole) : null;
+
+  if (!isAdminRole(actor)) return false;
+  if (actor === 'super_admin') return true;
+
+  if (next === 'super_admin' || next === 'admin') return false;
+  if (current === 'super_admin' || current === 'admin') return false;
+  return true;
 }
 
 export function getAdminSectionConfig(section: AdminSectionKey): AdminNavItem {

@@ -1,23 +1,18 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
+import {
+  isProtectedAdminApi,
+  isProtectedAdminPage,
+  isProtectedUserApi,
+  isProtectedUserPage,
+} from '@/lib/auth/proxy-routes';
 import type { Database } from '@/types/database';
 
-function isProtectedAdminPage(pathname: string): boolean {
-  if (pathname === '/admin/login' || pathname.startsWith('/admin/login/')) {
-    return false;
-  }
-  return pathname === '/admin' || pathname.startsWith('/admin/');
-}
-
-function isProtectedAdminApi(pathname: string): boolean {
-  if (pathname.startsWith('/api/admin/auth/')) {
-    return false;
-  }
-  return pathname === '/api/admin' || pathname.startsWith('/api/admin/');
-}
-
-function buildUnauthorizedApiResponse(code: 'CONFIGURATION_ERROR' | 'UNAUTHORIZED', message: string) {
+function buildUnauthorizedApiResponse(
+  code: 'CONFIGURATION_ERROR' | 'UNAUTHORIZED',
+  message: string
+) {
   return NextResponse.json(
     {
       ok: false,
@@ -30,25 +25,35 @@ function buildUnauthorizedApiResponse(code: 'CONFIGURATION_ERROR' | 'UNAUTHORIZE
 
 /**
  * Refreshes Supabase Auth session cookies and enforces early edge-level protection
- * on `/admin/*` and `/api/admin/*` before route handlers or layouts execute.
+ * on `/admin/*`, `/api/admin/*`, `/profile`, `/bookmarks`, `/notifications`,
+ * and `/api/user/*` before route handlers or layouts execute.
  */
 export async function updateSupabaseSession(request: NextRequest): Promise<NextResponse> {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const adminPage = isProtectedAdminPage(pathname);
   const adminApi = isProtectedAdminApi(pathname);
+  const userPage = isProtectedUserPage(pathname);
+  const userApi = isProtectedUserApi(pathname);
 
   let response = NextResponse.next({ request });
 
   if (!isSupabasePublicConfigured()) {
-    if (adminApi) {
+    if (adminApi || userApi) {
       return buildUnauthorizedApiResponse(
         'CONFIGURATION_ERROR',
-        'Admin API requires Supabase authentication configuration.'
+        adminApi
+          ? 'Admin API requires Supabase authentication configuration.'
+          : 'User API requires Supabase authentication configuration.'
       );
     }
     if (adminPage) {
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    if (userPage) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('next', `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
     return response;
@@ -93,9 +98,20 @@ export async function updateSupabaseSession(request: NextRequest): Promise<NextR
         'Authentication required to access REDIC PULSE admin endpoints.'
       );
     }
+    if (userApi) {
+      return buildUnauthorizedApiResponse(
+        'UNAUTHORIZED',
+        'Sign in required to access REDIC PULSE reader APIs.'
+      );
+    }
     if (adminPage) {
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    if (userPage) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('next', `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
   }

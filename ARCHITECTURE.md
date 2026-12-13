@@ -16,25 +16,35 @@
 │   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
 │   │   ├── (public)/            # Public REDIC PULSE editorial routes with SiteHeader & SiteFooter
 │   │   │   ├── about/           # About Us (/about)
+│   │   │   ├── bookmarks/       # Saved Articles, Reports & History (/bookmarks, protected)
 │   │   │   ├── business/        # Business & Startups (/business)
 │   │   │   ├── contact/         # Contact Us (/contact)
 │   │   │   ├── design-system/   # Visual identity, light/dark themes, and UI component lab
 │   │   │   ├── developers/      # Developer Hub (/developers)
+│   │   │   ├── forgot-password/ # Password Recovery request (/forgot-password)
 │   │   │   ├── future/          # Future Markets (/future) + 10-Sector 9-Section Dossiers (/future/[slug])
 │   │   │   ├── government/      # Government & Policies (/government)
+│   │   │   ├── login/           # Member Sign In (/login)
 │   │   │   ├── markets/         # Stock Market & IPOs (/markets)
-│   │   │   ├── news/            # Latest News (/news) + Dynamic Article Detail (/news/[slug])
+│   │   │   ├── news/            # Latest News (/news) + Personalized Feed (?feed=following) + Dynamic Detail (/news/[slug])
 │   │   │   ├── newsletter/      # Newsletter Subscription (/newsletter)
+│   │   │   ├── notifications/   # Reader Notifications Inbox (/notifications, protected)
+│   │   │   ├── profile/         # Member Profile, Followed Verticals & Preferences (/profile, protected)
+│   │   │   ├── register/        # Member Registration & Email Verification (/register)
 │   │   │   ├── research/        # Industry Research & Reports (/research) + Report Detail & PDF (/research/[slug])
+│   │   │   ├── reset-password/  # Supabase Recovery Password Reset (/reset-password)
 │   │   │   ├── search/          # Global Search Results (/search)
 │   │   │   ├── technology/      # Technology & AI (/technology)
 │   │   │   ├── upcoming/        # Upcoming Launches (/upcoming)
 │   │   │   ├── verticals/[slug]/# Dynamic vertical detail route
 │   │   │   └── page.tsx         # 141-frame smooth-scroll showcase + 11 public editorial/market sections
+│   │   ├── auth/callback/       # Server PKCE / OTP email verification & recovery callback (/auth/callback)
 │   │   ├── admin/               # Protected RBAC Admin Control Panel (`/admin`, isolated from public layout)
 │   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
 │   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + CMS composer + Research & PDF Studio (`/admin/future`, `/admin/research`)
 │   │   ├── api/
+│   │   │   ├── auth/            # Supabase Auth handlers (`login`, `register`, `resend-verification`, `forgot-password`, `reset-password`, `logout`, `session`)
+│   │   │   ├── user/            # Authenticated member APIs (`profile`, `follows`, `bookmarks`, `notifications`, `history`)
 │   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market, Module & Research APIs (`research/studies`, `research/reports`, `research/upload-pdf`)
 │   │   │   ├── research/[slug]/pdf/route.ts # Verified PDF download resolver with signed Supabase Storage URLs
 │   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
@@ -50,18 +60,20 @@
 │   │   └── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
 │   ├── components/
 │   │   ├── admin/               # AdminShell, AdminCharts, AdminModuleClient, Phase8ModuleAdminClient, ResearchAdminClient, ConfirmDialog
+│   │   ├── auth/                # Authentication UI (`PublicAuthClient`)
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
 │   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
 │   │   ├── cms/                 # ArticleRichContent renderer shared by /news/[slug], /research/[slug] and /admin preview
 │   │   ├── design-system/       # Interactive DesignSystemLab visual tester
 │   │   ├── forms/               # BriefingPreferencesForm & ContactForm
-│   │   ├── layout/              # Responsive SiteHeader (with mobile drawer) and 4-column SiteFooter
+│   │   ├── layout/              # Responsive SiteHeader (with MemberHeaderControls & mobile drawer) and SiteFooter
 │   │   ├── research/            # ResearchChartsView accessible SVG bar/line renderer with Factual vs Forecast tags
 │   │   ├── search/              # SearchFilterBar with query & category filtering
 │   │   ├── sections/            # Reusable VerticalDeskPage section template
 │   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
 │   │   ├── theme/               # ThemeProvider and accessible Light/Dark ThemeToggle
 │   │   ├── ui/                  # Button, Card, Badge, Pagination, SampleContentBanner, Inputs, Skeleton, Spinner
+│   │   ├── user/                # ProfileDashboardClient, BookmarksClient, NotificationsClient, SaveBookmarkButton, FollowCategoryButton, ReadingHistoryBeacon
 │   │   └── verticals/           # Interactive VerticalExplorer filter/search grid
 │   ├── config/
 │   │   ├── env.ts               # Validated public vs. server-only environment helpers
@@ -70,7 +82,7 @@
 │   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
 │   ├── lib/
 │   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
-│   │   ├── auth/                # RBAC matrix (`rbac.ts`) and server-side admin guards (`admin-guard.ts`)
+│   │   ├── auth/                # 5-role RBAC matrix (`rbac.ts`), staff guard (`admin-guard.ts`), member guard & data (`user-guard.ts`, `user-data.ts`), route classifiers (`proxy-routes.ts`), validators (`validation.ts`)
 │   │   ├── cms/                 # Rich text AST (`rich-text.ts`), CMS validators (`validation.ts`), CRUD/publish service (`service.ts`), cache revalidation (`revalidation.ts`)
 │   │   ├── markets/             # Licensed market-data provider adapter (`provider.ts`) and quote/IPO validators (`validation.ts`)
 │   │   ├── modules/             # Verified Gov/DevHub/Launches validators (`validation.ts`) and shared CRUD/scheduling handler (`api-handler.ts`)

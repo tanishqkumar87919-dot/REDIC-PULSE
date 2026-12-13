@@ -59,7 +59,7 @@ export function AdminLoginForm({
           Staff Authentication Gate
         </span>
         <span className="font-mono text-[11px] text-[var(--rp-accent-ink)]">
-          RBAC: Analyst · Editor · Admin
+          RBAC: Author · Editor · Admin · Super Admin
         </span>
       </CardHeader>
       <CardBody className="space-y-4">

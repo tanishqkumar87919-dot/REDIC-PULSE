@@ -3,12 +3,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleListGrid } from '@/components/cards/ArticleListGrid';
 import { ArticleRichContent } from '@/components/cms/ArticleRichContent';
+import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
+import { ReadingHistoryBeacon } from '@/components/user/ReadingHistoryBeacon';
+import { SaveBookmarkButton } from '@/components/user/SaveBookmarkButton';
 import { formatShortDate } from '@/lib/utils/date';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
+import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getArticleBySlug } from '@/lib/data/queries';
 
 export const dynamic = 'force-dynamic';
@@ -54,9 +58,18 @@ export default async function NewsDetailPage({
   }
 
   const categoryRoute = CATEGORY_TO_ROUTE[article.categorySlug] ?? '/news';
+  const engagement = await getViewerEngagementState({
+    articleId: article.id,
+    categorySlug: article.categorySlug,
+  });
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
+      <ReadingHistoryBeacon
+        targetType="article"
+        targetId={article.id}
+        enabled={engagement.signedIn && !article.isSample}
+      />
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href="/news" className="font-mono text-[var(--rp-accent-ink)] hover:underline">
@@ -98,6 +111,22 @@ export default async function NewsDetailPage({
             <span>
               {formatShortDate(article.publishedAt)} · {article.readTimeMinutes} min read
             </span>
+          </div>
+
+          <div className="flex flex-wrap items-start gap-3 pt-2">
+            <SaveBookmarkButton
+              targetType="article"
+              targetId={article.id}
+              isSample={article.isSample}
+              signedIn={engagement.signedIn}
+              initialSaved={engagement.saved}
+            />
+            <FollowCategoryButton
+              categorySlug={article.categorySlug}
+              categoryLabel={article.categoryShortLabel}
+              signedIn={engagement.signedIn}
+              initialFollowing={engagement.followingCategory}
+            />
           </div>
         </header>
 

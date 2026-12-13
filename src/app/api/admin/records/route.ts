@@ -3,8 +3,12 @@ import { apiError, apiSuccess } from '@/lib/api/response';
 import { requireAdminApiSession } from '@/lib/auth/admin-guard';
 import {
   ADMIN_NAV_ITEMS,
+  canAssignRole,
   canPublishContent,
+  isAdminRole,
+  parseRawPlatformRole,
   type AdminSectionKey,
+  type PlatformRoleSlug,
 } from '@/lib/auth/rbac';
 import { revalidatePublicArticlePaths } from '@/lib/cms/revalidation';
 import { getAdminSectionRows } from '@/lib/data/admin-queries';
@@ -225,23 +229,54 @@ export async function PATCH(request: Request) {
     }
 
     if (section === 'users') {
-      if (actor.role !== 'admin') {
-        throw new ForbiddenError('Only administrators may modify user roles or status.');
+      if (!isAdminRole(actor.role)) {
+        throw new ForbiddenError('Only Admins and Super Admins may modify user roles or status.');
       }
+
+      const { data: targetUser } = await supabase
+        .from('users')
+        .select('id, user_roles(slug)')
+        .eq('id', body.id)
+        .maybeSingle();
+
+      if (!targetUser) {
+        throw new BadRequestError('Target user record not found.');
+      }
+
+      const targetJoined = (targetUser as unknown as {
+        user_roles?: { slug?: string } | Array<{ slug?: string }> | null;
+      }).user_roles;
+      const existingRoleSlug = parseRawPlatformRole(
+        Array.isArray(targetJoined) ? targetJoined[0]?.slug : targetJoined?.slug
+      );
 
       const updates: { role_id?: string; is_active?: boolean } = {};
       if (body.roleSlug) {
+        const nextRole: PlatformRoleSlug = parseRawPlatformRole(body.roleSlug);
+        if (!canAssignRole(actor.role, nextRole, existingRoleSlug)) {
+          throw new ForbiddenError(
+            'Only Super Admin may assign or modify Admin or Super Admin privileges.'
+          );
+        }
+
         const { data: roleRow } = await supabase
           .from('user_roles')
           .select('id')
-          .eq('slug', body.roleSlug)
+          .eq('slug', nextRole)
           .maybeSingle();
         if (!roleRow) {
-          throw new BadRequestError(`Unknown role "${body.roleSlug}".`);
+          throw new BadRequestError(
+            `Role "${body.roleSlug}" not seeded in public.user_roles. Run migration 0010 / seed.sql.`
+          );
         }
         updates.role_id = roleRow.id;
       }
       if (typeof body.isActive === 'boolean') {
+        if (!canAssignRole(actor.role, existingRoleSlug, existingRoleSlug)) {
+          throw new ForbiddenError(
+            'Only Super Admin may suspend or reactivate Admin/Super Admin accounts.'
+          );
+        }
         updates.is_active = body.isActive;
       }
 

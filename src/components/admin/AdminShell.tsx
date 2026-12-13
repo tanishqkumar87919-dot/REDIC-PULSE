@@ -10,7 +10,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { apiRequest } from '@/lib/api/client';
 import type { AdminActor } from '@/lib/auth/admin-guard';
-import { ADMIN_NAV_ITEMS, canAccessAdminSection } from '@/lib/auth/rbac';
+import {
+  ADMIN_NAV_ITEMS,
+  canAccessAdminSection,
+  getRoleDisplayLabel,
+} from '@/lib/auth/rbac';
 import { cn } from '@/lib/utils/cn';
 
 const GROUPS = ['Overview', 'Editorial Desks', 'Assets & Audience', 'Governance'] as const;
@@ -141,7 +145,7 @@ export function AdminShell({
               <span className="truncate font-medium text-[var(--rp-text-primary)]">
                 {actor.fullName || actor.email}
               </span>
-              <Badge variant="electric">{actor.role}</Badge>
+              <Badge variant="electric">{getRoleDisplayLabel(actor.role)}</Badge>
             </div>
             <p className="truncate font-mono text-[10px] text-[var(--rp-text-muted)]">
               {actor.email}

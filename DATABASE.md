@@ -26,21 +26,22 @@ This document explains every table, relationship, index, Row Level Security (RLS
 | `0007` | `202612130007_modules_and_market_provider.sql` | Allows nullable `market_updates.current_value`, adds `data_status`/`delay_minutes`/`provider_name`/`is_daily_summary`, and tightens market/IPO RLS |
 | `0008` | `202612130008_phase08_modules_lifecycle.sql` | Adds Government scheme fields (`scheme_category`, `description`, `application_procedure`), Developer Hub `entry_type`/`release_or_event_label`, Launches `source_name`, `scheduled_at`, and `is_verified` RLS guard |
 | `0009` | `202612130009_future_research_intelligence.sql` | Extends `industry_research` and `research_reports` with 10 industry categories, 9-section dossier fields, structured factual/forecast stats, charts, citations, scheduling, and verified RLS |
-| Seed | `supabase/seed.sql` | Idempotent seed for the 4 default RBAC roles, 7 intelligence categories, and initial `website_settings` |
+| `0010` | `202612130010_auth_roles_preferences_history.sql` | Seeds canonical 5-role RBAC (`super_admin`, `admin`, `editor`, `author`, `registered_user`), privilege-escalation trigger, email verification sync, `user_category_follows`, and `reading_history` |
+| Seed | `supabase/seed.sql` | Idempotent seed for the 5 RBAC roles, 7 intelligence categories, and initial `website_settings` |
 
 ---
 
-## Table-by-Table Documentation (All 20 Core Entities + `article_tags`)
+## Table-by-Table Documentation (All 22 Core Entities + `article_tags`)
 
 ### 1. `public.user_roles`
-- **Purpose**: Role-based access control (RBAC) catalog defining platform capabilities (`reader`, `analyst`, `editor`, `admin`).
+- **Purpose**: Role-based access control (RBAC) catalog defining 5 canonical platform roles (`super_admin`, `admin`, `editor`, `author`, `registered_user`, plus legacy `analyst`/`reader` compatibility).
 - **Keys**: PK `id` (`uuid`); unique `slug`.
-- **RLS**: Readable by authenticated users; full write access restricted to `admin`.
+- **RLS**: Readable by authenticated users; full write access restricted to `admin` / `super_admin`.
 
 ### 2. `public.users`
-- **Purpose**: Extends Supabase `auth.users` 1:1 with application role assignment, full name, bio, avatar path, and account status. Auto-provisioned via `on_auth_user_created` trigger.
+- **Purpose**: Extends Supabase `auth.users` 1:1 with application role assignment, full name, bio, organization, job title, email verification timestamp, avatar path, and account status. Auto-provisioned via `on_auth_user_created` trigger with onboarding notification.
 - **Keys**: PK & FK `id -> auth.users(id) ON DELETE CASCADE`; FK `role_id -> public.user_roles(id) ON DELETE RESTRICT`; unique `email`.
-- **RLS**: Users can read/update their own row (explicitly blocked from mutating `role_id` or `is_active`); editorial staff can view; admins have full control.
+- **RLS**: Users can read/update their own row (explicitly blocked from mutating `role_id` or `is_active`); editorial staff can view; admins have controlled governance enforced by `guard_user_role_escalation()`.
 
 ### 3. `public.categories`
 - **Purpose**: Canonical registry for the 7 REDIC PULSE intelligence verticals (`business-startups`, `stock-markets`, `technology-ai`, `government-policies`, `upcoming-launches`, `developer-ecosystem`, `future-markets`).
@@ -133,6 +134,16 @@ This document explains every table, relationship, index, Row Level Security (RLS
 - **Purpose**: Key-value JSONB configuration store for platform-level flags and metadata (`site_name`, `tagline`, `region_focus`, `maintenance_mode`, internal retention policy).
 - **Keys**: PK `key` (`text`); FK `updated_by -> users(id)`.
 - **RLS**: Public reads only rows where `is_public = true`; admins manage all settings.
+
+### 21. `public.user_category_follows`
+- **Purpose**: Tracks which REDIC PULSE intelligence verticals each authenticated user follows to drive their personalized news feed.
+- **Keys**: PK `id`; FKs `user_id -> users(id) ON DELETE CASCADE`, `category_id -> categories(id) ON DELETE CASCADE`; unique `(user_id, category_id)`.
+- **RLS**: Strictly scoped to `user_id = auth.uid()`.
+
+### 22. `public.reading_history`
+- **Purpose**: Tracks authenticated users' recently read articles and research reports (`read_count`, `progress_percent`, `last_read_at`) using a mutually exclusive single-target check constraint.
+- **Keys**: PK `id`; FKs `user_id -> users(id)`, `article_id -> articles(id)`, `research_report_id -> research_reports(id)`.
+- **RLS**: Strictly scoped to `user_id = auth.uid()`.
 
 ---
 
