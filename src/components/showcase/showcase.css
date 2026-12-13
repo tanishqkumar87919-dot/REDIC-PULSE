@@ -1,7 +1,7 @@
 .rp-scroll-stage {
   position: relative;
   height: 620vh;
-  background: #14243A;
+  background: #111111;
 }
 
 .rp-sticky-viewport {
@@ -11,7 +11,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #14243A;
+  background: #111111;
 }
 
 .rp-sequence-canvas {
@@ -26,10 +26,10 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(20, 36, 58, 0.72) 0%, transparent 18%),
-    linear-gradient(to top, rgba(20, 36, 58, 0.94) 0%, rgba(20, 36, 58, 0.44) 26%, transparent 54%),
-    linear-gradient(to right, rgba(20, 36, 58, 0.86) 0%, rgba(20, 36, 58, 0.36) 40%, transparent 68%),
-    radial-gradient(ellipse at center, transparent 56%, rgba(13, 22, 35, 0.78) 100%);
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.72) 0%, transparent 18%),
+    linear-gradient(to top, rgba(17, 17, 17, 0.94) 0%, rgba(17, 17, 17, 0.44) 26%, transparent 54%),
+    linear-gradient(to right, rgba(17, 17, 17, 0.86) 0%, rgba(17, 17, 17, 0.36) 40%, transparent 68%),
+    radial-gradient(ellipse at center, transparent 56%, rgba(17, 17, 17, 0.78) 100%);
 }
 
 /* Preloader Curtain inside Stage */
@@ -39,7 +39,7 @@
   z-index: 25;
   display: grid;
   place-items: center;
-  background: #14243A;
+  background: #111111;
   transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
 }
 
@@ -85,7 +85,7 @@
 
 .rp-preloader-bar {
   height: 100%;
-  background: #2457A6;
+  background: #F5C518;
   transition: width 0.18s ease-out;
 }
 
@@ -202,21 +202,21 @@
 
 /* Editorial Bottom Scrubber & Chapter HUD */
 .rp-timeline-hud {
-  position: fixed;
+  position: absolute;
   left: 50%;
   bottom: 1.15rem;
   z-index: 35;
   transform: translate3d(-50%, 0, 0);
-  width: min(1160px, calc(100vw - 2rem));
+  width: min(1160px, calc(100% - 2rem));
   display: flex;
   align-items: center;
   gap: 1rem;
   padding: 0.55rem 0.9rem;
   border-radius: 2px;
-  background: rgba(20, 36, 58, 0.95);
-  border: 1px solid #2C4363;
-  box-shadow: 0 12px 28px rgba(10, 18, 29, 0.42);
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(17, 17, 17, 0.95);
+  border: 1px solid #333331;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rp-timeline-hud.is-hidden {
@@ -236,17 +236,18 @@
   width: 32px;
   height: 32px;
   border-radius: 2px;
-  border: 1px solid #F8F7F3;
-  background: #F8F7F3;
-  color: #14243A;
+  border: 1px solid #F5C518;
+  background: #F5C518;
+  color: #111111;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .rp-hud-icon-btn:hover {
-  background: #FFFFFF;
+  background: #DDA80E;
+  border-color: #DDA80E;
   transform: scale(1.03);
 }
 
@@ -261,7 +262,7 @@
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
-  color: #A9B5C7;
+  color: #B5B2A8;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.05em;
@@ -270,14 +271,14 @@
 }
 
 .rp-chapter-btn:hover {
-  color: #F8F7F3;
-  background: rgba(248, 247, 243, 0.08);
+  color: #FFD84D;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .rp-chapter-btn.is-active {
-  color: #F8F7F3;
-  background: rgba(36, 87, 166, 0.35);
-  border-color: #5C8CE0;
+  color: #FFD84D;
+  background: rgba(245, 197, 24, 0.15);
+  border-color: #F5C518;
 }
 
 .rp-hud-scrubber-wrap {
@@ -290,7 +291,7 @@
   position: relative;
   height: 3px;
   width: 100%;
-  background: #2C4363;
+  background: #333331;
   cursor: pointer;
   touch-action: none;
 }
@@ -307,7 +308,7 @@
   top: 0;
   bottom: 0;
   width: 0%;
-  background: #5C8CE0;
+  background: #F5C518;
 }
 
 .rp-scrubber-thumb {
@@ -317,8 +318,8 @@
   width: 10px;
   height: 10px;
   border-radius: 1px;
-  background: #F8F7F3;
-  border: 1px solid #14243A;
+  background: #FFFFFF;
+  border: 1px solid #111111;
   transform: translate(-50%, -50%);
   pointer-events: none;
   transition: transform 0.15s ease;
@@ -336,11 +337,11 @@
   transform: translateX(-50%);
   padding: 0.22rem 0.5rem;
   border-radius: 2px;
-  background: #14243A;
-  border: 1px solid #395173;
+  background: #171717;
+  border: 1px solid #F5C518;
   font-family: var(--font-mono);
   font-size: 0.64rem;
-  color: #F8F7F3;
+  color: #FFD84D;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;

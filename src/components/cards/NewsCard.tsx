@@ -64,12 +64,10 @@ export function NewsCard({
   }
 
   return (
-    <Card className={cn('group min-w-0 border-t-2 border-t-[var(--rp-border-strong)] hover:border-t-[var(--rp-navy)]', className)}>
+    <Card className={cn('group min-w-0 border-t-2 border-t-[var(--rp-border-strong)] transition-colors hover:border-t-[var(--rp-accent)]', className)}>
       <CardHeader className="flex items-center justify-between gap-2 border-b-[var(--rp-border-subtle)] py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--rp-accent-ink)] uppercase">
-            {verticalLabel}
-          </span>
+          <Badge variant="electric">{verticalLabel}</Badge>
           {statusLabel ? (
             <Badge variant="neutral">{statusLabel}</Badge>
           ) : null}
@@ -92,7 +90,7 @@ export function NewsCard({
             />
           </div>
         ) : null}
-        <h3 className="font-editorial text-[1.18rem] leading-[1.24] font-medium tracking-[-0.01em] text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+        <h3 className="font-editorial text-[1.18rem] leading-[1.24] font-medium tracking-[-0.01em] text-[var(--rp-text-primary)] group-hover:underline group-hover:decoration-[#F5C518] group-hover:decoration-2 group-hover:underline-offset-4">
           {href ? (
             <Link href={href} className="focus-visible:outline-none focus-visible:underline">
               {title}
@@ -118,7 +116,7 @@ export function NewsCard({
               className={cn(
                 'inline-flex cursor-pointer items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors',
                 bookmarked
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
+                  ? 'border-[var(--rp-accent-border)] bg-[var(--rp-accent-soft)] text-[var(--rp-badge-yellow-text)]'
                   : 'border-[var(--rp-border-subtle)] bg-transparent text-[var(--rp-text-muted)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
               )}
             >
@@ -142,7 +140,7 @@ export function NewsCard({
           {href ? (
             <Link
               href={href}
-              className="font-mono text-[11px] font-medium text-[var(--rp-accent-ink)] hover:underline"
+              className="font-mono text-[11px] font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
             >
               Read →
             </Link>

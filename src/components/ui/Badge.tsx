@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils/cn';
 export type BadgeVariant =
   | 'neutral'
   | 'electric'
+  | 'yellow'
   | 'positive'
   | 'negative'
   | 'warning'
@@ -14,11 +15,12 @@ export type BadgeVariant =
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   neutral: 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-secondary)]',
-  electric: 'border-[var(--rp-accent)]/35 bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]',
+  electric: 'border-[var(--rp-accent-border)] bg-[var(--rp-accent-soft)] text-[var(--rp-badge-yellow-text)]',
+  yellow: 'border-[#F5C518] bg-[#F5C518] text-[#111111]',
   positive: 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]',
   negative: 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]',
   warning: 'border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] text-[var(--rp-warning)]',
-  cyan: 'border-[var(--rp-accent)]/35 bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]',
+  cyan: 'border-[var(--rp-accent-border)] bg-[var(--rp-accent-soft)] text-[var(--rp-badge-yellow-text)]',
   emerald: 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]',
   amber: 'border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] text-[var(--rp-warning)]',
   rose: 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]',

@@ -51,8 +51,8 @@ export function MemberHeaderControls() {
           className={cn(
             'inline-flex h-8 items-center rounded-[2px] border px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase transition-colors',
             pathname === '/bookmarks'
-              ? 'border-[var(--rp-text-primary)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
+              ? 'border-[#F5C518] bg-[#222222] text-[#FFD84D]'
+              : 'border-[#3A3A38] bg-[#222222] text-white hover:border-[#F5C518] hover:text-[#FFD84D]'
           )}
         >
           Saved
@@ -63,13 +63,13 @@ export function MemberHeaderControls() {
           className={cn(
             'inline-flex h-8 items-center gap-1.5 rounded-[2px] border px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase transition-colors',
             pathname === '/notifications'
-              ? 'border-[var(--rp-text-primary)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
+              ? 'border-[#F5C518] bg-[#222222] text-[#FFD84D]'
+              : 'border-[#3A3A38] bg-[#222222] text-white hover:border-[#F5C518] hover:text-[#FFD84D]'
           )}
         >
           Alerts
           {session.unreadCount > 0 ? (
-            <span className="rounded-[2px] bg-[var(--rp-accent)] px-1.5 py-0.5 text-[10px] leading-none text-white">
+            <span className="rounded-[2px] bg-[#F5C518] px-1.5 py-0.5 text-[10px] leading-none font-bold text-[#111111]">
               {session.unreadCount}
             </span>
           ) : null}
@@ -79,8 +79,8 @@ export function MemberHeaderControls() {
           className={cn(
             'inline-flex h-8 items-center rounded-[2px] border px-3 font-display text-xs font-semibold transition-colors',
             pathname === '/profile'
-              ? 'border-[var(--rp-text-primary)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-              : 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] hover:bg-[var(--rp-btn-primary-hover)]'
+              ? 'border-[#FFD84D] bg-[#DDA80E] text-[#111111]'
+              : 'border-[#F5C518] bg-[#F5C518] text-[#111111] hover:border-[#DDA80E] hover:bg-[#DDA80E]'
           )}
         >
           {session.user.fullName?.split(' ')[0] || 'Profile'}
@@ -96,15 +96,15 @@ export function MemberHeaderControls() {
         className={cn(
           'inline-flex h-8 items-center rounded-[2px] border px-2.5 font-display text-xs font-medium whitespace-nowrap transition-colors',
           pathname === '/login'
-            ? 'border-[var(--rp-text-primary)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-            : 'border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
+            ? 'border-[#F5C518] bg-[#222222] text-[#FFD84D]'
+            : 'border-[#3A3A38] bg-[#222222] text-white hover:border-[#F5C518] hover:text-[#FFD84D]'
         )}
       >
         Sign In
       </Link>
       <Link
         href="/newsletter"
-        className="hidden h-8 items-center rounded-[2px] border border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] px-3 font-display text-xs font-semibold text-[var(--rp-btn-primary-text)] whitespace-nowrap transition-colors hover:bg-[var(--rp-btn-primary-hover)] xl:inline-flex"
+        className="hidden h-8 items-center rounded-[2px] border border-[#F5C518] bg-[#F5C518] px-3 font-display text-xs font-semibold text-[#111111] whitespace-nowrap transition-colors hover:border-[#DDA80E] hover:bg-[#DDA80E] xl:inline-flex"
       >
         Subscribe
       </Link>

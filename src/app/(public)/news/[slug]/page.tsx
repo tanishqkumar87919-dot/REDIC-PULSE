@@ -201,7 +201,7 @@ export default async function NewsDetailPage({
 
         {/* Primary Sources */}
         {article.sources.length > 0 ? (
-          <Card className="border-t-2 border-t-[var(--rp-navy)]">
+          <Card className="border-t-2 border-t-[var(--rp-accent)]">
             <CardHeader className="py-3">
               <span className="font-display text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)] uppercase">
                 Primary Sources &amp; Official Citations

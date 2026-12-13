@@ -83,8 +83,9 @@ export function ArticleCard({
   return (
     <Card
       className={cn(
-        'border-t-2 border-t-[var(--rp-navy)]',
-        featured && 'lg:col-span-2',
+        featured
+          ? 'border-t-2 border-t-[var(--rp-accent)] lg:col-span-2'
+          : 'border-t-2 border-t-[var(--rp-text-primary)]',
         className
       )}
     >
@@ -118,7 +119,10 @@ export function ArticleCard({
           )}
         >
           {href ? (
-            <Link href={href} className="hover:text-[var(--rp-accent-ink)]">
+            <Link
+              href={href}
+              className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
+            >
               {title}
             </Link>
           ) : (
@@ -134,7 +138,7 @@ export function ArticleCard({
             {takeaways.map((point) => (
               <li
                 key={point}
-                className="border-l-2 border-[var(--rp-border-strong)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs text-[var(--rp-text-secondary)]"
+                className="border-l-2 border-[var(--rp-accent)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs text-[var(--rp-text-secondary)]"
               >
                 {point}
               </li>

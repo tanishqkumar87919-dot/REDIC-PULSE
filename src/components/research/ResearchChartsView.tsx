@@ -52,7 +52,7 @@ export function ResearchChartsView({ charts }: { charts: readonly ResearchChartS
                   />
                   <polyline
                     fill="none"
-                    stroke={isForecast ? 'var(--rp-warning)' : 'var(--rp-accent)'}
+                    stroke={isForecast ? 'var(--rp-accent)' : 'var(--rp-text-primary)'}
                     strokeWidth="2.5"
                     strokeDasharray={isForecast ? '5 4' : undefined}
                     points={points
@@ -77,7 +77,7 @@ export function ResearchChartsView({ charts }: { charts: readonly ResearchChartS
                           cx={x}
                           cy={y}
                           r="4"
-                          fill={isForecast ? 'var(--rp-warning)' : 'var(--rp-accent)'}
+                          fill={isForecast ? 'var(--rp-accent)' : 'var(--rp-text-primary)'}
                         />
                         <text
                           x={x}
@@ -129,9 +129,9 @@ export function ResearchChartsView({ charts }: { charts: readonly ResearchChartS
                           y={y}
                           width={barW}
                           height={barH}
-                          rx="3"
-                          fill={isForecast ? 'var(--rp-warning)' : 'var(--rp-accent)'}
-                          fillOpacity={isForecast ? 0.78 : 0.92}
+                          rx="2"
+                          fill={isForecast ? 'var(--rp-accent)' : 'var(--rp-text-primary)'}
+                          fillOpacity={isForecast ? 0.88 : 0.92}
                         />
                         <text
                           x={x + barW / 2}

@@ -16,15 +16,16 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Spinner } from '@/components/ui/Spinner';
 
 const COLOR_TOKENS = [
-  { name: 'Deep Navy', hex: '#14243A', role: 'Primary structural chrome, primary CTAs & dark surface', swatch: 'bg-[#14243A] border border-[#233856]' },
-  { name: 'Editorial Black', hex: '#171717', role: 'Primary ink for headlines, labels & body contrast', swatch: 'bg-[#171717] border border-[#3D3D3B]' },
-  { name: 'Warm White', hex: '#F8F7F3', role: 'Default light broadsheet paper canvas', swatch: 'bg-[#F8F7F3] border border-[#E5E3DE]' },
-  { name: 'Pure White', hex: '#FFFFFF', role: 'Elevated cards, tables & interactive forms', swatch: 'bg-[#FFFFFF] border border-[#E5E3DE]' },
-  { name: 'Muted Grey', hex: '#777777', role: 'Metadata rules, timestamps & subdued dividers', swatch: 'bg-[#777777] border border-[#5F5E5A]' },
-  { name: 'Light Border', hex: '#E5E3DE', role: 'Crisp hairline section & column rules', swatch: 'bg-[#E5E3DE] border border-[#C9C6BE]' },
-  { name: 'Accent Blue', hex: '#2457A6', role: 'Selective links, underlines & active rules', swatch: 'bg-[#2457A6] border border-[#1B4485]' },
-  { name: 'Positive Green', hex: '#237A57', role: 'Market advances, verified live records', swatch: 'bg-[#237A57] border border-[#1B5E43]' },
-  { name: 'Negative Red', hex: '#C44747', role: 'Market declines, breaking alerts & validation errors', swatch: 'bg-[#C44747] border border-[#9E3535]' },
+  { name: 'Primary Black', hex: '#111111', role: 'Authoritative black header, primary ink & dark UI accents', swatch: 'bg-[#111111] border border-[#2B2B29]' },
+  { name: 'Deep Black', hex: '#171717', role: 'Footer canvas, dark edition ground & high-contrast ink', swatch: 'bg-[#171717] border border-[#333331]' },
+  { name: 'Charcoal', hex: '#222222', role: 'Market ticker cards, dark panels & secondary hover states', swatch: 'bg-[#222222] border border-[#4A4A46]' },
+  { name: 'Primary Yellow', hex: '#F5C518', role: 'Primary buttons, active indicators, key editorial highlights', swatch: 'bg-[#F5C518] border border-[#DDA80E]' },
+  { name: 'Warm Yellow', hex: '#FFD84D', role: 'Hover highlights, dark-mode text links & telemetry symbols', swatch: 'bg-[#FFD84D] border border-[#E5B80F]' },
+  { name: 'Pale Yellow', hex: '#FFF3BF', role: 'Category labels, notice fills & subtle broadsheet callouts', swatch: 'bg-[#FFF3BF] border border-[#E5B80F]' },
+  { name: 'Off-White', hex: '#F8F7F2', role: 'Comfortable light broadsheet editorial canvas', swatch: 'bg-[#F8F7F2] border border-[#E5E2D8]' },
+  { name: 'Pure White', hex: '#FFFFFF', role: 'Crisp elevated article cards, tables & forms', swatch: 'bg-[#FFFFFF] border border-[#E5E2D8]' },
+  { name: 'Secondary Grey', hex: '#777777', role: 'Descriptive subcopy, timestamps & subdued metadata', swatch: 'bg-[#777777] border border-[#5C5C58]' },
+  { name: 'Border Grey', hex: '#E5E2D8', role: 'Subtle structural 1px editorial dividers & card borders', swatch: 'bg-[#E5E2D8] border border-[#C9C4B5]' },
 ] as const;
 
 export function DesignSystemLab() {
@@ -61,8 +62,8 @@ export function DesignSystemLab() {
             </h1>
             <p className="text-base leading-relaxed text-[var(--rp-text-secondary)]">
               Print-inspired financial publication hierarchy powered by Manrope headings, Newsreader
-              serif headlines, Inter body copy, IBM Plex Mono tabular numbers, Deep Navy #14243A, and
-              Warm White #F8F7F3 paper surfaces.
+              serif headlines, Inter body copy, IBM Plex Mono tabular numbers, Primary Black #111111,
+              Primary Yellow #F5C518, and Off-White #F8F7F2 editorial surfaces.
             </p>
           </div>
 
@@ -73,7 +74,7 @@ export function DesignSystemLab() {
               size="sm"
               onClick={() => setTheme('dark')}
             >
-              Deep Navy Dark Edition
+              Black &amp; Yellow Dark Edition
             </Button>
             <Button
               type="button"
@@ -81,7 +82,7 @@ export function DesignSystemLab() {
               size="sm"
               onClick={() => setTheme('light')}
             >
-              Warm Paper Light Edition
+              Off-White Light Edition
             </Button>
             <Button
               type="button"
@@ -105,25 +106,25 @@ export function DesignSystemLab() {
         />
 
         <div className="grid gap-5 md:grid-cols-3">
-          <div className="space-y-4 rounded-[2px] border border-[#233856] bg-[#14243A] p-6">
-            <span className="font-mono text-[10px] tracking-widest text-[#A2AEBF] uppercase">
-              DARK NAVY EDITION · HORIZONTAL
+          <div className="space-y-4 rounded-[2px] border border-[#333331] bg-[#111111] p-6">
+            <span className="font-mono text-[10px] tracking-widest text-[#FFD84D] uppercase">
+              BLACK AUTHORITY · HORIZONTAL
             </span>
             <div>
               <BrandLogo variant="horizontal" tone="dark-surface" size="lg" showTagline />
             </div>
           </div>
 
-          <div className="space-y-4 rounded-[2px] border border-[#E5E3DE] bg-[#F8F7F3] p-6">
-            <span className="font-mono text-[10px] tracking-widest text-[#5F5E5A] uppercase">
-              WARM PAPER · STACKED
+          <div className="space-y-4 rounded-[2px] border border-[#E5E2D8] bg-[#F8F7F2] p-6">
+            <span className="font-mono text-[10px] tracking-widest text-[#5C5C58] uppercase">
+              OFF-WHITE EDITORIAL · STACKED
             </span>
             <div>
               <BrandLogo
                 variant="stacked"
                 size="lg"
                 showTagline
-                className="[&_span]:text-[#171717] [&>span:last-child>span:last-child]:text-[#5F5E5A]"
+                className="[&_span]:text-[#111111] [&>span:last-child>span:last-child]:text-[#5C5C58]"
               />
             </div>
           </div>
@@ -348,8 +349,8 @@ export function DesignSystemLab() {
             </CardHeader>
             <CardBody className="space-y-6">
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="primary">Primary Electric</Button>
-                <Button variant="secondary">Secondary</Button>
+                <Button variant="primary">Primary Yellow</Button>
+                <Button variant="secondary">Secondary Black</Button>
                 <Button variant="outline">Outline</Button>
                 <Button variant="ghost">Ghost</Button>
                 <Button variant="danger">Danger</Button>

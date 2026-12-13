@@ -46,14 +46,14 @@ export default async function HomePage() {
           <Container className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] pb-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <Badge variant="negative">BREAKING DISPATCH</Badge>
+                <Badge variant="yellow">BREAKING DISPATCH</Badge>
                 <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
                   {data.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'DEVELOPMENT SAMPLE'}
                 </span>
               </div>
               <Link
                 href="/news"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
               >
                 All Latest News →
               </Link>
@@ -67,14 +67,12 @@ export default async function HomePage() {
                   className="group flex min-w-0 flex-col justify-between gap-1.5 py-3 md:px-5 md:first:pl-0 md:last:pr-0"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
-                    <span className="font-semibold text-[var(--rp-accent-ink)]">
-                      {item.categoryShortLabel}
-                    </span>
+                    <Badge variant="electric">{item.categoryShortLabel}</Badge>
                     <span className="text-[var(--rp-text-muted)] tabular-nums">
                       {item.readTimeMinutes}m read
                     </span>
                   </div>
-                  <p className="font-editorial text-[1.1rem] leading-[1.28] font-medium text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+                  <p className="font-editorial text-[1.1rem] leading-[1.28] font-medium text-[var(--rp-text-primary)] group-hover:underline group-hover:decoration-[#F5C518] group-hover:decoration-2 group-hover:underline-offset-4">
                     {item.title}
                   </p>
                 </Link>
@@ -86,7 +84,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 2. Front Page: Lead Editorial Story, Secondary Features & Latest News Wire */}
+      {/* 2. Front Page: Black Lead Featured Story, Secondary Features & Latest News Wire */}
       <section
         id="headlines"
         className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14"
@@ -104,24 +102,24 @@ export default async function HomePage() {
           </div>
 
           <div id="featured" className="grid gap-10 lg:grid-cols-12">
-            {/* Left 8 Cols: Broadsheet Lead + Secondary Pair */}
+            {/* Left 8 Cols: Black Featured Lead Story + Light Secondary Pair */}
             <div className="min-w-0 space-y-8 lg:col-span-8">
               {leadStory ? (
-                <article className="group border-t-2 border-t-[var(--rp-navy)] bg-[var(--rp-bg-surface)] p-5 sm:p-7 border border-[var(--rp-border-subtle)]">
+                <article className="group border border-[#2B2B29] border-t-4 border-t-[#F5C518] bg-[#111111] p-5 text-white sm:p-7">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <Badge variant="electric">{leadStory.categoryShortLabel}</Badge>
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
-                        Lead Report
+                      <Badge variant="yellow">{leadStory.categoryShortLabel}</Badge>
+                      <span className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#FFD84D] uppercase">
+                        Featured Lead Report
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#B8B5AC] tabular-nums">
                       {formatShortDate(leadStory.publishedAt)} · {leadStory.readTimeMinutes} min read
                     </span>
                   </div>
 
                   {leadStory.coverImageUrl ? (
-                    <div className="mb-5 overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)]">
+                    <div className="mb-5 overflow-hidden border border-[#2B2B29] bg-[#222222]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={leadStory.coverImageUrl}
@@ -133,22 +131,22 @@ export default async function HomePage() {
                     </div>
                   ) : null}
 
-                  <h3 className="font-editorial text-2xl leading-[1.12] font-medium tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-4xl">
+                  <h3 className="font-editorial text-2xl leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-4xl">
                     <Link
                       href={`/news/${leadStory.slug}`}
-                      className="hover:text-[var(--rp-accent-ink)]"
+                      className="transition-colors hover:text-[#FFD84D]"
                     >
                       {leadStory.title}
                     </Link>
                   </h3>
 
-                  <p className="mt-3 max-w-[66ch] text-[15px] leading-[1.65] text-[var(--rp-text-secondary)]">
+                  <p className="mt-3 max-w-[66ch] text-[15px] leading-[1.65] text-[#DEDCD4]">
                     {leadStory.summary}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-4">
-                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
-                      By <strong className="font-medium text-[var(--rp-text-primary)]">{leadStory.authorName}</strong> · {leadStory.authorTitle}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B2B29] pt-4">
+                    <span className="font-mono text-[11px] text-[#B8B5AC]">
+                      By <strong className="font-medium text-white">{leadStory.authorName}</strong> · {leadStory.authorTitle}
                     </span>
                     <Button href={`/news/${leadStory.slug}`} variant="primary" size="sm">
                       Read Lead Brief →
@@ -163,12 +161,10 @@ export default async function HomePage() {
                   {secondaryFeatured.map((story) => (
                     <article
                       key={story.id}
-                      className="min-w-0 space-y-2.5 md:odd:pr-6 md:even:pl-6"
+                      className="min-w-0 space-y-2.5 bg-[var(--rp-bg-surface)] p-4 border border-[var(--rp-border-subtle)] md:p-5"
                     >
                       <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
-                        <span className="font-semibold text-[var(--rp-accent-ink)]">
-                          {story.categoryShortLabel}
-                        </span>
+                        <Badge variant="electric">{story.categoryShortLabel}</Badge>
                         <span className="text-[var(--rp-text-muted)] tabular-nums">
                           {story.readTimeMinutes}m
                         </span>
@@ -176,7 +172,7 @@ export default async function HomePage() {
                       <h4 className="font-editorial text-xl leading-[1.2] font-medium tracking-[-0.01em] text-[var(--rp-text-primary)]">
                         <Link
                           href={`/news/${story.slug}`}
-                          className="hover:text-[var(--rp-accent-ink)]"
+                          className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                         >
                           {story.title}
                         </Link>
@@ -198,13 +194,13 @@ export default async function HomePage() {
               aria-label="Latest News Wire"
               className="min-w-0 space-y-4 lg:col-span-4 lg:border-l lg:border-[var(--rp-border-strong)] lg:pl-7"
             >
-              <div className="flex items-baseline justify-between border-b border-[var(--rp-border-strong)] pb-2.5">
+              <div className="flex items-baseline justify-between border-b-2 border-[var(--rp-text-primary)] pb-2.5">
                 <h3 className="font-display text-xs font-bold tracking-[0.1em] text-[var(--rp-text-primary)] uppercase">
                   Latest News Feed
                 </h3>
                 <Link
                   href="/news"
-                  className="font-mono text-[11px] text-[var(--rp-accent-ink)] hover:underline"
+                  className="font-mono text-[11px] font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
                 >
                   All Wire →
                 </Link>
@@ -215,14 +211,23 @@ export default async function HomePage() {
                   <article key={item.id} className="group py-3.5 first:pt-1 last:pb-0">
                     <Link href={`/news/${item.slug}`} className="block space-y-1.5">
                       <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">
-                        <span className="text-[var(--rp-text-muted)]">
-                          {String(idx + 1).padStart(2, '0')} · {item.categoryShortLabel}
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={
+                              idx === 0
+                                ? 'rounded-[2px] bg-[#F5C518] px-1.5 py-0.5 font-bold text-[#111111]'
+                                : 'text-[var(--rp-text-muted)]'
+                            }
+                          >
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-[var(--rp-text-muted)]">· {item.categoryShortLabel}</span>
                         </span>
                         <span className="text-[var(--rp-text-muted)] tabular-nums">
                           {formatShortDate(item.publishedAt)}
                         </span>
                       </div>
-                      <h4 className="font-editorial text-[1.06rem] leading-[1.26] font-medium text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+                      <h4 className="font-editorial text-[1.06rem] leading-[1.26] font-medium text-[var(--rp-text-primary)] group-hover:underline group-hover:decoration-[#F5C518] group-hover:decoration-2 group-hover:underline-offset-4">
                         {item.title}
                       </h4>
                       <p className="line-clamp-2 text-xs leading-relaxed text-[var(--rp-text-secondary)]">
@@ -237,19 +242,25 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 3. Indian Stock Market Overview */}
+      {/* 3. Indian Stock Market Overview — Black & Charcoal Market Section */}
       <section
         id="markets"
-        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14"
+        className="border-t-2 border-[#F5C518] bg-[#111111] py-12 text-white sm:py-14"
       >
         <Container className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
-            <SectionHeading
-              eyebrow="INDIAN CAPITAL MARKETS"
-              title="Equities, Bullion &amp; Currency Telemetry"
-              description="Zero fabricated market values. Provider status and session timestamps update directly from licensed feeds and PostgreSQL."
-            />
-            <Button href="/markets" variant="outline" size="sm">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#2E2E2B] pb-4">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#FFD84D] uppercase">
+                INDIAN CAPITAL MARKETS
+              </p>
+              <h2 className="font-display text-2xl leading-[1.18] font-bold tracking-[-0.02em] text-white sm:text-3xl">
+                Equities, Bullion &amp; Currency Telemetry
+              </h2>
+              <p className="text-sm leading-relaxed text-[#CFCBC0] sm:text-base">
+                Zero fabricated market values. Provider status and session timestamps update directly from licensed feeds and PostgreSQL.
+              </p>
+            </div>
+            <Button href="/markets" variant="primary" size="sm">
               Stock Market &amp; IPO Desk →
             </Button>
           </div>
@@ -265,6 +276,7 @@ export default async function HomePage() {
                 deltaLabel={item.deltaLabel}
                 direction={item.direction}
                 dataStatus={item.dataStatus}
+                tone="dark"
                 updatedLabel={item.sourceName}
                 recordedAtLabel={
                   Number.isNaN(Date.parse(item.recordedAt))
@@ -295,12 +307,12 @@ export default async function HomePage() {
         <Container className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
             <SectionHeading
-              eyebrow="DESK 01 // BUSINESS &amp; STARTUPS"
-              title="Corporate Strategy, Capital Raises &amp; M&amp;A"
+              eyebrow="DESK 01 // BUSINESS & STARTUPS"
+              title="Corporate Strategy, Capital Raises & M&A"
             />
             <Link
               href="/business"
-              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              className="font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
             >
               View Business Desk →
             </Link>
@@ -308,11 +320,11 @@ export default async function HomePage() {
 
           <div className="grid gap-8 lg:grid-cols-12">
             {leadBusiness ? (
-              <article className="min-w-0 border border-[var(--rp-border-subtle)] border-l-4 border-l-[var(--rp-navy)] bg-[var(--rp-bg-surface)] p-6 lg:col-span-6">
+              <article className="min-w-0 border border-[var(--rp-border-subtle)] border-l-4 border-l-[#F5C518] bg-[var(--rp-bg-surface)] p-6 lg:col-span-6">
                 <div className="mb-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
-                  <span className="font-semibold text-[var(--rp-accent-ink)]">
-                    {leadBusiness.moduleMeta?.highlightLabel || 'Venture &amp; Enterprise'}
-                  </span>
+                  <Badge variant="electric">
+                    {leadBusiness.moduleMeta?.highlightLabel || 'Venture & Enterprise'}
+                  </Badge>
                   <span className="text-[var(--rp-text-muted)]">
                     {formatShortDate(leadBusiness.publishedAt)}
                   </span>
@@ -320,7 +332,7 @@ export default async function HomePage() {
                 <h3 className="font-editorial text-2xl leading-[1.16] font-medium text-[var(--rp-text-primary)]">
                   <Link
                     href={`/news/${leadBusiness.slug}`}
-                    className="hover:text-[var(--rp-accent-ink)]"
+                    className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                   >
                     {leadBusiness.title}
                   </Link>
@@ -332,7 +344,7 @@ export default async function HomePage() {
                   <span>{leadBusiness.authorName}</span>
                   <Link
                     href={`/news/${leadBusiness.slug}`}
-                    className="font-medium text-[var(--rp-accent-ink)] hover:underline"
+                    className="font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
                   >
                     Read Brief →
                   </Link>
@@ -344,9 +356,9 @@ export default async function HomePage() {
               {briefBusiness.map((story) => (
                 <article key={story.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
-                    <span className="text-[var(--rp-text-muted)]">
+                    <Badge variant="electric">
                       {story.moduleMeta?.highlightLabel || story.categoryShortLabel}
-                    </span>
+                    </Badge>
                     <span className="text-[var(--rp-text-muted)] tabular-nums">
                       {story.readTimeMinutes}m read
                     </span>
@@ -354,7 +366,7 @@ export default async function HomePage() {
                   <h4 className="font-editorial text-xl leading-snug font-medium text-[var(--rp-text-primary)]">
                     <Link
                       href={`/news/${story.slug}`}
-                      className="hover:text-[var(--rp-accent-ink)]"
+                      className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                     >
                       {story.title}
                     </Link>
@@ -377,12 +389,12 @@ export default async function HomePage() {
         <Container className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
             <SectionHeading
-              eyebrow="DESK 03 // TECHNOLOGY &amp; AI"
-              title="Sovereign Compute, Semiconductors &amp; Deep Tech"
+              eyebrow="DESK 03 // TECHNOLOGY & AI"
+              title="Sovereign Compute, Semiconductors & Deep Tech"
             />
             <Link
               href="/technology"
-              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              className="font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
             >
               View Technology Desk →
             </Link>
@@ -395,7 +407,7 @@ export default async function HomePage() {
                 className="min-w-0 space-y-2.5 pt-4 first:pt-0 md:px-6 md:pt-0 md:first:pl-0 md:last:pr-0"
               >
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">
-                  <Badge variant="neutral">
+                  <Badge variant="electric">
                     {story.moduleMeta?.highlightLabel || 'TECH WIRE'}
                   </Badge>
                   <span className="text-[var(--rp-text-muted)] tabular-nums">
@@ -405,7 +417,7 @@ export default async function HomePage() {
                 <h3 className="font-editorial text-xl leading-[1.2] font-medium text-[var(--rp-text-primary)]">
                   <Link
                     href={`/news/${story.slug}`}
-                    className="hover:text-[var(--rp-accent-ink)]"
+                    className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                   >
                     {story.title}
                   </Link>
@@ -429,12 +441,12 @@ export default async function HomePage() {
           <div id="government" className="min-w-0 space-y-5 lg:col-span-7">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
-                eyebrow="DESK 04 // GOVERNMENT &amp; POLICIES"
-                title="Schemes, Fiscal Outlays &amp; Regulatory Circulars"
+                eyebrow="DESK 04 // GOVERNMENT & POLICIES"
+                title="Schemes, Fiscal Outlays & Regulatory Circulars"
               />
               <Link
                 href="/government"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
               >
                 All Schemes →
               </Link>
@@ -459,7 +471,10 @@ export default async function HomePage() {
                     </div>
                   </div>
                   <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
-                    <Link href="/government" className="hover:text-[var(--rp-accent-ink)]">
+                    <Link
+                      href="/government"
+                      className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
+                    >
                       {scheme.title}
                     </Link>
                   </h3>
@@ -476,17 +491,17 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
                 eyebrow="DESK 05 // UPCOMING LAUNCHES"
-                title="Verified Milestones &amp; Rollouts"
+                title="Verified Milestones & Rollouts"
               />
               <Link
                 href="/upcoming"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
               >
                 All Launches →
               </Link>
             </div>
 
-            <div className="space-y-4 border-l-2 border-[var(--rp-border-strong)] pl-5">
+            <div className="space-y-4 border-l-2 border-[#F5C518] pl-5">
               {data.upcoming.launches.slice(0, 3).map((launch) => (
                 <div
                   key={launch.id}
@@ -501,7 +516,10 @@ export default async function HomePage() {
                     </Badge>
                   </div>
                   <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
-                    <Link href="/upcoming" className="hover:text-[var(--rp-accent-ink)]">
+                    <Link
+                      href="/upcoming"
+                      className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
+                    >
                       {launch.title}
                     </Link>
                   </h3>
@@ -514,7 +532,7 @@ export default async function HomePage() {
                     </span>
                     <Link
                       href="/upcoming"
-                      className="shrink-0 font-medium text-[var(--rp-accent-ink)] hover:underline"
+                      className="shrink-0 font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
                     >
                       Track →
                     </Link>
@@ -534,11 +552,11 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
                 eyebrow="DESK 06 // DEVELOPER HUB"
-                title="Open-Source Engineering, DPI Protocols &amp; Releases"
+                title="Open-Source Engineering, DPI Protocols & Releases"
               />
               <Link
                 href="/developers"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
               >
                 Open Developer Hub →
               </Link>
@@ -548,14 +566,14 @@ export default async function HomePage() {
               {data.developers.projects.slice(0, 4).map((project) => (
                 <div
                   key={project.id}
-                  className="flex min-w-0 flex-col justify-between border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4"
+                  className="flex min-w-0 flex-col justify-between border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4 transition-colors hover:border-[#F5C518]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-display text-sm font-semibold text-[var(--rp-text-primary)]">
                         {project.name}
                       </span>
-                      <Badge variant="neutral" className="shrink-0">
+                      <Badge variant="electric" className="shrink-0">
                         {project.primaryLanguage}
                       </Badge>
                     </div>
@@ -585,11 +603,11 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
                 <SectionHeading
                   eyebrow="DESK 07 // FUTURE MARKETS"
-                  title="Sector Dossiers &amp; Structural Opportunities"
+                  title="Sector Dossiers & Structural Opportunities"
                 />
                 <Link
                   href="/future"
-                  className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                  className="shrink-0 font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
                 >
                   10 Sectors →
                 </Link>
@@ -602,7 +620,7 @@ export default async function HomePage() {
                       <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
                         {study.sector}
                       </span>
-                      <Badge variant={study.projectedCagr !== null ? 'warning' : 'neutral'}>
+                      <Badge variant={study.projectedCagr !== null ? 'electric' : 'neutral'}>
                         {study.projectedCagr !== null
                           ? `Forecast ${study.projectedCagr}% CAGR (${study.horizonYears}Y)`
                           : `${study.horizonYears}Y Sector Horizon`}
@@ -611,7 +629,7 @@ export default async function HomePage() {
                     <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
                       <Link
                         href={`/future/${study.researchCategory}`}
-                        className="hover:text-[var(--rp-accent-ink)]"
+                        className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                       >
                         {study.title}
                       </Link>
@@ -629,11 +647,11 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
                 <SectionHeading
                   eyebrow="RESEARCH ARCHIVE"
-                  title="Verified Reports &amp; Cited Monographs"
+                  title="Verified Reports & Cited Monographs"
                 />
                 <Link
                   href="/research"
-                  className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                  className="shrink-0 font-mono text-xs font-semibold text-[var(--rp-text-primary)] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[var(--rp-accent-ink)]"
                 >
                   All Reports →
                 </Link>
@@ -653,7 +671,7 @@ export default async function HomePage() {
                     <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
                       <Link
                         href={`/research/${report.slug}`}
-                        className="hover:text-[var(--rp-accent-ink)]"
+                        className="hover:underline hover:decoration-[#F5C518] hover:decoration-2 hover:underline-offset-4"
                       >
                         {report.title}
                       </Link>

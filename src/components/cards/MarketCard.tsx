@@ -16,6 +16,7 @@ export interface MarketCardProps {
   recordedAtLabel?: string;
   statusTag?: string;
   dataStatus?: 'live' | 'delayed' | 'unavailable';
+  tone?: 'auto' | 'dark';
   loading?: boolean;
   className?: string;
 }
@@ -53,6 +54,7 @@ export function MarketCard({
   recordedAtLabel,
   statusTag,
   dataStatus,
+  tone = 'auto',
   loading = false,
   className,
 }: MarketCardProps) {
@@ -60,25 +62,38 @@ export function MarketCard({
     return <MarketCardSkeleton className={className} />;
   }
 
+  const isDark = tone === 'dark';
+
   const badgeVariant =
     direction === 'up'
       ? 'positive'
       : direction === 'down'
         ? 'negative'
         : direction === 'awaiting-feed' || dataStatus === 'unavailable'
-          ? 'warning'
+          ? 'electric'
           : 'neutral';
 
   const leftRuleClass =
     direction === 'up'
-      ? 'border-l-2 border-l-[var(--rp-positive)]'
+      ? isDark
+        ? 'border-l-2 border-l-[#3CC48D]'
+        : 'border-l-2 border-l-[var(--rp-positive)]'
       : direction === 'down'
-        ? 'border-l-2 border-l-[var(--rp-negative)]'
+        ? isDark
+          ? 'border-l-2 border-l-[#EF6868]'
+          : 'border-l-2 border-l-[var(--rp-negative)]'
         : direction === 'awaiting-feed' || dataStatus === 'unavailable'
-          ? 'border-l-2 border-l-[var(--rp-warning)]'
+          ? 'border-l-2 border-l-[#F5C518]'
           : 'border-l-2 border-l-[var(--rp-border-strong)]';
 
-  const deltaColor =
+  const darkDeltaClasses =
+    direction === 'up'
+      ? 'border-[#3CC48D]/45 bg-[#3CC48D]/15 text-[#3CC48D]'
+      : direction === 'down'
+        ? 'border-[#EF6868]/45 bg-[#EF6868]/15 text-[#EF6868]'
+        : 'border-[#F5C518]/45 bg-[#F5C518]/15 text-[#FFD84D]';
+
+  const autoDeltaColor =
     direction === 'up'
       ? 'text-[var(--rp-positive)]'
       : direction === 'down'
@@ -88,42 +103,95 @@ export function MarketCard({
   const isUnavailable = dataStatus === 'unavailable' || valueLabel === 'Unavailable';
 
   return (
-    <Card className={cn('min-w-0 overflow-hidden font-sans', leftRuleClass, className)}>
-      <CardHeader className="flex min-w-0 items-center justify-between gap-2 py-2.5">
-        <span className="min-w-0 truncate font-mono text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)]">
+    <Card tone={tone} className={cn('min-w-0 overflow-hidden font-sans', leftRuleClass, className)}>
+      <CardHeader
+        className={cn(
+          'flex min-w-0 items-center justify-between gap-2 py-2.5',
+          isDark && 'border-b-[#333331]'
+        )}
+      >
+        <span
+          className={cn(
+            'min-w-0 truncate font-mono text-xs font-semibold tracking-[0.06em]',
+            isDark ? 'text-[#FFD84D]' : 'text-[var(--rp-text-primary)]'
+          )}
+        >
           {symbol}
         </span>
-        <Badge variant="neutral" className="shrink-0">
+        <Badge
+          variant="neutral"
+          className={cn(
+            'shrink-0',
+            isDark && 'border-[#40403C] bg-[#171717] text-[#E5E2D8]'
+          )}
+        >
           {exchange}
         </Badge>
       </CardHeader>
 
       <CardBody className="min-w-0 space-y-2 py-4">
-        <p className="font-display text-xs font-medium text-[var(--rp-text-secondary)]">{name}</p>
+        <p
+          className={cn(
+            'font-display text-xs font-medium',
+            isDark ? 'text-[#CFCCC2]' : 'text-[var(--rp-text-secondary)]'
+          )}
+        >
+          {name}
+        </p>
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <span
             className={cn(
               'min-w-0 break-words font-mono tracking-tight tabular-nums',
               isUnavailable
-                ? 'text-base font-medium text-[var(--rp-text-muted)]'
-                : 'text-2xl font-semibold text-[var(--rp-text-primary)]'
+                ? cn(
+                    'text-base font-medium',
+                    isDark ? 'text-[#A3A198]' : 'text-[var(--rp-text-muted)]'
+                  )
+                : cn(
+                    'text-2xl font-semibold',
+                    isDark ? 'text-white' : 'text-[var(--rp-text-primary)]'
+                  )
             )}
           >
             {valueLabel}
           </span>
-          <Badge variant={badgeVariant} className={cn('max-w-full', deltaColor)}>
+          <Badge
+            variant={badgeVariant}
+            className={cn('max-w-full', isDark ? darkDeltaClasses : autoDeltaColor)}
+          >
             {deltaLabel}
           </Badge>
         </div>
       </CardBody>
 
-      <CardFooter className="flex min-w-0 flex-col items-start gap-1 bg-[var(--rp-bg-canvas)]/60 py-2.5 font-mono text-[10px] text-[var(--rp-text-muted)]">
+      <CardFooter
+        className={cn(
+          'flex min-w-0 flex-col items-start gap-1 py-2.5 font-mono text-[10px]',
+          isDark
+            ? 'border-t-[#333331] bg-[#171717] text-[#A3A198]'
+            : 'bg-[var(--rp-bg-canvas)]/60 text-[var(--rp-text-muted)]'
+        )}
+      >
         <div className="flex w-full min-w-0 items-center justify-between gap-2">
           <span className="min-w-0 flex-1 truncate">{updatedLabel}</span>
-          {statusTag ? <span className="shrink-0 font-semibold uppercase">{statusTag}</span> : null}
+          {statusTag ? (
+            <span
+              className={cn(
+                'shrink-0 font-semibold uppercase',
+                isDark && (dataStatus === 'live' ? 'text-[#FFD84D]' : 'text-[#DEDCD4]')
+              )}
+            >
+              {statusTag}
+            </span>
+          ) : null}
         </div>
         {recordedAtLabel ? (
-          <span className="max-w-full break-words text-[10px] text-[var(--rp-text-muted)]">
+          <span
+            className={cn(
+              'max-w-full break-words text-[10px]',
+              isDark ? 'text-[#9A9890]' : 'text-[var(--rp-text-muted)]'
+            )}
+          >
             {recordedAtLabel}
           </span>
         ) : null}

@@ -111,7 +111,7 @@ export function BriefingPreferencesForm() {
   };
 
   return (
-    <Card className="border-t-2 border-t-[var(--rp-navy)]">
+    <Card className="border-t-2 border-t-[var(--rp-accent)]">
       <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-3">
         <span className="font-display text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)] uppercase">
           Briefing Subscription Preferences

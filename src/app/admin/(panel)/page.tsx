@@ -73,7 +73,7 @@ export default async function AdminOverviewPage({
       {/* Top KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {kpis.map((kpi) => (
-          <Card key={kpi.label} className="border-t-2 border-t-[var(--rp-navy)]">
+          <Card key={kpi.label} className="border-t-2 border-t-[#111111] dark:border-t-[#F5C518]">
             <CardHeader className="flex items-center justify-between gap-2 py-2.5">
               <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
                 {kpi.badge}

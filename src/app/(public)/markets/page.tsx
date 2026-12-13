@@ -75,13 +75,19 @@ export default async function MarketsPage({
         </span>
       </div>
 
-      {/* Benchmarks, Bullion (Gold & Silver) & USD/INR */}
-      <section className="space-y-5">
-        <SectionHeading
-          eyebrow="BENCHMARKS · BULLION · CURRENCY"
-          title="NIFTY 50, SENSEX, BANK NIFTY, Gold, Silver & USD/INR"
-          description="Live/delayed telemetry with explicit feed timestamps and availability status."
-        />
+      {/* Benchmarks, Bullion (Gold & Silver) & USD/INR — Black & Charcoal Market Board */}
+      <section className="space-y-5 rounded-[2px] border border-[#2B2B29] border-t-2 border-t-[#F5C518] bg-[#111111] p-5 text-white sm:p-7">
+        <div className="max-w-2xl space-y-1.5">
+          <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#FFD84D] uppercase">
+            BENCHMARKS · BULLION · CURRENCY
+          </p>
+          <h2 className="font-display text-2xl leading-[1.18] font-bold tracking-[-0.02em] text-white sm:text-3xl">
+            NIFTY 50, SENSEX, BANK NIFTY, Gold, Silver &amp; USD/INR
+          </h2>
+          <p className="text-sm leading-relaxed text-[#CFCBC0] sm:text-base">
+            Live/delayed telemetry with explicit feed timestamps and availability status.
+          </p>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {marketData.items.map((item) => (
             <MarketCard
@@ -93,6 +99,7 @@ export default async function MarketsPage({
               deltaLabel={item.deltaLabel}
               direction={item.direction}
               dataStatus={item.dataStatus}
+              tone="dark"
               updatedLabel={item.sourceName}
               recordedAtLabel={formatTelemetryTimestamp(item.recordedAt)}
               statusTag={

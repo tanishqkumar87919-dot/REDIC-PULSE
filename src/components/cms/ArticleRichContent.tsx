@@ -141,7 +141,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <blockquote
               key={block.id}
-              className="my-7 border-l-2 border-[var(--rp-navy)] bg-[var(--rp-bg-surface)] px-6 py-4"
+              className="my-7 border-l-2 border-[var(--rp-accent)] bg-[var(--rp-bg-surface)] px-6 py-4"
             >
               <p className="font-editorial text-lg leading-relaxed italic text-[var(--rp-text-primary)]">
                 &ldquo;{renderInlineNodes(block.text, `bq-${index}`)}&rdquo;

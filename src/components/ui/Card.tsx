@@ -1,11 +1,18 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  tone?: 'auto' | 'dark';
+}
+
+export function Card({ tone = 'auto', className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'flex flex-col rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] transition-colors hover:border-[var(--rp-border-strong)]',
+        'flex flex-col rounded-[2px] border transition-colors',
+        tone === 'dark'
+          ? 'border-[#353533] bg-[#222222] text-white hover:border-[#F5C518]'
+          : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] hover:border-[var(--rp-border-strong)]',
         className
       )}
       {...props}

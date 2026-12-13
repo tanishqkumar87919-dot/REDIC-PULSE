@@ -89,7 +89,7 @@ export function AdminShell({
           type="button"
           onClick={toggleCollapse}
           aria-label={isCompact ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-admin-rail-border)] text-[var(--rp-admin-rail-muted)] hover:border-[#F8F7F3] hover:text-[#F8F7F3] lg:inline-flex"
+          className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-admin-rail-border)] text-[var(--rp-admin-rail-muted)] hover:border-[#F5C518] hover:text-[#FFD84D] lg:inline-flex"
         >
           {isCompact ? '→' : '←'}
         </button>
@@ -124,8 +124,8 @@ export function AdminShell({
                     className={cn(
                       'flex items-center gap-2.5 rounded-[2px] border-l-2 px-2.5 py-2 font-display text-xs font-medium transition-colors',
                       active
-                        ? 'border-[#5C8CE0] bg-white/10 font-semibold text-white'
-                        : 'border-transparent text-[var(--rp-admin-rail-muted)] hover:bg-white/5 hover:text-[#F8F7F3]',
+                        ? 'border-[#F5C518] bg-[#222222] font-semibold text-[#FFD84D]'
+                        : 'border-transparent text-[var(--rp-admin-rail-muted)] hover:bg-[#222222]/70 hover:text-white',
                       isCompact && 'justify-center border-l-0 px-0'
                     )}
                   >
@@ -141,12 +141,12 @@ export function AdminShell({
 
       <div className="border-t border-[var(--rp-admin-rail-border)] p-3">
         {!isCompact ? (
-          <div className="space-y-1.5 rounded-[2px] border border-[var(--rp-admin-rail-border)] bg-black/20 p-2.5 text-xs">
+          <div className="space-y-1.5 rounded-[2px] border border-[var(--rp-admin-rail-border)] bg-[#171717] p-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-display font-semibold text-[#F8F7F3]">
+              <span className="truncate font-display font-semibold text-white">
                 {actor.fullName || actor.email}
               </span>
-              <span className="rounded-[2px] border border-[#395173] bg-[#1F3554] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-[#D8E5FA] uppercase">
+              <span className="rounded-[2px] border border-[#F5C518]/45 bg-[#F5C518]/15 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-[#FFD84D] uppercase">
                 {getRoleDisplayLabel(actor.role)}
               </span>
             </div>
@@ -199,7 +199,7 @@ export function AdminShell({
               ☰
             </button>
             <div className="flex items-center gap-2.5">
-              <Badge variant="neutral">EDITORIAL COMMAND</Badge>
+              <Badge variant="electric">EDITORIAL COMMAND</Badge>
               <span className="hidden font-mono text-xs text-[var(--rp-text-muted)] sm:inline">
                 {pathname}
               </span>

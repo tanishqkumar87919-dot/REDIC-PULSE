@@ -14,7 +14,7 @@ export default function AppLoading() {
         {Array.from({ length: 6 }).map((_, idx) => (
           <div
             key={idx}
-            className="space-y-4 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-5"
+            className="space-y-4 rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-5"
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-20" />

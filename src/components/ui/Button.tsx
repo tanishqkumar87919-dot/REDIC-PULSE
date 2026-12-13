@@ -10,13 +10,13 @@ const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
     'border border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] hover:border-[var(--rp-btn-primary-hover)] hover:bg-[var(--rp-btn-primary-hover)]',
   secondary:
-    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)] hover:border-[var(--rp-text-primary)]',
+    'border border-[var(--rp-btn-secondary-bg)] bg-[var(--rp-btn-secondary-bg)] text-[var(--rp-btn-secondary-text)] hover:border-[var(--rp-btn-secondary-hover)] hover:bg-[var(--rp-btn-secondary-hover)]',
   outline:
-    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-primary)] hover:border-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]',
+    'border border-[var(--rp-btn-outline-border)] bg-transparent text-[var(--rp-btn-outline-text)] hover:bg-[var(--rp-bg-subtle)]',
   ghost:
     'border border-transparent bg-transparent text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]',
   danger:
-    'border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)] hover:bg-[var(--rp-negative)] hover:text-white',
+    'border border-[var(--rp-negative)]/45 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)] hover:bg-[var(--rp-negative)] hover:text-white',
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {

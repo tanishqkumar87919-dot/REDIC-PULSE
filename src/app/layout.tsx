@@ -79,7 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)] antialiased selection:bg-[var(--rp-accent)] selection:text-white">
+      <body className="min-h-screen bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)] antialiased selection:bg-[#F5C518] selection:text-[#111111]">
         <JsonLdScript data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
         <ThemeProvider>{children}</ThemeProvider>
       </body>

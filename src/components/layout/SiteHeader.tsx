@@ -77,14 +77,14 @@ export function SiteHeader({
   const visibleSecondaryDesks = SECONDARY_DESKS.filter((item) => !hiddenSet.has(item.href));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--rp-border-subtle)] bg-[var(--rp-header-bg)]">
+    <header className="sticky top-0 z-40 border-b border-[#2B2B29] bg-[#111111] text-white">
       <Container className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`}
-          className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--rp-accent)]"
+          className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5C518]"
         >
-          <BrandLogo variant="horizontal" size="md" showTagline />
+          <BrandLogo variant="horizontal" tone="dark-surface" size="md" showTagline />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
@@ -102,10 +102,10 @@ export function SiteHeader({
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex h-16 items-center border-b-2 px-2.5 font-display text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)]',
+                    'relative inline-flex h-16 items-center border-b-2 px-2.5 font-display text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C518]',
                     isActive
-                      ? 'border-[var(--rp-accent)] font-semibold text-[var(--rp-text-primary)]'
-                      : 'border-transparent text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)] hover:text-[var(--rp-text-primary)]'
+                      ? 'border-[#F5C518] font-semibold text-[#FFD84D]'
+                      : 'border-transparent text-white hover:border-[#FFD84D] hover:text-[#FFD84D]'
                   )}
                 >
                   {item.label}
@@ -123,12 +123,12 @@ export function SiteHeader({
                 className={cn(
                   'inline-flex h-16 cursor-pointer items-center gap-1 border-b-2 px-2.5 font-display text-[13px] font-medium whitespace-nowrap transition-colors',
                   visibleSecondaryDesks.some((d) => pathname.startsWith(d.href))
-                    ? 'border-[var(--rp-accent)] font-semibold text-[var(--rp-text-primary)]'
-                    : 'border-transparent text-[var(--rp-text-secondary)] hover:text-[var(--rp-text-primary)]'
+                    ? 'border-[#F5C518] font-semibold text-[#FFD84D]'
+                    : 'border-transparent text-white hover:border-[#FFD84D] hover:text-[#FFD84D]'
                 )}
               >
                 <span>Desks</span>
-                <span className="text-[10px] opacity-70" aria-hidden="true">
+                <span className="text-[10px] text-[#FFD84D] opacity-85" aria-hidden="true">
                   {desksOpen ? '▲' : '▼'}
                 </span>
               </button>
@@ -137,7 +137,7 @@ export function SiteHeader({
                 <div
                   role="menu"
                   aria-label="Additional Editorial Desks"
-                  className="absolute top-[calc(100%-1px)] right-0 z-50 w-72 border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-2 shadow-lg"
+                  className="absolute top-[calc(100%-1px)] right-0 z-50 w-72 border border-[#3A3A38] bg-[#171717] p-2 shadow-lg"
                 >
                   {visibleSecondaryDesks.map((item) => (
                     <Link
@@ -146,16 +146,16 @@ export function SiteHeader({
                       role="menuitem"
                       onClick={() => setDesksOpen(false)}
                       className={cn(
-                        'block border-b border-[var(--rp-border-subtle)] px-3 py-2.5 last:border-b-0 transition-colors',
+                        'block border-b border-[#2B2B29] px-3 py-2.5 last:border-b-0 transition-colors',
                         pathname.startsWith(item.href)
-                          ? 'bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-                          : 'hover:bg-[var(--rp-bg-canvas)]'
+                          ? 'bg-[#222222] text-[#FFD84D]'
+                          : 'hover:bg-[#222222]'
                       )}
                     >
-                      <span className="block font-display text-xs font-semibold text-[var(--rp-text-primary)]">
+                      <span className="block font-display text-xs font-semibold text-white">
                         {item.label}
                       </span>
-                      <span className="block text-[11px] text-[var(--rp-text-muted)]">
+                      <span className="block text-[11px] text-[#A3A198]">
                         {item.desc}
                       </span>
                     </Link>
@@ -179,11 +179,11 @@ export function SiteHeader({
                 value={headerQuery}
                 onChange={(e) => setHeaderQuery(e.target.value)}
                 placeholder="Search ticker, policy, topic…"
-                className="h-8 w-44 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 text-xs text-[var(--rp-text-primary)] placeholder:text-[var(--rp-text-muted)] focus:border-[var(--rp-text-primary)] focus:outline-none xl:w-56"
+                className="h-8 w-44 rounded-[2px] border border-[#4A4A46] bg-[#171717] px-2.5 text-xs text-white placeholder:text-[#9E9C94] focus:border-[#F5C518] focus:outline-none xl:w-56"
               />
               <button
                 type="submit"
-                className="inline-flex h-8 cursor-pointer items-center rounded-[2px] bg-[var(--rp-btn-primary-bg)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-btn-primary-text)] uppercase"
+                className="inline-flex h-8 cursor-pointer items-center rounded-[2px] bg-[#F5C518] px-2.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#111111] uppercase transition-colors hover:bg-[#DDA80E]"
               >
                 Go
               </button>
@@ -191,7 +191,7 @@ export function SiteHeader({
                 type="button"
                 aria-label="Close quick search"
                 onClick={() => setSearchOpen(false)}
-                className="inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-border-subtle)] text-xs text-[var(--rp-text-muted)] hover:text-[var(--rp-text-primary)]"
+                className="inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-[#3A3A38] bg-[#222222] text-xs text-[#A3A198] hover:border-[#F5C518] hover:text-white"
               >
                 ×
               </button>
@@ -204,8 +204,8 @@ export function SiteHeader({
               className={cn(
                 'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase transition-colors',
                 pathname === '/search'
-                  ? 'border-[var(--rp-text-primary)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)]'
-                  : 'border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
+                  ? 'border-[#F5C518] bg-[#222222] text-[#FFD84D]'
+                  : 'border-[#3A3A38] bg-[#222222] text-white hover:border-[#F5C518] hover:text-[#FFD84D]'
               )}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
@@ -216,7 +216,7 @@ export function SiteHeader({
             </button>
           )}
 
-          <ThemeToggle />
+          <ThemeToggle surface="dark" />
 
           <MemberHeaderControls />
 
@@ -226,7 +226,7 @@ export function SiteHeader({
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-primary)] transition-colors hover:border-[var(--rp-text-primary)] lg:hidden"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-[#3A3A38] bg-[#222222] text-white transition-colors hover:border-[#F5C518] hover:text-[#FFD84D] lg:hidden"
           >
             {mobileOpen ? (
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
@@ -255,7 +255,7 @@ export function SiteHeader({
       {mobileOpen ? (
         <div
           id="mobile-nav-drawer"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#2B2B29] bg-[#171717] text-white lg:hidden"
         >
           <Container className="space-y-4 py-5">
             <form onSubmit={handleHeaderSearch} className="flex gap-2">
@@ -268,20 +268,20 @@ export function SiteHeader({
                 value={headerQuery}
                 onChange={(e) => setHeaderQuery(e.target.value)}
                 placeholder="Search REDIC PULSE…"
-                className="h-9 flex-1 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-canvas)] px-3 text-sm text-[var(--rp-text-primary)] placeholder:text-[var(--rp-text-muted)] focus:border-[var(--rp-text-primary)] focus:outline-none"
+                className="h-9 flex-1 rounded-[2px] border border-[#3A3A38] bg-[#111111] px-3 text-sm text-white placeholder:text-[#9E9C94] focus:border-[#F5C518] focus:outline-none"
               />
               <button
                 type="submit"
-                className="h-9 cursor-pointer rounded-[2px] bg-[var(--rp-btn-primary-bg)] px-3.5 font-display text-xs font-semibold text-[var(--rp-btn-primary-text)]"
+                className="h-9 cursor-pointer rounded-[2px] bg-[#F5C518] px-3.5 font-display text-xs font-semibold text-[#111111] transition-colors hover:bg-[#DDA80E]"
               >
                 Search
               </button>
             </form>
 
-            <p className="px-1 font-mono text-[10px] tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
+            <p className="px-1 font-mono text-[10px] tracking-[0.14em] text-[#FFD84D] uppercase">
               Publication Desks &amp; Reader Services
             </p>
-            <div className="grid grid-cols-1 gap-px border border-[var(--rp-border-subtle)] bg-[var(--rp-border-subtle)] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px border border-[#2B2B29] bg-[#2B2B29] sm:grid-cols-2">
               {SITE_CONFIG.allRoutes
                 .filter((route) => !hiddenSet.has(route.href))
                 .map((route) => (
@@ -292,8 +292,8 @@ export function SiteHeader({
                     className={cn(
                       'px-3 py-2.5 font-display text-sm font-medium transition-colors',
                       pathname === route.href
-                        ? 'bg-[var(--rp-bg-subtle)] font-semibold text-[var(--rp-accent-ink)]'
-                        : 'bg-[var(--rp-bg-surface)] text-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-canvas)]'
+                        ? 'bg-[#222222] font-semibold text-[#FFD84D]'
+                        : 'bg-[#171717] text-white hover:bg-[#222222] hover:text-[#FFD84D]'
                     )}
                   >
                     {route.label}
@@ -301,23 +301,23 @@ export function SiteHeader({
                 ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2B2B29] pt-3 text-xs">
               <Link
                 href="/design-system"
                 onClick={() => setMobileOpen(false)}
-                className="font-mono text-[var(--rp-text-secondary)] hover:underline"
+                className="font-mono text-[#E5E2D8] hover:text-[#FFD84D] hover:underline"
               >
                 Editorial Style Guide
               </Link>
               <a
                 href="/api/health"
-                className="font-mono text-[var(--rp-text-secondary)] hover:underline"
+                className="font-mono text-[#E5E2D8] hover:text-[#FFD84D] hover:underline"
               >
                 /api/health
               </a>
               <a
                 href="/index.html"
-                className="font-mono text-[var(--rp-accent-ink)] hover:underline"
+                className="font-mono text-[#FFD84D] hover:underline"
               >
                 Standalone Showcase →
               </a>

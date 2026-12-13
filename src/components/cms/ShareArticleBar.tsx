@@ -44,7 +44,7 @@ export function ShareArticleBar({
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[#F5C518] hover:text-[var(--rp-text-primary)]"
       >
         {copied ? 'Link Copied ✓' : 'Copy Link'}
       </button>
@@ -52,7 +52,7 @@ export function ShareArticleBar({
         type="button"
         onClick={() => openSharePopup('x')}
         aria-label="Share on X"
-        className="inline-flex h-8 cursor-pointer items-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
+        className="inline-flex h-8 cursor-pointer items-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[#F5C518] hover:text-[var(--rp-text-primary)]"
       >
         Share · X
       </button>
@@ -60,7 +60,7 @@ export function ShareArticleBar({
         type="button"
         onClick={() => openSharePopup('linkedin')}
         aria-label="Share on LinkedIn"
-        className="inline-flex h-8 cursor-pointer items-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
+        className="inline-flex h-8 cursor-pointer items-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-2.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--rp-text-secondary)] uppercase transition-colors hover:border-[#F5C518] hover:text-[var(--rp-text-primary)]"
       >
         LinkedIn
       </button>

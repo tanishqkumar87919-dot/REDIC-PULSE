@@ -28,12 +28,12 @@ export function BrandLogo({
     lg: 'text-xl',
   };
 
-  const textPrimary = tone === 'dark-surface' ? 'text-[#F8F7F3]' : 'text-[var(--rp-text-primary)]';
-  const textMuted = tone === 'dark-surface' ? 'text-[#A2AEBF]' : 'text-[var(--rp-text-muted)]';
+  const textPrimary = tone === 'dark-surface' ? 'text-[#FFFFFF]' : 'text-[var(--rp-text-primary)]';
+  const textMuted = tone === 'dark-surface' ? 'text-[#CFCCC2]' : 'text-[var(--rp-text-muted)]';
   const markStyle =
     tone === 'dark-surface'
-      ? 'border-[#334D70] bg-[#1D314F] text-[#F8F7F3]'
-      : 'border-[#14243A] bg-[#14243A] text-[#F8F7F3] dark:border-[#395173] dark:bg-[#1A2E49]';
+      ? 'border-[#3A3A38] bg-[#222222] text-[#FFFFFF]'
+      : 'border-[#111111] bg-[#111111] text-[#FFFFFF] dark:border-[#3A3A38] dark:bg-[#222222]';
 
   const mark = (
     <span
@@ -52,7 +52,7 @@ export function BrandLogo({
           strokeLinecap="square"
           strokeLinejoin="miter"
         />
-        <line x1="4" y1="19" x2="20" y2="19" stroke="#2457A6" strokeWidth="1.5" />
+        <line x1="4" y1="19" x2="20" y2="19" stroke="#F5C518" strokeWidth="1.75" />
       </svg>
     </span>
   );
