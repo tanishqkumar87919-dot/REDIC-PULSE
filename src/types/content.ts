@@ -31,12 +31,18 @@ export interface ArticleItem {
   subtitle: string;
   summary: string;
   contentMarkdown: string;
+  coverImageUrl?: string;
+  coverImageAlt?: string;
+  coverImageCaption?: string;
   authorName: string;
   authorTitle: string;
   readTimeMinutes: number;
   isFeatured: boolean;
   isBreaking: boolean;
   publishedAt: string;
+  scheduledAt?: string | null;
+  seoTitle?: string;
+  seoDescription?: string;
   tags: string[];
   sources: ArticleSourceItem[];
   isSample: boolean;

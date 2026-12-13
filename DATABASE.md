@@ -7,7 +7,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
 - **Consistent Cross-Module Schema**:
   - Every editorial and vertical module links to `public.categories(id)` (the 7 core verticals).
   - Media references point strictly to `public.media_library(id)`.
-  - Lifecycle visibility uses the shared `public.publish_status` enum (`draft`, `in_review`, `published`, `archived`).
+  - Lifecycle visibility uses the shared `public.publish_status` enum (`draft`, `in_review`, `scheduled`, `published`, `archived`).
   - All mutable tables share the `public.set_updated_at()` trigger.
 - **Least-Privilege RLS Everywhere**: RLS is enabled on all 21 tables and `storage.objects`, backed by `SECURITY DEFINER` RBAC helpers (`current_user_role_slug()`, `is_editorial_staff()`, `is_admin()`).
 
@@ -22,6 +22,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
 | `0003` | `202612130003_intelligence_modules.sql` | `market_updates`, `ipo_information`, `government_schemes`, `upcoming_launches`, `developer_projects`, `industry_research`, `research_reports` |
 | `0004` | `202612130004_engagement_governance_settings.sql` | `newsletter_subscribers`, `bookmarks`, `notifications`, `admin_activity_logs`, `website_settings` |
 | `0005` | `202612130005_indexes_rls_and_storage.sql` | B-tree/GIN/partial unique indexes, `ENABLE ROW LEVEL SECURITY`, all RLS policies, and Storage buckets/policies |
+| `0006` | `202612130006_cms_scheduled_publishing.sql` | Adds `'scheduled'` to `publish_status`, `articles.scheduled_at` + partial index, strengthened privacy RLS, and staff author write policy |
 | Seed | `supabase/seed.sql` | Idempotent seed for the 4 default RBAC roles, 7 intelligence categories, and initial `website_settings` |
 
 ---

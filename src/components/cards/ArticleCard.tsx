@@ -15,6 +15,8 @@ export interface ArticleCardProps {
   excerpt: string;
   byline: string;
   readTimeLabel: string;
+  coverImageUrl?: string;
+  coverImageAlt?: string;
   takeaways?: readonly string[];
   href?: string;
   featured?: boolean;
@@ -64,6 +66,8 @@ export function ArticleCard({
   excerpt,
   byline,
   readTimeLabel,
+  coverImageUrl,
+  coverImageAlt,
   takeaways = [],
   href,
   featured = false,
@@ -89,6 +93,17 @@ export function ArticleCard({
       </CardHeader>
 
       <CardBody className="space-y-4">
+        {coverImageUrl ? (
+          <div className="overflow-hidden rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverImageUrl}
+              alt={coverImageAlt || title}
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+        ) : null}
         <h3
           className={cn(
             'font-editorial leading-tight font-semibold tracking-tight text-[var(--rp-text-primary)]',

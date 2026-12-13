@@ -59,6 +59,8 @@ export function ArticleListGrid({
               excerpt={article.summary}
               byline={`${article.authorName} · ${article.authorTitle}`}
               readTimeLabel={`${article.readTimeMinutes} MIN READ`}
+              coverImageUrl={article.coverImageUrl}
+              coverImageAlt={article.coverImageAlt}
               takeaways={article.tags.slice(0, 2).map((tag) => `Topic Focus: ${tag}`)}
               href={`/news/${article.slug}`}
               featured={idx === 0 && articles.length >= 2}
@@ -78,6 +80,8 @@ export function ArticleListGrid({
             summary={article.summary}
             sourceLabel={article.authorName}
             publishedLabel={formatShortDate(article.publishedAt)}
+            coverImageUrl={article.coverImageUrl}
+            coverImageAlt={article.coverImageAlt}
             href={`/news/${article.slug}`}
             bookmarked={savedSlugs.includes(article.slug)}
             onToggleBookmark={toggleBookmark}

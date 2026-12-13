@@ -33,9 +33,10 @@
 │   │   │   └── page.tsx         # 141-frame smooth-scroll showcase + 11 public editorial/market sections
 │   │   ├── admin/               # Protected RBAC Admin Control Panel (`/admin`, isolated from public layout)
 │   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
-│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections (`/admin`, `news`, `business`, `markets`, `technology`, `government`, `upcoming`, `developers`, `future`, `research`, `media`, `newsletter`, `users`, `seo`, `settings`, `logs`)
+│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + full CMS composer (`/admin/articles/new`, `/admin/articles/[id]`, `/admin/articles/[id]/preview`)
 │   │   ├── api/
-│   │   │   ├── admin/           # RBAC-guarded admin APIs (`stats`, `records`, `notifications`, `auth/*`)
+│   │   │   ├── admin/           # RBAC-guarded admin & CMS APIs (`stats`, `records`, `notifications`, `auth/*`, `cms/articles*`, `cms/media`, `cms/authors`, `cms/taxonomy`, `cms/publish-due`)
+│   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
 │   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
 │   │   │   ├── db-status/route.ts # Live database connectivity, RLS & Storage diagnostics
@@ -50,6 +51,7 @@
 │   │   ├── admin/               # AdminShell (collapsible sidebar), AdminCharts, AdminModuleClient, AdminNotificationsMenu, ConfirmDialog, AdminLoginForm
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
 │   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
+│   │   ├── cms/                 # ArticleRichContent renderer shared by /news/[slug] and /admin preview
 │   │   ├── design-system/       # Interactive DesignSystemLab visual tester
 │   │   ├── forms/               # BriefingPreferencesForm & ContactForm
 │   │   ├── layout/              # Responsive SiteHeader (with mobile drawer) and 4-column SiteFooter
@@ -66,6 +68,7 @@
 │   ├── lib/
 │   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
 │   │   ├── auth/                # RBAC matrix (`rbac.ts`) and server-side admin guards (`admin-guard.ts`)
+│   │   ├── cms/                 # Rich text AST (`rich-text.ts`), CMS validators (`validation.ts`), CRUD/publish service (`service.ts`), cache revalidation (`revalidation.ts`)
 │   │   ├── data/                # Public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
 │   │   └── utils/               # Lightweight `cn` class helper and `formatShortDate`

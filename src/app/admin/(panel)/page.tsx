@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AdminCharts } from '@/components/admin/AdminCharts';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { requireAdminSession } from '@/lib/auth/admin-guard';
 import { ADMIN_NAV_ITEMS, canAccessAdminSection } from '@/lib/auth/rbac';
@@ -45,7 +46,12 @@ export default async function AdminOverviewPage({
             Live database metrics, content performance across verticals, and governance activity.
           </p>
         </div>
-        <Badge variant="neutral">Role: {actor.role.toUpperCase()}</Badge>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant="neutral">Role: {actor.role.toUpperCase()}</Badge>
+          <Button href="/admin/articles/new" variant="primary" size="sm">
+            + New Article
+          </Button>
+        </div>
       </div>
 
       {sp.denied === '1' ? (

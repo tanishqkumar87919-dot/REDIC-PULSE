@@ -20,6 +20,7 @@ interface RawAdminArticleJoinRow {
   seo_title: string | null;
   seo_description: string | null;
   status: PublishStatus;
+  scheduled_at: string | null;
   is_breaking: boolean;
   is_featured: boolean;
   updated_at: string;
@@ -103,7 +104,7 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
     supabase
       .from('articles')
       .select('id', { count: 'exact', head: true })
-      .eq('status', 'in_review'),
+      .in('status', ['in_review', 'scheduled']),
     supabase.from('users').select('id', { count: 'exact', head: true }),
     supabase.from('newsletter_subscribers').select('id', { count: 'exact', head: true }),
     supabase
@@ -201,7 +202,7 @@ export async function getAdminSectionRows(
     let query = supabase
       .from('articles')
       .select(
-        'id, slug, title, subtitle, seo_title, seo_description, status, is_breaking, is_featured, updated_at, categories(slug, short_label)'
+        'id, slug, title, subtitle, seo_title, seo_description, status, scheduled_at, is_breaking, is_featured, updated_at, categories(slug, short_label)'
       )
       .order('updated_at', { ascending: false })
       .limit(100);
@@ -240,6 +241,8 @@ export async function getAdminSectionRows(
           rawMeta: {
             seoTitle: row.seo_title ?? '',
             seoDescription: row.seo_description ?? '',
+            scheduledAt: row.scheduled_at ?? null,
+            categorySlug: cat?.slug ?? '',
             isBreaking: row.is_breaking,
             isFeatured: row.is_featured,
           },

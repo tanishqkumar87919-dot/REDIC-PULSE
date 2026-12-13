@@ -19,6 +19,7 @@ const STATUS_BADGE: Record<string, 'positive' | 'warning' | 'neutral' | 'negativ
   public: 'positive',
   logged: 'electric',
   in_review: 'electric',
+  scheduled: 'electric',
   draft: 'warning',
   pending: 'warning',
   private: 'neutral',
@@ -27,7 +28,8 @@ const STATUS_BADGE: Record<string, 'positive' | 'warning' | 'neutral' | 'negativ
   suspended: 'negative',
 };
 
-const CREATABLE_SECTIONS = new Set<AdminSectionKey>(['news', 'business', 'technology', 'settings']);
+const ARTICLE_SECTIONS = new Set<AdminSectionKey>(['news', 'business', 'technology', 'seo']);
+const CREATABLE_SECTIONS = new Set<AdminSectionKey>(['settings']);
 const PUBLISH_SECTIONS = new Set<AdminSectionKey>([
   'news',
   'business',
@@ -83,6 +85,41 @@ export function AdminModuleClient({
 
   const canPublish = canPublishContent(actorRole);
   const canCreate = CREATABLE_SECTIONS.has(section);
+  const isArticleSection = ARTICLE_SECTIONS.has(section);
+  const [promotingDue, setPromotingDue] = useState(false);
+
+  const newArticleHref =
+    section === 'business'
+      ? '/admin/articles/new?category=business-startups'
+      : section === 'technology'
+        ? '/admin/articles/new?category=technology-ai'
+        : '/admin/articles/new';
+
+  const handlePublishDue = async () => {
+    setPromotingDue(true);
+    setActionFeedback(null);
+    try {
+      const res = await apiRequest<{ promotedCount: number; promotedSlugs: string[] }>(
+        '/api/admin/cms/publish-due',
+        { method: 'POST' }
+      );
+      setActionFeedback({
+        type: 'success',
+        text:
+          res.promotedCount > 0
+            ? `Promoted ${res.promotedCount} scheduled article(s) to Published.`
+            : 'No due scheduled articles pending at this timestamp.',
+      });
+      await reloadRows();
+    } catch (error) {
+      setActionFeedback({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Unable to check due scheduled articles.',
+      });
+    } finally {
+      setPromotingDue(false);
+    }
+  };
 
   const visibleRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -265,6 +302,22 @@ export function AdminModuleClient({
           >
             Refresh
           </Button>
+          {section === 'news' && canPublish ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              loading={promotingDue}
+              onClick={() => void handlePublishDue()}
+            >
+              Run Scheduled Due
+            </Button>
+          ) : null}
+          {isArticleSection ? (
+            <Button href={newArticleHref} variant="primary" size="sm">
+              + New Article
+            </Button>
+          ) : null}
           {canCreate ? (
             <Button
               type="button"
@@ -272,7 +325,7 @@ export function AdminModuleClient({
               size="sm"
               onClick={() => setCreateOpen((prev) => !prev)}
             >
-              {createOpen ? 'Close Editor' : section === 'settings' ? '+ Add Setting' : '+ New Draft'}
+              {createOpen ? 'Close Editor' : '+ Add Setting'}
             </Button>
           ) : null}
         </div>
@@ -387,8 +440,9 @@ export function AdminModuleClient({
         >
           <option value="all">All Statuses</option>
           <option value="published">Published</option>
+          <option value="scheduled">Scheduled</option>
+          <option value="in_review">Pending Review</option>
           <option value="draft">Draft</option>
-          <option value="in_review">In Review</option>
           <option value="archived">Archived</option>
           <option value="pending">Pending</option>
           <option value="active">Active</option>
@@ -436,6 +490,25 @@ export function AdminModuleClient({
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        {isArticleSection ? (
+                          <>
+                            <Button
+                              href={`/admin/articles/${row.id}`}
+                              variant="outline"
+                              size="sm"
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              href={`/admin/articles/${row.id}/preview`}
+                              variant="ghost"
+                              size="sm"
+                            >
+                              Preview
+                            </Button>
+                          </>
+                        ) : null}
+
                         {PUBLISH_SECTIONS.has(section) && canPublish && row.status !== 'published' ? (
                           <Button
                             type="button"

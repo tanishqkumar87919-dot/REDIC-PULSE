@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
+import { buildPublicMediaObjectUrl } from '@/lib/cms/revalidation';
+import { promoteDueScheduledArticles } from '@/lib/cms/service';
 import {
   SAMPLE_ARTICLES,
   SAMPLE_DEVELOPER_PROJECTS,
@@ -70,9 +72,18 @@ interface RawArticleJoinRow {
   is_featured: boolean;
   is_breaking: boolean;
   published_at: string | null;
+  scheduled_at: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
   created_at: string;
   categories: { slug: string; name: string; short_label: string } | null;
   authors: { display_name: string; role_title: string } | null;
+  media_library: {
+    bucket_id: string;
+    storage_path: string;
+    alt_text: string;
+    caption: string | null;
+  } | null;
   article_tags: Array<{ tags: { name: string } | null }> | null;
   article_sources: Array<{
     source_name: string;
@@ -86,6 +97,10 @@ interface RawArticleJoinRow {
 function mapSupabaseArticle(row: RawArticleJoinRow): ArticleItem {
   const categorySlug = (row.categories?.slug as VerticalSlug) ?? 'business-startups';
   const fallbackVertical = getVerticalBySlug(categorySlug);
+  const coverImageUrl = buildPublicMediaObjectUrl(
+    row.media_library?.bucket_id,
+    row.media_library?.storage_path
+  );
 
   return {
     id: row.id,
@@ -98,12 +113,18 @@ function mapSupabaseArticle(row: RawArticleJoinRow): ArticleItem {
     subtitle: row.subtitle ?? '',
     summary: row.summary,
     contentMarkdown: row.content_markdown,
+    coverImageUrl,
+    coverImageAlt: row.media_library?.alt_text ?? undefined,
+    coverImageCaption: row.media_library?.caption ?? undefined,
     authorName: row.authors?.display_name ?? 'REDIC PULSE Desk',
     authorTitle: row.authors?.role_title ?? 'Editorial Staff',
     readTimeMinutes: row.read_time_minutes,
     isFeatured: row.is_featured,
     isBreaking: row.is_breaking,
     publishedAt: row.published_at ?? row.created_at,
+    scheduledAt: row.scheduled_at,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
     tags: (row.article_tags ?? [])
       .map((entry) => entry.tags?.name)
       .filter((name): name is string => Boolean(name)),
@@ -131,6 +152,8 @@ export async function getPaginatedArticles(options: {
 
   if (supabase) {
     try {
+      await promoteDueScheduledArticles().catch(() => undefined);
+
       let categoryIdFilter: string | null = null;
       if (categorySlug) {
         const { data: catRow } = await supabase
@@ -146,7 +169,7 @@ export async function getPaginatedArticles(options: {
       let dbQuery = supabase
         .from('articles')
         .select(
-          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, created_at, categories(slug, name, short_label), authors(display_name, role_title), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)',
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)',
           { count: 'exact' }
         )
         .eq('status', 'published')
@@ -173,17 +196,41 @@ export async function getPaginatedArticles(options: {
 
       const { data, count, error } = await dbQuery.range(from, to);
 
-      if (!error && data && (data.length > 0 || (count ?? 0) > 0)) {
-        const mapped = (data as unknown as RawArticleJoinRow[]).map(mapSupabaseArticle);
-        const totalCount = count ?? mapped.length;
-        return {
-          items: mapped,
-          totalCount,
-          page: safePage,
-          pageSize: safeSize,
-          totalPages: Math.max(1, Math.ceil(totalCount / safeSize)),
-          dataOrigin: 'supabase',
-        };
+      if (!error && data) {
+        const nowMs = Date.now();
+        const rawRows = (data as unknown as RawArticleJoinRow[]).filter(
+          (row) => !row.published_at || Date.parse(row.published_at) <= nowMs
+        );
+
+        if (rawRows.length > 0 || (count ?? 0) > 0) {
+          const mapped = rawRows.map(mapSupabaseArticle);
+          const totalCount = count ?? mapped.length;
+          return {
+            items: mapped,
+            totalCount,
+            page: safePage,
+            pageSize: safeSize,
+            totalPages: Math.max(1, Math.ceil(totalCount / safeSize)),
+            dataOrigin: 'supabase',
+          };
+        }
+
+        // If DB has other published articles, return authentic empty filtered state instead of sample mix
+        const { count: anyPublishedCount } = await supabase
+          .from('articles')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'published');
+
+        if ((anyPublishedCount ?? 0) > 0) {
+          return {
+            items: [],
+            totalCount: 0,
+            page: safePage,
+            pageSize: safeSize,
+            totalPages: 1,
+            dataOrigin: 'supabase',
+          };
+        }
       }
     } catch {
       // Fallback cleanly to development sample dataset below
@@ -222,27 +269,32 @@ export async function getArticleBySlug(slug: string): Promise<{
 
   if (supabase) {
     try {
+      await promoteDueScheduledArticles().catch(() => undefined);
+
       const { data, error } = await supabase
         .from('articles')
         .select(
-          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, created_at, categories(slug, name, short_label), authors(display_name, role_title), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)'
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)'
         )
         .eq('slug', slug)
         .eq('status', 'published')
         .maybeSingle();
 
       if (!error && data) {
-        const article = mapSupabaseArticle(data as unknown as RawArticleJoinRow);
-        const relatedPage = await getPaginatedArticles({
-          categorySlug: article.categorySlug,
-          page: 1,
-          pageSize: 4,
-        });
-        return {
-          article,
-          related: relatedPage.items.filter((item) => item.slug !== article.slug).slice(0, 3),
-          dataOrigin: 'supabase',
-        };
+        const typedRow = data as unknown as RawArticleJoinRow;
+        if (!typedRow.published_at || Date.parse(typedRow.published_at) <= Date.now()) {
+          const article = mapSupabaseArticle(typedRow);
+          const relatedPage = await getPaginatedArticles({
+            categorySlug: article.categorySlug,
+            page: 1,
+            pageSize: 4,
+          });
+          return {
+            article,
+            related: relatedPage.items.filter((item) => item.slug !== article.slug).slice(0, 3),
+            dataOrigin: 'supabase',
+          };
+        }
       }
     } catch {
       // Fallback cleanly to sample lookup

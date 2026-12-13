@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type PublishStatus = 'draft' | 'in_review' | 'published' | 'archived';
+export type PublishStatus = 'draft' | 'in_review' | 'scheduled' | 'published' | 'archived';
 export type MarketDirection = 'up' | 'down' | 'flat';
 export type IpoStatus = 'upcoming' | 'open' | 'closed' | 'listed' | 'withdrawn';
 export type LaunchStatus = 'announced' | 'in_progress' | 'launched' | 'delayed';
@@ -255,6 +255,7 @@ export interface Database {
           is_featured: boolean;
           is_breaking: boolean;
           status: PublishStatus;
+          scheduled_at: string | null;
           published_at: string | null;
           seo_title: string | null;
           seo_description: string | null;
@@ -277,6 +278,7 @@ export interface Database {
           is_featured?: boolean;
           is_breaking?: boolean;
           status?: PublishStatus;
+          scheduled_at?: string | null;
           published_at?: string | null;
           seo_title?: string | null;
           seo_description?: string | null;
@@ -298,6 +300,7 @@ export interface Database {
           is_featured?: boolean;
           is_breaking?: boolean;
           status?: PublishStatus;
+          scheduled_at?: string | null;
           published_at?: string | null;
           seo_title?: string | null;
           seo_description?: string | null;

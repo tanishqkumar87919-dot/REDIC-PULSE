@@ -13,6 +13,8 @@ export interface NewsCardProps {
   summary: string;
   sourceLabel: string;
   publishedLabel: string;
+  coverImageUrl?: string;
+  coverImageAlt?: string;
   href?: string;
   statusLabel?: string;
   bookmarked?: boolean;
@@ -48,6 +50,8 @@ export function NewsCard({
   summary,
   sourceLabel,
   publishedLabel,
+  coverImageUrl,
+  coverImageAlt,
   href,
   statusLabel,
   bookmarked = false,
@@ -70,6 +74,17 @@ export function NewsCard({
       </CardHeader>
 
       <CardBody className="space-y-2.5">
+        {coverImageUrl ? (
+          <div className="overflow-hidden rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverImageUrl}
+              alt={coverImageAlt || title}
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+        ) : null}
         <h3 className="font-editorial text-lg leading-snug font-semibold text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
           {href ? (
             <Link href={href} className="focus-visible:outline-none focus-visible:underline">

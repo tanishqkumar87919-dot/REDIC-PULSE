@@ -6,6 +6,7 @@ import {
   canPublishContent,
   type AdminSectionKey,
 } from '@/lib/auth/rbac';
+import { revalidatePublicArticlePaths } from '@/lib/cms/revalidation';
 import { getAdminSectionRows } from '@/lib/data/admin-queries';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Json, PublishStatus, SubscriptionStatus } from '@/types/database';
@@ -182,6 +183,7 @@ export async function PATCH(request: Request) {
       section?: string;
       id?: string;
       status?: string;
+      scheduledAt?: string;
       seoTitle?: string;
       seoDescription?: string;
       roleSlug?: string;
@@ -298,6 +300,7 @@ export async function PATCH(request: Request) {
     if (
       nextStatus !== 'draft' &&
       nextStatus !== 'in_review' &&
+      nextStatus !== 'scheduled' &&
       nextStatus !== 'published' &&
       nextStatus !== 'archived'
     ) {
@@ -305,17 +308,38 @@ export async function PATCH(request: Request) {
     }
 
     if (
-      (nextStatus === 'published' || nextStatus === 'archived') &&
+      (nextStatus === 'scheduled' || nextStatus === 'published' || nextStatus === 'archived') &&
       !canPublishContent(actor.role)
     ) {
-      throw new ForbiddenError('Only editors and admins may publish or archive content.');
+      throw new ForbiddenError('Only editors and admins may schedule, publish, or archive content.');
     }
 
-    const publishUpdate: { status: PublishStatus; published_at?: string } = {
+    const publishUpdate: {
+      status: PublishStatus;
+      published_at?: string | null;
+      scheduled_at?: string | null;
+    } = {
       status: nextStatus,
     };
     if (nextStatus === 'published') {
       publishUpdate.published_at = new Date().toISOString();
+      if (tableName === 'articles') publishUpdate.scheduled_at = null;
+    } else if (nextStatus === 'scheduled') {
+      if (tableName !== 'articles') {
+        throw new BadRequestError('Scheduled status is currently supported for articles.');
+      }
+      if (!body.scheduledAt) {
+        throw new BadRequestError('scheduledAt timestamp is required when scheduling an article.');
+      }
+      const parsedDate = new Date(body.scheduledAt);
+      if (Number.isNaN(parsedDate.getTime())) {
+        throw new BadRequestError('Invalid scheduledAt timestamp.');
+      }
+      publishUpdate.scheduled_at = parsedDate.toISOString();
+      publishUpdate.published_at = null;
+    } else {
+      publishUpdate.published_at = null;
+      if (tableName === 'articles') publishUpdate.scheduled_at = null;
     }
 
     const { error } = await supabase
@@ -324,6 +348,10 @@ export async function PATCH(request: Request) {
       .eq('id', body.id);
 
     if (error) throw new UpstreamError(`Failed to update ${tableName}.`, error);
+
+    if (tableName === 'articles') {
+      revalidatePublicArticlePaths({});
+    }
 
     await supabase.from('admin_activity_logs').insert({
       actor_user_id: actor.id,
@@ -369,6 +397,10 @@ export async function DELETE(request: Request) {
             .eq('id', id);
 
     if (error) throw new UpstreamError(`Failed to delete from ${tableName}.`, error);
+
+    if (tableName === 'articles') {
+      revalidatePublicArticlePaths({});
+    }
 
     await supabase.from('admin_activity_logs').insert({
       actor_user_id: actor.id,

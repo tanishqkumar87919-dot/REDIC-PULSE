@@ -107,7 +107,9 @@ export function AdminShell({
               ) : null}
 
               {groupItems.map((item) => {
-                const active = pathname === item.href;
+                const active =
+                  pathname === item.href ||
+                  (item.key === 'news' && pathname.startsWith('/admin/articles'));
                 return (
                   <Link
                     key={item.key}
