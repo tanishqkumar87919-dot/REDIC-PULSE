@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDIC PULSE — Spatial Architecture &amp; Real Estate Showcase</title>
+  <meta
+    name="description"
+    content="Interactive 141-frame smooth scroll-scrubbed spatial real estate showcase transitioning from structural BIM wireframes to skyline flagship assets."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Preloader Curtain -->
+  <div id="preloader" class="preloader" aria-live="polite">
+    <div class="preloader-inner">
+      <div class="preloader-cube" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 6L56 20V44L32 58L8 44V20L32 6Z" stroke="currentColor" stroke-width="1.5" />
+          <path d="M32 6V32M32 32L56 20M32 32L8 20M32 32V58" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+        </svg>
+      </div>
+      <div class="preloader-meta">
+        <span class="mono-label">REDIC PULSE // SPATIAL SEQUENCE</span>
+        <span id="preloader-percent" class="mono-value">0%</span>
+      </div>
+      <div class="preloader-track">
+        <div id="preloader-bar" class="preloader-bar"></div>
+      </div>
+      <p id="preloader-status" class="preloader-status">Initializing 141 volumetric frames…</p>
+    </div>
+  </div>
+
+  <!-- Fixed Minimal Architectural Header -->
+  <header class="site-header">
+    <a href="#sequence" class="brand" aria-label="REDIC PULSE Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="currentColor" stroke-width="1.4" />
+          <path d="M12 12L20.5 7.25M12 12L3.5 7.25M12 12V21.5" stroke="currentColor" stroke-width="1.1" opacity="0.7" />
+        </svg>
+      </span>
+      <span class="brand-name">REDIC PULSE</span>
+      <span class="brand-divider">/</span>
+      <span class="brand-sub">SPATIAL HOLDINGS</span>
+    </a>
+
+    <div id="header-phase-pill" class="header-phase-pill" aria-live="polite">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span id="header-phase-text">PHASE 01 · BIM WIREFRAME</span>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="#sequence" data-scroll-target="#sequence">Sequence</a>
+      <a href="#developments" data-scroll-target="#developments">Developments</a>
+      <a href="#engineering" data-scroll-target="#engineering">Spatial Specs</a>
+      <a href="#inquire" class="nav-cta" data-scroll-target="#inquire">Private Briefing</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Smooth Scroll-Scrubbed 141-Frame Sequence Stage -->
+    <section id="sequence" class="scroll-stage" aria-label="Spatial architecture scroll sequence">
+      <div class="sticky-viewport">
+        <canvas id="sequence-canvas" aria-label="Volumetric architectural animation canvas"></canvas>
+
+        <!-- Seamless Edge Blending & Legibility Vignette -->
+        <div class="canvas-vignette" aria-hidden="true"></div>
+
+        <!-- Subtle Corner Architectural Registration Marks -->
+        <div class="blueprint-reticle" aria-hidden="true">
+          <span class="reticle-corner tl"></span>
+          <span class="reticle-corner tr"></span>
+          <span class="reticle-corner bl"></span>
+          <span class="reticle-corner br"></span>
+        </div>
+
+        <!-- Synchronized Narrative Beats -->
+        <div class="beat-layer">
+          <!-- Beat 0: Hero Intro (Frames 001–015) -->
+          <article class="story-beat story-beat--hero" data-beat="0">
+            <div class="beat-eyebrow">
+              <span class="mono-tag">SPATIAL DEVELOPMENT SYSTEM // 141 FRAMES</span>
+            </div>
+            <h1 class="hero-title">
+              Architecture,<br />
+              <span>Unfolded in Motion.</span>
+            </h1>
+            <p class="beat-copy">
+              Scroll to glide seamlessly from single-lot structural BIM wireframes through
+              illuminated district volumes to the waterfront flagship spire.
+            </p>
+            <div class="hero-actions">
+              <button type="button" id="hero-play-btn" class="btn-primary">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M4.2 2.8a.6.6 0 0 1 .9-.52l8.2 4.9a.6.6 0 0 1 0 1.04l-8.2 4.9a.6.6 0 0 1-.9-.52V2.8z" />
+                </svg>
+                <span>Auto Glide Sequence</span>
+              </button>
+              <div class="scroll-cue" aria-hidden="true">
+                <span class="scroll-cue-line"></span>
+                <span>SCROLL TO SCRUB</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Beat 1: Structural Genesis (Frames 016–047) -->
+          <article class="story-beat" data-beat="1">
+            <div class="beat-eyebrow">
+              <span class="mono-tag">PHASE 01 · BIM WIREFRAME → URBAN PODIUM</span>
+            </div>
+            <h2 class="beat-title">From Digital Grid<br />to Built Footprint</h2>
+            <p class="beat-copy">
+              Precision coordinate planes materialize around the core asset, transforming
+              raw structural telemetry into an illuminated campus podium inside a crystalline volume.
+            </p>
+            <div class="beat-metrics">
+              <div class="metric-chip">
+                <span class="metric-label">LOT FOOTPRINT</span>
+                <span class="metric-val">48,200 m²</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">TYPOLOGY</span>
+                <span class="metric-val">MIXED-USE PODIUM</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">AXIS LOCK</span>
+                <span class="metric-val">0.02° GRID</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Beat 2: District Masterplans (Frames 048–093) -->
+          <article class="story-beat" data-beat="2">
+            <div class="beat-eyebrow">
+              <span class="mono-tag">PHASE 02 · VOLUMETRIC MASTERPLANS</span>
+            </div>
+            <h2 class="beat-title">Curated Districts<br />in Glass &amp; Light</h2>
+            <p class="beat-copy">
+              Suspended masterplan cubes isolate micro-climate solar angles, green mobility
+              corridors, and evening facade luminance across entire neighborhood portfolios.
+            </p>
+            <div class="beat-metrics">
+              <div class="metric-chip">
+                <span class="metric-label">MASTERPLAN AREA</span>
+                <span class="metric-val">14.6 HECTARES</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">OPEN GREENWAY</span>
+                <span class="metric-val">68% LANDSCAPE</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">SOLAR RATING</span>
+                <span class="metric-val">NET-ZERO READY</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Beat 3: Apex Skyline Landmark (Frames 094–133) -->
+          <article class="story-beat" data-beat="3">
+            <div class="beat-eyebrow">
+              <span class="mono-tag">PHASE 03 · SKYLINE FLAGSHIP</span>
+            </div>
+            <h2 class="beat-title">Vertical Flagship<br />Waterfront Spire</h2>
+            <p class="beat-copy">
+              Entering the apex glass vault reveals a 74-story sculptural tower anchoring
+              the commercial skyline with panoramic solar-tuned curtain walls.
+            </p>
+            <div class="beat-metrics">
+              <div class="metric-chip">
+                <span class="metric-label">ELEVATION</span>
+                <span class="metric-val">312 METERS</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">STORIES</span>
+                <span class="metric-val">74 LEVELS</span>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">CERTIFICATION</span>
+                <span class="metric-val">LEED PLATINUM</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Beat 4: Final Quiet Frame Cue (Frames 134–141) -->
+          <div class="sequence-end-cue" data-beat="4">
+            <span class="mono-tag">FRAME 141 / 141 · SEQUENCE COMPLETE</span>
+            <a href="#developments" class="end-cue-link" data-scroll-target="#developments">
+              Explore Featured Developments ↓
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Bottom Scrubber & Chapter HUD -->
+    <aside id="timeline-hud" class="timeline-hud" aria-label="Animation playback and chapter scrubber">
+      <div class="hud-left">
+        <button
+          type="button"
+          id="play-toggle"
+          class="hud-icon-btn"
+          aria-label="Play auto-glide animation"
+          aria-pressed="false"
+          title="Play / Pause Auto Glide (Space)"
+        >
+          <svg id="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4.2 2.8a.6.6 0 0 1 .9-.52l8.2 4.9a.6.6 0 0 1 0 1.04l-8.2 4.9a.6.6 0 0 1-.9-.52V2.8z" />
+          </svg>
+          <svg id="icon-pause" class="hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="2.5" width="3.2" height="11" rx="0.8" />
+            <rect x="9.3" y="2.5" width="3.2" height="11" rx="0.8" />
+          </svg>
+        </button>
+
+        <div class="hud-chapters" role="group" aria-label="Sequence Chapters">
+          <button type="button" class="chapter-btn is-active" data-frame="0">01 Blueprint</button>
+          <button type="button" class="chapter-btn" data-frame="34">02 Campus</button>
+          <button type="button" class="chapter-btn" data-frame="89">03 District</button>
+          <button type="button" class="chapter-btn" data-frame="140">04 Spire</button>
+        </div>
+      </div>
+
+      <div class="hud-scrubber-wrap">
+        <div
+          id="scrubber-track"
+          class="scrubber-track"
+          role="slider"
+          tabindex="0"
+          aria-label="Scrub animation frame"
+          aria-valuemin="1"
+          aria-valuemax="141"
+          aria-valuenow="1"
+        >
+          <div id="scrubber-fill" class="scrubber-fill"></div>
+          <div id="scrubber-thumb" class="scrubber-thumb"></div>
+          <div id="scrubber-tooltip" class="scrubber-tooltip" aria-hidden="true">FRAME 001</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-telemetry">
+          <span id="frame-readout" class="mono-readout">FRAME 001 / 141</span>
+          <span id="percent-readout" class="mono-muted">00.0%</span>
+        </div>
+        <button
+          type="button"
+          id="motion-mode-btn"
+          class="mode-pill"
+          title="Toggle Sub-Frame Optical Blend & Inertia"
+        >
+          BLEND: ON
+        </button>
+      </div>
+    </aside>
+
+    <!-- Featured Volumetric Developments (Anchored to Real Sequence Frames) -->
+    <section id="developments" class="section portfolio-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="mono-tag">PORTFOLIO VOLUMES // SOURCED FROM SEQUENCE</span>
+            <h2 class="section-title">Featured Spatial Developments</h2>
+          </div>
+          <p class="section-subtitle">
+            Each development corresponds directly to a calibrated volumetric phase inside the
+            scroll showcase. Select any asset to scrub straight to its spatial frame.
+          </p>
+        </div>
+
+        <div class="portfolio-grid">
+          <article class="asset-card">
+            <div class="asset-media">
+              <img
+                src="/frames/ezgif-frame-015.png"
+                alt="Vectra Podium volumetric grid architecture"
+                loading="lazy"
+              />
+              <span class="asset-frame-badge">FRAME 015</span>
+            </div>
+            <div class="asset-body">
+              <div class="asset-meta">
+                <span>PHASE 01 · CAMPUS PODIUM</span>
+                <span class="status-tag">Q3 COMPLETION</span>
+              </div>
+              <h3>Vectra Podium &amp; Labs</h3>
+              <p>
+                Low-rise structural grid campus engineered around modular timber-steel bays,
+                automated subterranean logistics, and perimeter plaza circulation.
+              </p>
+              <dl class="asset-specs">
+                <div>
+                  <dt>Gross Area</dt>
+                  <dd>48,200 m²</dd>
+                </div>
+                <div>
+                  <dt>Target Yield</dt>
+                  <dd>6.8% Net</dd>
+                </div>
+                <div>
+                  <dt>Occupancy</dt>
+                  <dd>84% Leased</dd>
+                </div>
+              </dl>
+              <button type="button" class="btn-outline jump-frame-btn" data-frame="14">
+                Inspect Frame 015 in Stage ↑
+              </button>
+            </div>
+          </article>
+
+          <article class="asset-card">
+            <div class="asset-media">
+              <img
+                src="/frames/ezgif-frame-090.png"
+                alt="Horizon Commons multi-block glass cube district"
+                loading="lazy"
+              />
+              <span class="asset-frame-badge">FRAME 090</span>
+            </div>
+            <div class="asset-body">
+              <div class="asset-meta">
+                <span>PHASE 02 · URBAN DISTRICT</span>
+                <span class="status-tag">MASTERPLAN ACTIVE</span>
+              </div>
+              <h3>Horizon Commons District</h3>
+              <p>
+                Multi-block residential and civic quarter calibrated for passive solar gain,
+                continuous parklands, and human-scale waterfront streetscapes.
+              </p>
+              <dl class="asset-specs">
+                <div>
+                  <dt>Site Footprint</dt>
+                  <dd>14.6 ha</dd>
+                </div>
+                <div>
+                  <dt>Residences</dt>
+                  <dd>1,420 Units</dd>
+                </div>
+                <div>
+                  <dt>Green Ratio</dt>
+                  <dd>68% Open</dd>
+                </div>
+              </dl>
+              <button type="button" class="btn-outline jump-frame-btn" data-frame="89">
+                Inspect Frame 090 in Stage ↑
+              </button>
+            </div>
+          </article>
+
+          <article class="asset-card">
+            <div class="asset-media">
+              <img
+                src="/frames/ezgif-frame-141.png"
+                alt="Apex Spire skyline tower inside crystalline glass cube"
+                loading="lazy"
+              />
+              <span class="asset-frame-badge">FRAME 141</span>
+            </div>
+            <div class="asset-body">
+              <div class="asset-meta">
+                <span>PHASE 03 · SKYLINE FLAGSHIP</span>
+                <span class="status-tag">FLAGSHIP ASSET</span>
+              </div>
+              <h3>The Apex Waterfront Spire</h3>
+              <p>
+                74-story sculptural glass monument housing Grade-A sky offices, private
+                skyline residences, and triple-glazed photovoltaic curtain facades.
+              </p>
+              <dl class="asset-specs">
+                <div>
+                  <dt>Height</dt>
+                  <dd>312 m</dd>
+                </div>
+                <div>
+                  <dt>Sky Floors</dt>
+                  <dd>74 Levels</dd>
+                </div>
+                <div>
+                  <dt>Rating</dt>
+                  <dd>LEED Platinum</dd>
+                </div>
+              </dl>
+              <button type="button" class="btn-outline jump-frame-btn" data-frame="140">
+                Inspect Frame 141 in Stage ↑
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spatial Pipeline Specs & Motion Controls -->
+    <section id="engineering" class="section specs-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="mono-tag">RENDER PIPELINE // ZERO-JANK ARCHITECTURE</span>
+            <h2 class="section-title">Engineered for Silky Scroll Fidelity</h2>
+          </div>
+          <p class="section-subtitle">
+            Built directly on top of your 141 PNG frames with prioritized pre-decoding,
+            frame-rate-independent damping, and sub-frame optical cross-blending.
+          </p>
+        </div>
+
+        <div class="specs-grid">
+          <div class="spec-card">
+            <span class="spec-num">01</span>
+            <h3>Prioritized Pre-Decode</h3>
+            <p>
+              Keyframes across all four narrative chapters decode first for immediate scrubbing,
+              while all 141 lossless PNG frames cache into GPU-ready bitmaps in the background.
+            </p>
+          </div>
+          <div class="spec-card">
+            <span class="spec-num">02</span>
+            <h3>Inertial Damping Loop</h3>
+            <p>
+              Exponential <code class="inline-code">dt</code>-normalized interpolation converts coarse mouse-wheel steps
+              into fluid, 60/120fps camera motion without breaking native scrollbars or touch momentum.
+            </p>
+          </div>
+          <div class="spec-card">
+            <span class="spec-num">03</span>
+            <h3>Sub-Frame Optical Blend</h3>
+            <p>
+              During continuous glides, adjacent frames cross-blend smoothly along a cubic smoothstep curve,
+              then lock onto sharp integer frames the instant motion settles.
+            </p>
+          </div>
+          <div class="spec-card">
+            <span class="spec-num">04</span>
+            <h3>Adaptive 16:9 Masking</h3>
+            <p>
+              HiDPI canvas sizing pairs responsive aspect framing with radial obsidian vignettes so the
+              720w sequence melts seamlessly into any display aspect ratio.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Briefing & Footer -->
+    <section id="inquire" class="section inquire-section">
+      <div class="container">
+        <div class="inquire-panel">
+          <div class="inquire-copy">
+            <span class="mono-tag">INVESTOR &amp; ARCHITECTURAL ACCESS</span>
+            <h2 class="section-title">Request Full Volumetric Dossier</h2>
+            <p>
+              Receive CAD elevation packages, quarterly yield projections, and private
+              3D studio walkthrough availability for the REDIC PULSE spatial portfolio.
+            </p>
+            <div class="inquire-highlights">
+              <span>• Interactive BIM Model Packages</span>
+              <span>• Institutional &amp; Private Equity Briefings</span>
+              <span>• On-Site Digital Twin Demonstrations</span>
+            </div>
+          </div>
+
+          <form id="inquiry-form" class="inquire-form" novalidate>
+            <div class="form-row">
+              <label for="inq-name">Full Name</label>
+              <input id="inq-name" name="name" type="text" placeholder="Elena Vance" required />
+            </div>
+            <div class="form-row">
+              <label for="inq-email">Work Email</label>
+              <input id="inq-email" name="email" type="email" placeholder="elena@meridian-capital.com" required />
+            </div>
+            <div class="form-row">
+              <label for="inq-asset">Target Asset Volume</label>
+              <select id="inq-asset" name="asset">
+                <option value="All Portfolio Volumes">All Portfolio Volumes (01–03)</option>
+                <option value="Vectra Podium & Labs">01 · Vectra Podium &amp; Labs</option>
+                <option value="Horizon Commons District">02 · Horizon Commons District</option>
+                <option value="The Apex Waterfront Spire">03 · The Apex Waterfront Spire</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary btn-full">Request Architectural Dossier</button>
+            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">REDIC PULSE</span>
+        <span class="mono-muted">141-FRAME SPATIAL SCROLL SHOWCASE · LOCALHOST</span>
+      </div>
+      <div class="footer-actions">
+        <button type="button" id="replay-btn" class="btn-outline">Replay Sequence ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
