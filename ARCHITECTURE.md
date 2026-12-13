@@ -14,34 +14,40 @@
 ├── server.mjs                   # Preserved standalone localhost server (`npm run showcase`)
 ├── src/
 │   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
+│   │   ├── (public)/            # Public REDIC PULSE editorial routes with SiteHeader & SiteFooter
+│   │   │   ├── about/           # About Us (/about)
+│   │   │   ├── business/        # Business & Startups (/business)
+│   │   │   ├── contact/         # Contact Us (/contact)
+│   │   │   ├── design-system/   # Visual identity, light/dark themes, and UI component lab
+│   │   │   ├── developers/      # Developer Hub (/developers)
+│   │   │   ├── future/          # Future Markets (/future)
+│   │   │   ├── government/      # Government & Policies (/government)
+│   │   │   ├── markets/         # Stock Market & IPOs (/markets)
+│   │   │   ├── news/            # Latest News (/news) + Dynamic Article Detail (/news/[slug])
+│   │   │   ├── newsletter/      # Newsletter Subscription (/newsletter)
+│   │   │   ├── research/        # Industry Research & Reports (/research)
+│   │   │   ├── search/          # Global Search Results (/search)
+│   │   │   ├── technology/      # Technology & AI (/technology)
+│   │   │   ├── upcoming/        # Upcoming Launches (/upcoming)
+│   │   │   ├── verticals/[slug]/# Dynamic vertical detail route
+│   │   │   └── page.tsx         # 141-frame smooth-scroll showcase + 11 public editorial/market sections
+│   │   ├── admin/               # Protected RBAC Admin Control Panel (`/admin`, isolated from public layout)
+│   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
+│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections (`/admin`, `news`, `business`, `markets`, `technology`, `government`, `upcoming`, `developers`, `future`, `research`, `media`, `newsletter`, `users`, `seo`, `settings`, `logs`)
 │   │   ├── api/
+│   │   │   ├── admin/           # RBAC-guarded admin APIs (`stats`, `records`, `notifications`, `auth/*`)
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
 │   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
 │   │   │   ├── db-status/route.ts # Live database connectivity, RLS & Storage diagnostics
 │   │   │   └── health/route.ts  # Health & Supabase config/connectivity diagnostics
-│   │   ├── about/               # About Us (/about)
-│   │   ├── business/            # Business & Startups (/business)
-│   │   ├── contact/             # Contact Us (/contact)
-│   │   ├── design-system/       # Visual identity, light/dark themes, and UI component lab
-│   │   ├── developers/          # Developer Hub (/developers)
-│   │   ├── future/              # Future Markets (/future)
-│   │   ├── government/          # Government & Policies (/government)
-│   │   ├── markets/             # Stock Market & IPOs (/markets)
-│   │   ├── news/                # Latest News (/news) + Dynamic Article Detail (/news/[slug])
-│   │   ├── newsletter/          # Newsletter Subscription (/newsletter)
-│   │   ├── research/            # Industry Research & Reports (/research)
-│   │   ├── search/              # Global Search Results (/search)
-│   │   ├── technology/          # Technology & AI (/technology)
-│   │   ├── upcoming/            # Upcoming Launches (/upcoming)
-│   │   ├── verticals/[slug]/    # Dynamic vertical detail route
 │   │   ├── error.tsx            # Route-level error boundary
 │   │   ├── global-error.tsx     # Root fatal error boundary
 │   │   ├── loading.tsx          # Streaming route skeleton state
 │   │   ├── not-found.tsx        # 404 fallback
 │   │   ├── globals.css          # Tailwind CSS v4 entry, Light/Dark theme CSS variables, skeleton shimmer
-│   │   ├── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
-│   │   └── page.tsx             # 141-frame smooth-scroll showcase + 11 public editorial/market sections
+│   │   └── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
 │   ├── components/
+│   │   ├── admin/               # AdminShell (collapsible sidebar), AdminCharts, AdminModuleClient, AdminNotificationsMenu, ConfirmDialog, AdminLoginForm
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
 │   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
 │   │   ├── design-system/       # Interactive DesignSystemLab visual tester
@@ -59,9 +65,10 @@
 │   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
 │   ├── lib/
 │   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
-│   │   ├── data/                # Database-first query repository (`queries.ts`) & labeled sample dataset (`sample-content.ts`)
+│   │   ├── auth/                # RBAC matrix (`rbac.ts`) and server-side admin guards (`admin-guard.ts`)
+│   │   ├── data/                # Public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
-│   │   └── utils/               # Lightweight `cn` class helper
+│   │   └── utils/               # Lightweight `cn` class helper and `formatShortDate`
 │   ├── types/
 │   │   ├── api.ts               # Standardized API response & health check payloads
 │   │   ├── database.ts          # Typed PostgreSQL / Supabase table contracts

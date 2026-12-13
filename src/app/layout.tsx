@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Newsreader } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { SiteFooter } from '@/components/layout/SiteFooter';
-import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { SITE_CONFIG } from '@/config/site';
 import './globals.css';
@@ -46,12 +44,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)] antialiased selection:bg-[var(--rp-accent)] selection:text-white">
-        <ThemeProvider>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-        </ThemeProvider>
+      <body className="min-h-screen bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)] antialiased selection:bg-[var(--rp-accent)] selection:text-white">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
