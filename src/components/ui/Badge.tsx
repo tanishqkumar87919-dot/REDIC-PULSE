@@ -1,14 +1,27 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-export type BadgeVariant = 'neutral' | 'cyan' | 'emerald' | 'amber' | 'rose';
+export type BadgeVariant =
+  | 'neutral'
+  | 'electric'
+  | 'positive'
+  | 'negative'
+  | 'warning'
+  | 'cyan'
+  | 'emerald'
+  | 'amber'
+  | 'rose';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: 'border-slate-700/80 bg-slate-900/70 text-slate-300',
-  cyan: 'border-sky-400/35 bg-sky-500/10 text-sky-300',
-  emerald: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300',
-  amber: 'border-amber-400/35 bg-amber-500/10 text-amber-200',
-  rose: 'border-rose-400/35 bg-rose-500/10 text-rose-300',
+  neutral: 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-secondary)]',
+  electric: 'border-[var(--rp-accent)]/35 bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]',
+  positive: 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]',
+  negative: 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]',
+  warning: 'border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] text-[var(--rp-warning)]',
+  cyan: 'border-[var(--rp-accent)]/35 bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]',
+  emerald: 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]',
+  amber: 'border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] text-[var(--rp-warning)]',
+  rose: 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]',
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -19,7 +32,7 @@ export function Badge({ variant = 'neutral', className, children, ...props }: Ba
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wider uppercase',
+        'inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.09em] uppercase',
         VARIANT_CLASSES[variant],
         className
       )}

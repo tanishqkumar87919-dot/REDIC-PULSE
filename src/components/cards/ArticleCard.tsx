@@ -1,0 +1,145 @@
+'use client';
+
+import Link from 'next/link';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
+import { Skeleton, SkeletonText } from '@/components/ui/Skeleton';
+import { cn } from '@/lib/utils/cn';
+
+export interface ArticleCardProps {
+  id: string;
+  verticalLabel: string;
+  deskLabel: string;
+  title: string;
+  excerpt: string;
+  byline: string;
+  readTimeLabel: string;
+  takeaways?: readonly string[];
+  href?: string;
+  featured?: boolean;
+  bookmarked?: boolean;
+  onToggleBookmark?: (id: string) => void;
+  loading?: boolean;
+  className?: string;
+}
+
+export function ArticleCardSkeleton({
+  featured = false,
+  className,
+}: {
+  featured?: boolean;
+  className?: string;
+}) {
+  return (
+    <Card className={cn(featured && 'lg:col-span-2', className)}>
+      <CardHeader className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+        <Skeleton className="h-3.5 w-16" />
+      </CardHeader>
+      <CardBody className="space-y-4">
+        <Skeleton className="h-7 w-11/12" />
+        <SkeletonText lines={3} />
+        <div className="grid gap-2 pt-2 sm:grid-cols-2">
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+        </div>
+      </CardBody>
+      <CardFooter className="flex items-center justify-between">
+        <Skeleton className="h-3.5 w-36" />
+        <Skeleton className="h-8 w-24" />
+      </CardFooter>
+    </Card>
+  );
+}
+
+export function ArticleCard({
+  id,
+  verticalLabel,
+  deskLabel,
+  title,
+  excerpt,
+  byline,
+  readTimeLabel,
+  takeaways = [],
+  href,
+  featured = false,
+  bookmarked = false,
+  onToggleBookmark,
+  loading = false,
+  className,
+}: ArticleCardProps) {
+  if (loading) {
+    return <ArticleCardSkeleton featured={featured} className={className} />;
+  }
+
+  return (
+    <Card className={cn(featured && 'lg:col-span-2', className)}>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="electric">{verticalLabel}</Badge>
+          <span className="font-mono text-[11px] tracking-wider text-[var(--rp-text-muted)] uppercase">
+            {deskLabel}
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">{readTimeLabel}</span>
+      </CardHeader>
+
+      <CardBody className="space-y-4">
+        <h3
+          className={cn(
+            'font-editorial leading-tight font-semibold tracking-tight text-[var(--rp-text-primary)]',
+            featured ? 'text-2xl sm:text-3xl' : 'text-xl'
+          )}
+        >
+          {title}
+        </h3>
+        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)] sm:text-base">
+          {excerpt}
+        </p>
+
+        {takeaways.length > 0 ? (
+          <ul className="grid gap-2 border-t border-[var(--rp-border-subtle)] pt-4 sm:grid-cols-2">
+            {takeaways.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-2 rounded border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs text-[var(--rp-text-secondary)]"
+              >
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--rp-accent)]" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </CardBody>
+
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">{byline}</span>
+        <div className="flex items-center gap-2">
+          {onToggleBookmark ? (
+            <Button
+              type="button"
+              variant={bookmarked ? 'secondary' : 'outline'}
+              size="sm"
+              aria-pressed={bookmarked}
+              onClick={() => onToggleBookmark(id)}
+            >
+              {bookmarked ? 'Bookmarked' : 'Bookmark'}
+            </Button>
+          ) : null}
+          {href ? (
+            <Link
+              href={href}
+              className="inline-flex h-8 items-center rounded-md border border-[var(--rp-accent)] bg-[var(--rp-accent)] px-3 text-xs font-medium text-white transition-colors hover:bg-[var(--rp-accent-hover)]"
+            >
+              Read Module →
+            </Link>
+          ) : null}
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}

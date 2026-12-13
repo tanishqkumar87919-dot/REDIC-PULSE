@@ -47,23 +47,28 @@ export default async function VerticalPage({
 
   return (
     <Container className="space-y-10 py-14 sm:py-18">
-      <div className="space-y-4 border-b border-slate-800/80 pb-8">
+      <div className="space-y-4 border-b border-[var(--rp-border-subtle)] pb-8">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Badge variant="cyan">VERTICAL {vertical.code}</Badge>
+          <Badge variant="electric">VERTICAL {vertical.code}</Badge>
           <Badge variant="neutral">{vertical.shortLabel}</Badge>
-          <Badge variant={supabaseHealth.status === 'connected' ? 'emerald' : 'amber'}>
+          <Badge variant={supabaseHealth.status === 'connected' ? 'positive' : 'warning'}>
             Database: {supabaseHealth.status}
           </Badge>
         </div>
 
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
           {vertical.name}
         </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-slate-300">{vertical.summary}</p>
+        <p className="max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">
+          {vertical.summary}
+        </p>
 
-        <div className="pt-2">
-          <Button href="/" variant="secondary" size="sm">
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <Button href="/#verticals" variant="secondary" size="sm">
             ← All Intelligence Verticals
+          </Button>
+          <Button href="/design-system" variant="outline" size="sm">
+            View Component System
           </Button>
         </div>
       </div>
@@ -71,16 +76,21 @@ export default async function VerticalPage({
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <span className="font-mono text-xs text-slate-400">EDITORIAL COVERAGE SCOPE</span>
+            <span className="font-mono text-xs text-[var(--rp-text-muted)]">
+              EDITORIAL COVERAGE SCOPE
+            </span>
           </CardHeader>
           <CardBody>
-            <ul className="space-y-3 text-sm text-slate-300">
+            <ul className="space-y-3 text-sm text-[var(--rp-text-secondary)]">
               {vertical.coverageFocus.map((topic) => (
                 <li
                   key={topic}
-                  className="flex items-center gap-3 rounded-lg border border-slate-800/70 bg-slate-900/40 px-3.5 py-2.5"
+                  className="flex items-center gap-3 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3.5 py-2.5"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--rp-accent)]"
+                    aria-hidden="true"
+                  />
                   <span>{topic}</span>
                 </li>
               ))}
@@ -90,24 +100,25 @@ export default async function VerticalPage({
 
         <Card>
           <CardHeader>
-            <span className="font-mono text-xs text-slate-400">
-              PHASE 01 // DATA &amp; STORAGE CONTRACT
+            <span className="font-mono text-xs text-[var(--rp-text-muted)]">
+              DATA &amp; EDITORIAL CONTRACT
             </span>
           </CardHeader>
-          <CardBody className="space-y-4 text-sm leading-relaxed text-slate-300">
+          <CardBody className="space-y-4 text-sm leading-relaxed text-[var(--rp-text-secondary)]">
             <p>
-              This route is backed by the typed PostgreSQL schema contract in{' '}
-              <code className="font-mono text-sky-300">src/types/database.ts</code> (table{' '}
-              <code className="font-mono text-sky-300">public.briefings</code> filtered by{' '}
-              <code className="font-mono text-sky-300">
+              This vertical maps directly to{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">public.briefings</code> in{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">src/types/database.ts</code>{' '}
+              filtered by{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">
                 vertical_slug = &apos;{vertical.slug}&apos;
               </code>
-              ).
+              .
             </p>
-            <p className="text-slate-400">
-              No synthetic or placeholder news articles are fabricated in Phase 01. Live Supabase
-              queries, editorial publishing workflows, and authenticated reader features will be
-              implemented in subsequent phases.
+            <p className="text-[var(--rp-text-muted)]">
+              NewsCard, ArticleCard, and MarketCard visual components are verified under{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">/design-system</code>. No
+              synthetic news stories are fabricated before live database ingestion.
             </p>
           </CardBody>
         </Card>

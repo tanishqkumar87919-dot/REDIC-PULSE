@@ -275,7 +275,7 @@ export function ScrollSequenceShowcase({
       if (!primarySlot?.img) return;
 
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#050a12';
+      ctx.fillStyle = '#08111f';
       ctx.fillRect(0, 0, state.cssWidth, state.cssHeight);
 
       drawFrameImage(primarySlot.img, 1);
@@ -746,19 +746,17 @@ export function ScrollSequenceShowcase({
               }}
               className="rp-story-beat"
             >
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-sky-400 uppercase">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-blue-400 uppercase">
                   {SITE_CONFIG.name} // 141 SPATIAL FRAMES
                 </span>
-                <span className="rounded-full border border-slate-700/80 bg-slate-900/70 px-2 py-0.5 font-mono text-[10px] text-slate-300 uppercase">
+                <span className="rounded border border-slate-700 bg-[#111827] px-2 py-0.5 font-mono text-[10px] text-slate-300 uppercase">
                   Supabase: {supabaseStatus}
                 </span>
               </div>
-              <h1 className="mb-3 font-display text-4xl leading-[1.04] font-semibold tracking-tight text-white drop-shadow-md sm:text-6xl">
+              <h1 className="mb-3 font-editorial text-4xl leading-[1.04] font-semibold tracking-tight text-white sm:text-6xl">
                 {SITE_CONFIG.name}
-                <span className="block bg-gradient-to-r from-white via-sky-200 to-amber-200 bg-clip-text text-transparent">
-                  {SITE_CONFIG.tagline}
-                </span>
+                <span className="mt-1 block text-blue-400">{SITE_CONFIG.tagline}</span>
               </h1>
               <p className="mb-5 max-w-[44ch] text-sm leading-relaxed text-slate-300 sm:text-base">
                 Scroll to glide smoothly through India&apos;s business, capital markets, AI,
@@ -768,9 +766,9 @@ export function ScrollSequenceShowcase({
                 <button
                   type="button"
                   onClick={() => controlsRef.current?.setAutoGlide(true)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-sky-300/45 bg-sky-500/25 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-500/35"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-blue-500 bg-[#1d63ff] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1552d6]"
                 >
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-sky-200" fill="currentColor" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-white" fill="currentColor" aria-hidden="true">
                     <path d="M4.2 2.8a.6.6 0 0 1 .9-.52l8.2 4.9a.6.6 0 0 1 0 1.04l-8.2 4.9a.6.6 0 0 1-.9-.52V2.8z" />
                   </svg>
                   <span>Auto Glide Sequence</span>
@@ -790,11 +788,11 @@ export function ScrollSequenceShowcase({
               className="rp-story-beat"
             >
               <div className="mb-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-sky-400 uppercase">
+                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-blue-400 uppercase">
                   PHASE 01 · BUSINESS, STARTUPS &amp; MARKETS
                 </span>
               </div>
-              <h2 className="mb-2.5 font-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="mb-2.5 font-editorial text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
                 Capital Flows &amp; Venture Velocity
               </h2>
               <p className="mb-4 max-w-[44ch] text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -802,19 +800,19 @@ export function ScrollSequenceShowcase({
                 rotations, RBI liquidity policies, and institutional deal flow.
               </p>
               <div className="flex flex-wrap gap-2.5">
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 01
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     BUSINESS &amp; STARTUPS
                   </span>
                 </div>
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 02
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     STOCK MARKETS
                   </span>
                 </div>
@@ -829,11 +827,11 @@ export function ScrollSequenceShowcase({
               className="rp-story-beat"
             >
               <div className="mb-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-sky-400 uppercase">
+                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-blue-400 uppercase">
                   PHASE 02 · AI, POLICY &amp; UPCOMING LAUNCHES
                 </span>
               </div>
-              <h2 className="mb-2.5 font-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="mb-2.5 font-editorial text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
                 Sovereign AI, Policy &amp; Flagships
               </h2>
               <p className="mb-4 max-w-[44ch] text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -841,27 +839,27 @@ export function ScrollSequenceShowcase({
                 upcoming infrastructure and enterprise launches.
               </p>
               <div className="flex flex-wrap gap-2.5">
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 03
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     TECH &amp; AI
                   </span>
                 </div>
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 04
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     GOVT SCHEMES
                   </span>
                 </div>
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 05
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     UPCOMING PROJECTS
                   </span>
                 </div>
@@ -876,11 +874,11 @@ export function ScrollSequenceShowcase({
               className="rp-story-beat"
             >
               <div className="mb-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-sky-400 uppercase">
+                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-blue-400 uppercase">
                   PHASE 03 · DEVELOPERS &amp; FUTURE MARKETS
                 </span>
               </div>
-              <h2 className="mb-2.5 font-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="mb-2.5 font-editorial text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-4xl">
                 Open Source &amp; Sector Research
               </h2>
               <p className="mb-4 max-w-[44ch] text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -888,19 +886,19 @@ export function ScrollSequenceShowcase({
                 energy, space-tech, and multi-year strategic intelligence.
               </p>
               <div className="flex flex-wrap gap-2.5">
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 06
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     DEVELOPER OSS
                   </span>
                 </div>
-                <div className="rounded-lg border border-sky-300/15 bg-[#070f1d]/75 px-3.5 py-2 backdrop-blur-md">
+                <div className="rounded-md border border-slate-700/80 bg-[#111827]/90 px-3.5 py-2">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-400">
                     VERTICAL 07
                   </span>
-                  <span className="font-display text-xs font-semibold text-white">
+                  <span className="font-sans text-xs font-semibold text-white">
                     FUTURE MARKETS
                   </span>
                 </div>
@@ -1001,7 +999,7 @@ export function ScrollSequenceShowcase({
           <button
             type="button"
             onClick={() => controlsRef.current?.toggleBlend()}
-            className="cursor-pointer rounded-full border border-sky-300/20 bg-white/5 px-2.5 py-1 font-mono text-[10px] tracking-wider text-sky-300 transition-colors hover:border-sky-300/45 hover:bg-sky-400/15"
+            className="cursor-pointer rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-blue-300 transition-colors hover:border-blue-500 hover:text-white"
             title="Toggle Sub-Frame Optical Blend & Inertia"
           >
             {blendEnabled ? 'BLEND: ON' : 'BLEND: OFF'}

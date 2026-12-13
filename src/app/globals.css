@@ -1,23 +1,140 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-space-grotesk), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--rp-bg-canvas);
+  --color-surface: var(--rp-bg-surface);
+  --color-elevated: var(--rp-bg-elevated);
+  --color-subtle: var(--rp-bg-subtle);
+  --color-ink: var(--rp-text-primary);
+  --color-ink-secondary: var(--rp-text-secondary);
+  --color-ink-muted: var(--rp-text-muted);
+  --color-line: var(--rp-border-subtle);
+  --color-line-strong: var(--rp-border-strong);
+  --color-electric: var(--rp-accent);
+  --color-electric-hover: var(--rp-accent-hover);
 }
 
-:root {
+/* ==========================================================================
+   REDIC PULSE Color System
+   Core Tokens: Deep Navy, Charcoal, White, Off-white, Electric Blue, Neutral Grey
+   ========================================================================== */
+:root,
+html[data-theme="dark"] {
   color-scheme: dark;
+
+  --rp-navy-deep: #08111f;
+  --rp-charcoal: #111827;
+  --rp-white: #ffffff;
+  --rp-offwhite: #f7f8fa;
+  --rp-electric-blue: #2563eb;
+  --rp-electric-bright: #3b82f6;
+  --rp-grey-neutral: #64748b;
+
+  --rp-bg-canvas: #08111f;
+  --rp-bg-surface: #0e1726;
+  --rp-bg-elevated: #141f33;
+  --rp-bg-subtle: #19253b;
+
+  --rp-text-primary: #f8fafc;
+  --rp-text-secondary: #cbd5e1;
+  --rp-text-muted: #8a99ad;
+
+  --rp-border-subtle: #1e293b;
+  --rp-border-strong: #334155;
+
+  --rp-accent: #3b82f6;
+  --rp-accent-hover: #2563eb;
+  --rp-accent-soft: rgba(59, 130, 246, 0.14);
+  --rp-accent-ink: #93c5fd;
+
+  --rp-positive: #10b981;
+  --rp-positive-soft: rgba(16, 185, 129, 0.14);
+  --rp-negative: #ef4444;
+  --rp-negative-soft: rgba(239, 68, 68, 0.14);
+  --rp-warning: #d97706;
+  --rp-warning-soft: rgba(217, 119, 6, 0.14);
+
+  --rp-header-bg: rgba(8, 17, 31, 0.92);
+  --rp-skeleton-base: #162235;
+  --rp-skeleton-shimmer: #1f2e47;
 }
 
-html,
-body {
-  background-color: #050a12;
-  color: #f1f6fc;
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --rp-navy-deep: #08111f;
+  --rp-charcoal: #111827;
+  --rp-white: #ffffff;
+  --rp-offwhite: #f7f8fa;
+  --rp-electric-blue: #1d63ff;
+  --rp-electric-bright: #1552d6;
+  --rp-grey-neutral: #5c6675;
+
+  --rp-bg-canvas: #f7f8fa;
+  --rp-bg-surface: #ffffff;
+  --rp-bg-elevated: #ffffff;
+  --rp-bg-subtle: #eef1f5;
+
+  --rp-text-primary: #0b1628;
+  --rp-text-secondary: #334155;
+  --rp-text-muted: #5c6675;
+
+  --rp-border-subtle: #dde2ea;
+  --rp-border-strong: #bac4d3;
+
+  --rp-accent: #1d63ff;
+  --rp-accent-hover: #1552d6;
+  --rp-accent-soft: rgba(29, 99, 255, 0.1);
+  --rp-accent-ink: #1d63ff;
+
+  --rp-positive: #047857;
+  --rp-positive-soft: rgba(4, 120, 87, 0.1);
+  --rp-negative: #b91c1c;
+  --rp-negative-soft: rgba(185, 28, 28, 0.1);
+  --rp-warning: #b45309;
+  --rp-warning-soft: rgba(180, 83, 9, 0.1);
+
+  --rp-header-bg: rgba(255, 255, 255, 0.94);
+  --rp-skeleton-base: #e6ebf1;
+  --rp-skeleton-shimmer: #f1f4f8;
+}
+
+html {
+  background-color: var(--rp-bg-canvas);
+  color: var(--rp-text-primary);
 }
 
 body {
+  background-color: var(--rp-bg-canvas);
+  color: var(--rp-text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Subtle editorial skeleton shimmer */
+@keyframes rpSkeletonPulse {
+  0%,
+  100% {
+    background-color: var(--rp-skeleton-base);
+  }
+  50% {
+    background-color: var(--rp-skeleton-shimmer);
+  }
+}
+
+.rp-skeleton {
+  animation: rpSkeletonPulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-skeleton {
+    animation: none;
+  }
 }

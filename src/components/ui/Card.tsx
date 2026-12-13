@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
   return (
     <div
       className={cn(
-        'flex flex-col rounded-2xl border border-slate-800/90 bg-slate-950/70 backdrop-blur-sm transition-colors hover:border-sky-400/35',
+        'flex flex-col rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] transition-colors hover:border-[var(--rp-border-strong)]',
         className
       )}
       {...props}
@@ -17,7 +17,10 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
 
 export function CardHeader({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('border-b border-slate-800/80 px-5 py-4', className)} {...props}>
+    <div
+      className={cn('border-b border-[var(--rp-border-subtle)] px-5 py-3.5', className)}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -33,7 +36,10 @@ export function CardBody({ className, children, ...props }: HTMLAttributes<HTMLD
 
 export function CardFooter({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('border-t border-slate-800/80 px-5 py-3.5', className)} {...props}>
+    <div
+      className={cn('border-t border-[var(--rp-border-subtle)] px-5 py-3.5', className)}
+      {...props}
+    >
       {children}
     </div>
   );

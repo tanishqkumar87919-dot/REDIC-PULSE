@@ -1,27 +1,34 @@
 import Link from 'next/link';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Spinner } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils/cn';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'border border-sky-300/40 bg-sky-500/20 text-white hover:bg-sky-500/30 hover:border-sky-300/70',
+    'border border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white hover:bg-[var(--rp-accent-hover)] hover:border-[var(--rp-accent-hover)]',
   secondary:
-    'border border-slate-700 bg-slate-900/80 text-slate-200 hover:border-sky-400/50 hover:text-white',
-  ghost: 'border border-transparent bg-transparent text-slate-300 hover:bg-slate-800/70 hover:text-white',
+    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-elevated)] text-[var(--rp-text-primary)] hover:border-[var(--rp-accent)]',
+  outline:
+    'border border-[var(--rp-border-strong)] bg-transparent text-[var(--rp-text-primary)] hover:border-[var(--rp-accent)] hover:text-[var(--rp-accent-ink)]',
+  ghost:
+    'border border-transparent bg-transparent text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]',
+  danger:
+    'border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)] hover:bg-[var(--rp-negative)] hover:text-white',
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-2.5 text-sm',
+  sm: 'h-8 px-3 text-xs',
+  md: 'h-9.5 px-4 text-sm',
+  lg: 'h-11 px-5 text-sm',
 };
 
 interface SharedProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  loading?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -35,12 +42,13 @@ export type ButtonProps = SharedProps &
 export function Button({
   variant = 'primary',
   size = 'md',
+  loading = false,
   className,
   children,
   ...props
 }: ButtonProps) {
   const classes = cn(
-    'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)] disabled:pointer-events-none disabled:opacity-50',
     VARIANT_STYLES[variant],
     SIZE_STYLES[size],
     className
@@ -62,8 +70,16 @@ export function Button({
     );
   }
 
+  const { disabled, ...buttonProps } = props as ButtonHTMLAttributes<HTMLButtonElement>;
+
   return (
-    <button className={classes} {...(props as ButtonHTMLAttributes<HTMLButtonElement>)}>
+    <button
+      className={classes}
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
+      {...buttonProps}
+    >
+      {loading ? <Spinner size="sm" label="Submitting" /> : null}
       {children}
     </button>
   );

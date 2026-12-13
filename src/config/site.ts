@@ -4,12 +4,12 @@ export const SITE_CONFIG = {
   description:
     'Indian news and business intelligence platform covering startups, capital markets, AI, policy, launches, open-source engineering, and industry research.',
   regionFocus: 'India · Global Markets',
-  phase: 'Phase 01 · Architecture & Platform Foundation',
+  phase: 'Phase 02 · Brand & Visual Identity System',
   navigation: [
-    { label: 'Sequence', href: '/#sequence' },
+    { label: 'Pulse', href: '/#sequence' },
     { label: 'Verticals', href: '/#verticals' },
-    { label: 'Startups & Markets', href: '/verticals/business-startups' },
+    { label: 'Markets', href: '/verticals/stock-markets' },
     { label: 'Tech & AI', href: '/verticals/technology-ai' },
-    { label: 'Policy', href: '/verticals/government-policies' },
+    { label: 'Design System', href: '/design-system' },
   ],
 } as const;

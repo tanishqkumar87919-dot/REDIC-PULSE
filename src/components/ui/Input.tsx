@@ -1,0 +1,23 @@
+import type { InputHTMLAttributes } from 'react';
+import { cn } from '@/lib/utils/cn';
+
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  hasError?: boolean;
+}
+
+export function Input({ hasError, className, ...props }: InputProps) {
+  return (
+    <input
+      aria-invalid={hasError || undefined}
+      className={cn(
+        'h-10 w-full rounded-md border bg-[var(--rp-bg-canvas)] px-3 text-sm text-[var(--rp-text-primary)] placeholder:text-[var(--rp-text-muted)] transition-colors focus:outline-none',
+        hasError
+          ? 'border-[var(--rp-negative)] focus:border-[var(--rp-negative)]'
+          : 'border-[var(--rp-border-strong)] focus:border-[var(--rp-accent)]',
+        'disabled:cursor-not-allowed disabled:opacity-60',
+        className
+      )}
+      {...props}
+    />
+  );
+}

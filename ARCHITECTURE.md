@@ -14,18 +14,28 @@
 ├── server.mjs                   # Preserved standalone localhost server (`npm run showcase`)
 ├── src/
 │   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
-│   │   ├── api/health/route.ts  # Health & Supabase config/connectivity diagnostics
+│   │   ├── api/
+│   │   │   ├── briefing-preferences/route.ts # Server validation endpoint for editorial preference form
+│   │   │   └── health/route.ts  # Health & Supabase config/connectivity diagnostics
+│   │   ├── design-system/       # Phase 02 visual identity, light/dark themes, and UI component lab
 │   │   ├── verticals/[slug]/    # Dynamic module pages for all 7 intelligence verticals
 │   │   ├── error.tsx            # Route-level error boundary
 │   │   ├── global-error.tsx     # Root fatal error boundary
+│   │   ├── loading.tsx          # Streaming route skeleton state
 │   │   ├── not-found.tsx        # 404 fallback
-│   │   ├── globals.css          # Tailwind CSS v4 entry & font tokens
-│   │   ├── layout.tsx           # Root document shell, Google fonts, metadata
-│   │   └── page.tsx             # Platform foundation overview & readiness dashboard
+│   │   ├── globals.css          # Tailwind CSS v4 entry, Light/Dark theme CSS variables, skeleton shimmer
+│   │   ├── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
+│   │   └── page.tsx             # 141-frame smooth-scroll showcase + verticals explorer + market slots + readiness
 │   ├── components/
-│   │   ├── layout/              # Shared header and footer navigation chrome
+│   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
+│   │   ├── cards/               # NewsCard, ArticleCard, MarketCard + Skeleton variants
+│   │   ├── design-system/       # Interactive DesignSystemLab visual tester
+│   │   ├── forms/               # BriefingPreferencesForm wired to /api/briefing-preferences
+│   │   ├── layout/              # Responsive SiteHeader (with mobile drawer) and 4-column SiteFooter
 │   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
-│   │   └── ui/                  # Reusable typed UI primitives (Button, Card, Badge, Container, SectionHeading)
+│   │   ├── theme/               # ThemeProvider and accessible Light/Dark ThemeToggle
+│   │   ├── ui/                  # Button, Card, Badge, Container, SectionHeading, FormField, Input, Select, Textarea, Checkbox, Skeleton, Spinner
+│   │   └── verticals/           # Interactive VerticalExplorer filter/search grid
 │   ├── config/
 │   │   ├── env.ts               # Validated public vs. server-only environment helpers
 │   │   ├── site.ts              # Brand metadata and global navigation links
