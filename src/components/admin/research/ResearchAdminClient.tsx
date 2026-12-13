@@ -459,10 +459,10 @@ export function ResearchAdminClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Badge variant="electric">
+          <Badge variant="neutral">
             {isStudies ? '09 · FUTURE MARKETS INTELLIGENCE' : '10 · RESEARCH REPORTS & PDF STUDIO'}
           </Badge>
-          <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--rp-text-primary)]">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             {isStudies
               ? 'Future Markets Industry Dossiers (10 Sectors)'
               : 'Research Reports, PDF Studio & Cited Data'}
@@ -502,10 +502,10 @@ export function ResearchAdminClient({
 
       {feedback ? (
         <div
-          className={`rounded-md border px-4 py-2.5 text-sm ${
+          className={`rounded-[2px] border px-4 py-2.5 font-mono text-xs ${
             feedback.type === 'success'
-              ? 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-bg)] text-[var(--rp-positive)]'
-              : 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-bg)] text-[var(--rp-negative)]'
+              ? 'border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]'
+              : 'border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]'
           }`}
         >
           {feedback.text}

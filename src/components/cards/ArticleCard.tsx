@@ -81,11 +81,17 @@ export function ArticleCard({
   }
 
   return (
-    <Card className={cn(featured && 'lg:col-span-2', className)}>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+    <Card
+      className={cn(
+        'border-t-2 border-t-[var(--rp-navy)]',
+        featured && 'lg:col-span-2',
+        className
+      )}
+    >
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Badge variant="electric">{verticalLabel}</Badge>
-          <span className="font-mono text-[11px] tracking-wider text-[var(--rp-text-muted)] uppercase">
+          <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
             {deskLabel}
           </span>
         </div>
@@ -94,7 +100,7 @@ export function ArticleCard({
 
       <CardBody className="space-y-4">
         {coverImageUrl ? (
-          <div className="overflow-hidden rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+          <div className="overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverImageUrl}
@@ -107,32 +113,37 @@ export function ArticleCard({
         ) : null}
         <h3
           className={cn(
-            'font-editorial leading-tight font-semibold tracking-tight text-[var(--rp-text-primary)]',
-            featured ? 'text-2xl sm:text-3xl' : 'text-xl'
+            'font-editorial leading-[1.15] font-medium tracking-[-0.015em] text-[var(--rp-text-primary)]',
+            featured ? 'text-2xl sm:text-[1.85rem]' : 'text-xl'
           )}
         >
-          {title}
+          {href ? (
+            <Link href={href} className="hover:text-[var(--rp-accent-ink)]">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h3>
-        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)] sm:text-base">
+        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)] sm:text-[15px]">
           {excerpt}
         </p>
 
         {takeaways.length > 0 ? (
-          <ul className="grid gap-2 border-t border-[var(--rp-border-subtle)] pt-4 sm:grid-cols-2">
+          <ul className="grid gap-2.5 border-t border-[var(--rp-border-subtle)] pt-4 sm:grid-cols-2">
             {takeaways.map((point) => (
               <li
                 key={point}
-                className="flex items-start gap-2 rounded border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs text-[var(--rp-text-secondary)]"
+                className="border-l-2 border-[var(--rp-border-strong)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs text-[var(--rp-text-secondary)]"
               >
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--rp-accent)]" />
-                <span>{point}</span>
+                {point}
               </li>
             ))}
           </ul>
         ) : null}
       </CardBody>
 
-      <CardFooter className="flex flex-wrap items-center justify-between gap-3">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 py-3">
         <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">{byline}</span>
         <div className="flex items-center gap-2">
           {onToggleBookmark ? (
@@ -143,15 +154,15 @@ export function ArticleCard({
               aria-pressed={bookmarked}
               onClick={() => onToggleBookmark(id)}
             >
-              {bookmarked ? 'Bookmarked' : 'Bookmark'}
+              {bookmarked ? 'Saved' : 'Save Brief'}
             </Button>
           ) : null}
           {href ? (
             <Link
               href={href}
-              className="inline-flex h-8 items-center rounded-md border border-[var(--rp-accent)] bg-[var(--rp-accent)] px-3 text-xs font-medium text-white transition-colors hover:bg-[var(--rp-accent-hover)]"
+              className="inline-flex h-8 items-center rounded-[2px] border border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] px-3 font-display text-xs font-semibold text-[var(--rp-btn-primary-text)] transition-colors hover:bg-[var(--rp-btn-primary-hover)]"
             >
-              Read Module →
+              Read Analysis →
             </Link>
           ) : null}
         </div>

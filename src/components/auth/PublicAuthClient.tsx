@@ -203,7 +203,7 @@ export function PublicAuthClient({
         {!supabaseConfigured ? (
           <div
             role="note"
-            className="rounded-md border border-[var(--rp-warning)]/40 bg-[var(--rp-warning-soft)] px-3.5 py-2.5 text-xs text-[var(--rp-text-primary)]"
+            className="rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-warning)] bg-[var(--rp-warning-soft)] px-3.5 py-2.5 text-xs text-[var(--rp-text-primary)]"
           >
             Supabase Auth keys (<code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
             <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) are not configured in{' '}
@@ -215,7 +215,7 @@ export function PublicAuthClient({
         {errorMsg ? (
           <div
             role="alert"
-            className="rounded-md border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-bg)] px-3.5 py-2.5 text-xs text-[var(--rp-negative)]"
+            className="rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-3.5 py-2.5 text-xs text-[var(--rp-negative)]"
           >
             {errorMsg}
           </div>
@@ -224,7 +224,7 @@ export function PublicAuthClient({
         {successMsg ? (
           <div
             role="status"
-            className="rounded-md border border-[var(--rp-positive)]/40 bg-[var(--rp-positive-bg)] px-3.5 py-2.5 text-xs text-[var(--rp-positive)]"
+            className="rounded-[2px] border border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] px-3.5 py-2.5 text-xs text-[var(--rp-positive)]"
           >
             {successMsg}
           </div>

@@ -48,15 +48,12 @@ export default async function NewsletterPage() {
             Supabase: {supabaseHealth.status.toUpperCase()}
           </Badge>
         </div>
-        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           Stay Informed. Stay Ahead.
         </h1>
         <p className="max-w-3xl text-base text-[var(--rp-text-secondary)]">
-          Choose your primary intelligence vertical and dispatch cadence. Backed by{' '}
-          <code className="font-mono text-[var(--rp-accent-ink)]">
-            public.newsletter_subscribers
-          </code>
-          .
+          Choose your primary intelligence vertical and preferred dispatch cadence across daily morning
+          briefings, market close summaries, and weekly sector research.
         </p>
       </div>
 

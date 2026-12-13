@@ -8,11 +8,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'border border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white hover:bg-[var(--rp-accent-hover)] hover:border-[var(--rp-accent-hover)]',
+    'border border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] hover:border-[var(--rp-btn-primary-hover)] hover:bg-[var(--rp-btn-primary-hover)]',
   secondary:
-    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-elevated)] text-[var(--rp-text-primary)] hover:border-[var(--rp-accent)]',
+    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-subtle)] text-[var(--rp-text-primary)] hover:border-[var(--rp-text-primary)]',
   outline:
-    'border border-[var(--rp-border-strong)] bg-transparent text-[var(--rp-text-primary)] hover:border-[var(--rp-accent)] hover:text-[var(--rp-accent-ink)]',
+    'border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-primary)] hover:border-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]',
   ghost:
     'border border-transparent bg-transparent text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]',
   danger:
@@ -48,7 +48,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)] disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] font-display font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)] disabled:pointer-events-none disabled:opacity-50',
     VARIANT_STYLES[variant],
     SIZE_STYLES[size],
     className

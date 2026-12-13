@@ -48,7 +48,7 @@ export async function VerticalDeskPage({
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
-      <div className="space-y-4 border-b border-[var(--rp-border-subtle)] pb-8">
+      <div className="space-y-4 border-b border-[var(--rp-border-strong)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <Badge variant="electric">DESK {vertical.code}</Badge>
@@ -65,7 +65,7 @@ export async function VerticalDeskPage({
           />
         </div>
 
-        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           {vertical.name}
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">
@@ -76,7 +76,7 @@ export async function VerticalDeskPage({
           {vertical.coverageFocus.map((focus) => (
             <span
               key={focus}
-              className="rounded border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--rp-text-secondary)]"
+              className="rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--rp-text-secondary)]"
             >
               {focus}
             </span>
@@ -103,10 +103,10 @@ export async function VerticalDeskPage({
             <Link
               href={buildBeatHref(basePath, undefined, query)}
               className={cn(
-                'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
                 !beat
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               )}
             >
               All Coverage
@@ -118,10 +118,10 @@ export async function VerticalDeskPage({
                   key={item.slug}
                   href={buildBeatHref(basePath, item.slug, query)}
                   className={cn(
-                    'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                    'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
                     selected
-                      ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                      : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                      ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+                      : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
                   )}
                 >
                   {item.label}

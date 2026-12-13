@@ -230,7 +230,7 @@ export function ProfileDashboardClient({
             </span>
           </div>
 
-          <h1 className="font-editorial text-3xl font-bold tracking-tight text-[var(--rp-text-primary)] sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-4xl">
             {profile.fullName || profile.email}
           </h1>
           <p className="font-mono text-xs text-[var(--rp-text-secondary)]">
@@ -267,10 +267,10 @@ export function ProfileDashboardClient({
       {feedback ? (
         <div
           role="status"
-          className={`rounded-md border px-4 py-2.5 text-sm ${
+          className={`rounded-[2px] border px-4 py-2.5 text-sm ${
             feedback.type === 'success'
-              ? 'border-[var(--rp-positive)]/40 bg-[var(--rp-positive-bg)] text-[var(--rp-positive)]'
-              : 'border-[var(--rp-negative)]/40 bg-[var(--rp-negative-bg)] text-[var(--rp-negative)]'
+              ? 'border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]'
+              : 'border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]'
           }`}
         >
           {feedback.text}

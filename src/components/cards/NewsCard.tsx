@@ -27,8 +27,8 @@ export function NewsCardSkeleton({ className }: { className?: string }) {
   return (
     <Card className={className}>
       <CardHeader className="flex items-center justify-between gap-2">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-3.5 w-16" />
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-3 w-16" />
       </CardHeader>
       <CardBody className="space-y-3">
         <Skeleton className="h-5 w-full" />
@@ -36,8 +36,8 @@ export function NewsCardSkeleton({ className }: { className?: string }) {
         <SkeletonText lines={2} />
       </CardBody>
       <CardFooter className="flex items-center justify-between">
-        <Skeleton className="h-3.5 w-28" />
-        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-6 w-16" />
       </CardFooter>
     </Card>
   );
@@ -64,29 +64,35 @@ export function NewsCard({
   }
 
   return (
-    <Card className={cn('group', className)}>
-      <CardHeader className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Badge variant="electric">{verticalLabel}</Badge>
-          {statusLabel ? <Badge variant="neutral">{statusLabel}</Badge> : null}
+    <Card className={cn('group min-w-0 border-t-2 border-t-[var(--rp-border-strong)] hover:border-t-[var(--rp-navy)]', className)}>
+      <CardHeader className="flex items-center justify-between gap-2 border-b-[var(--rp-border-subtle)] py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--rp-accent-ink)] uppercase">
+            {verticalLabel}
+          </span>
+          {statusLabel ? (
+            <Badge variant="neutral">{statusLabel}</Badge>
+          ) : null}
         </div>
-        <time className="font-mono text-[11px] text-[var(--rp-text-muted)]">{publishedLabel}</time>
+        <time className="shrink-0 font-mono text-[11px] text-[var(--rp-text-muted)]">
+          {publishedLabel}
+        </time>
       </CardHeader>
 
-      <CardBody className="space-y-2.5">
+      <CardBody className="min-w-0 space-y-3 py-4">
         {coverImageUrl ? (
-          <div className="overflow-hidden rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+          <div className="overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverImageUrl}
               alt={coverImageAlt || title}
               loading="lazy"
               decoding="async"
-              className="aspect-[16/9] w-full object-cover"
+              className="aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
             />
           </div>
         ) : null}
-        <h3 className="font-editorial text-lg leading-snug font-semibold text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+        <h3 className="font-editorial text-[1.18rem] leading-[1.24] font-medium tracking-[-0.01em] text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
           {href ? (
             <Link href={href} className="focus-visible:outline-none focus-visible:underline">
               {title}
@@ -95,12 +101,14 @@ export function NewsCard({
             title
           )}
         </h3>
-        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)]">{summary}</p>
+        <p className="text-[13.5px] leading-[1.55] text-[var(--rp-text-secondary)]">{summary}</p>
       </CardBody>
 
-      <CardFooter className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">{sourceLabel}</span>
-        <div className="flex items-center gap-2">
+      <CardFooter className="flex items-center justify-between gap-2 py-2.5">
+        <span className="min-w-0 truncate font-mono text-[11px] text-[var(--rp-text-muted)]">
+          {sourceLabel}
+        </span>
+        <div className="flex shrink-0 items-center gap-2.5">
           {onToggleBookmark ? (
             <button
               type="button"
@@ -108,10 +116,10 @@ export function NewsCard({
               aria-pressed={bookmarked}
               aria-label={bookmarked ? `Remove bookmark for ${title}` : `Bookmark ${title}`}
               className={cn(
-                'inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1 font-mono text-[11px] transition-colors',
+                'inline-flex cursor-pointer items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors',
                 bookmarked
                   ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-transparent text-[var(--rp-text-muted)] hover:border-[var(--rp-border-strong)] hover:text-[var(--rp-text-primary)]'
+                  : 'border-[var(--rp-border-subtle)] bg-transparent text-[var(--rp-text-muted)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]'
               )}
             >
               <svg
@@ -136,7 +144,7 @@ export function NewsCard({
               href={href}
               className="font-mono text-[11px] font-medium text-[var(--rp-accent-ink)] hover:underline"
             >
-              Open →
+              Read →
             </Link>
           ) : null}
         </div>

@@ -52,7 +52,7 @@ export default async function FutureMarketsPage() {
 
         <div
           role="note"
-          className="rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs text-[var(--rp-text-secondary)]"
+          className="rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-navy)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs text-[var(--rp-text-secondary)]"
         >
           <strong className="text-[var(--rp-text-primary)]">Epistemic Standard:</strong>{' '}
           REDIC PULSE never invents industry statistics or CAGR percentages. Verified figures

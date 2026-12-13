@@ -70,10 +70,10 @@ export function BookmarksClient({
       key={key}
       type="button"
       onClick={() => setTab(key)}
-      className={`cursor-pointer rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+      className={`cursor-pointer rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
         tab === key
-          ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] font-semibold text-[var(--rp-accent-ink)]'
-          : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+          ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+          : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
       }`}
     >
       {label} ({count})
@@ -98,7 +98,7 @@ export function BookmarksClient({
       {errorMsg ? (
         <div
           role="alert"
-          className="rounded-md border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-bg)] px-4 py-2.5 text-sm text-[var(--rp-negative)]"
+          className="rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-4 py-2.5 text-sm text-[var(--rp-negative)]"
         >
           {errorMsg}
         </div>
@@ -106,7 +106,7 @@ export function BookmarksClient({
 
       {tab === 'all' || tab === 'articles' ? (
         <section className="space-y-4">
-          <h2 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)]">
+          <h2 className="font-display text-xl font-bold text-[var(--rp-text-primary)]">
             Saved Articles
           </h2>
           {articles.length === 0 ? (

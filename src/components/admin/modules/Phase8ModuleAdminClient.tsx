@@ -426,10 +426,10 @@ export function Phase8ModuleAdminClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-subtle)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
         <div className="space-y-1">
-          <Badge variant="electric">{meta.badge}</Badge>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)] sm:text-3xl">
+          <Badge variant="neutral">{meta.badge}</Badge>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             {meta.heading}
           </h1>
           <p className="max-w-3xl text-sm text-[var(--rp-text-secondary)]">{meta.subtitle}</p>

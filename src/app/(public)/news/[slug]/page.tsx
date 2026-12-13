@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleListGrid } from '@/components/cards/ArticleListGrid';
 import { ArticleRichContent } from '@/components/cms/ArticleRichContent';
+import { ShareArticleBar } from '@/components/cms/ShareArticleBar';
 import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
 import { ReadingHistoryBeacon } from '@/components/user/ReadingHistoryBeacon';
@@ -92,68 +93,73 @@ export default async function NewsDetailPage({
         targetId={article.id}
         enabled={engagement.signedIn && !article.isSample}
       />
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link href="/news" className="font-mono text-[var(--rp-accent-ink)] hover:underline">
+
+      {/* Editorial Reading Column */}
+      <div className="mx-auto max-w-[70ch] space-y-7">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.06em] uppercase">
+          <Link href="/news" className="text-[var(--rp-accent-ink)] hover:underline">
             ← Latest News
           </Link>
           <span className="text-[var(--rp-text-muted)]">/</span>
           <Link
             href={categoryRoute}
-            className="font-mono text-[var(--rp-text-secondary)] hover:underline"
+            className="text-[var(--rp-text-muted)] hover:text-[var(--rp-text-primary)] hover:underline"
           >
             {article.categoryName}
           </Link>
-        </div>
+        </nav>
 
         <SampleContentBanner dataOrigin={dataOrigin} />
 
-        <header className="space-y-4 border-b border-[var(--rp-border-subtle)] pb-8">
+        <header className="space-y-5 border-b border-[var(--rp-border-strong)] pb-7">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="electric">{article.categoryShortLabel}</Badge>
             {article.isBreaking ? <Badge variant="negative">BREAKING</Badge> : null}
             {article.isSample ? <Badge variant="warning">SAMPLE ARTICLE</Badge> : null}
           </div>
 
-          <h1 className="font-editorial text-3xl leading-tight font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+          <h1 className="font-editorial text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-[2.85rem]">
             {article.title}
           </h1>
 
           {article.subtitle ? (
-            <p className="text-lg leading-relaxed text-[var(--rp-text-secondary)]">
+            <p className="font-editorial text-lg leading-[1.5] text-[var(--rp-text-secondary)] sm:text-xl">
               {article.subtitle}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono text-xs text-[var(--rp-text-muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-4 font-mono text-xs text-[var(--rp-text-muted)]">
             <span>
-              By <strong className="text-[var(--rp-text-primary)]">{article.authorName}</strong> ·{' '}
+              By <strong className="font-semibold text-[var(--rp-text-primary)]">{article.authorName}</strong> ·{' '}
               {article.authorTitle}
             </span>
-            <span>
+            <span className="tabular-nums">
               {formatShortDate(article.publishedAt)} · {article.readTimeMinutes} min read
             </span>
           </div>
 
-          <div className="flex flex-wrap items-start gap-3 pt-2">
-            <SaveBookmarkButton
-              targetType="article"
-              targetId={article.id}
-              isSample={article.isSample}
-              signedIn={engagement.signedIn}
-              initialSaved={engagement.saved}
-            />
-            <FollowCategoryButton
-              categorySlug={article.categorySlug}
-              categoryLabel={article.categoryShortLabel}
-              signedIn={engagement.signedIn}
-              initialFollowing={engagement.followingCategory}
-            />
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <SaveBookmarkButton
+                targetType="article"
+                targetId={article.id}
+                isSample={article.isSample}
+                signedIn={engagement.signedIn}
+                initialSaved={engagement.saved}
+              />
+              <FollowCategoryButton
+                categorySlug={article.categorySlug}
+                categoryLabel={article.categoryShortLabel}
+                signedIn={engagement.signedIn}
+                initialFollowing={engagement.followingCategory}
+              />
+            </div>
+            <ShareArticleBar title={article.title} path={`/news/${article.slug}`} />
           </div>
         </header>
 
         {article.coverImageUrl ? (
-          <figure className="overflow-hidden rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]">
+          <figure className="overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={article.coverImageUrl}
@@ -163,7 +169,7 @@ export default async function NewsDetailPage({
               className="max-h-[520px] w-full object-cover"
             />
             {article.coverImageCaption ? (
-              <figcaption className="border-t border-[var(--rp-border-subtle)] px-4 py-2.5 font-mono text-xs text-[var(--rp-text-muted)]">
+              <figcaption className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-4 py-2.5 font-mono text-xs text-[var(--rp-text-muted)]">
                 {article.coverImageCaption}
               </figcaption>
             ) : null}
@@ -171,19 +177,21 @@ export default async function NewsDetailPage({
         ) : null}
 
         {/* Article Body */}
-        <article>
+        <article className="pt-1">
           <ArticleRichContent markdown={article.contentMarkdown} />
         </article>
 
         {/* Tags */}
         {article.tags.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rp-border-subtle)] pt-6">
-            <span className="font-mono text-xs text-[var(--rp-text-muted)] uppercase">Tags:</span>
+            <span className="font-mono text-[11px] tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
+              Filed Under:
+            </span>
             {article.tags.map((tag) => (
               <Link
                 key={tag}
                 href={`/search?q=${encodeURIComponent(tag)}`}
-                className="rounded border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]"
+                className="rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--rp-text-secondary)] transition-colors hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
               >
                 {tag}
               </Link>
@@ -193,17 +201,17 @@ export default async function NewsDetailPage({
 
         {/* Primary Sources */}
         {article.sources.length > 0 ? (
-          <Card>
-            <CardHeader>
-              <span className="font-mono text-xs text-[var(--rp-text-muted)] uppercase">
-                Primary Sources &amp; References (`public.article_sources`)
+          <Card className="border-t-2 border-t-[var(--rp-navy)]">
+            <CardHeader className="py-3">
+              <span className="font-display text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)] uppercase">
+                Primary Sources &amp; Official Citations
               </span>
             </CardHeader>
-            <CardBody className="space-y-2">
+            <CardBody className="divide-y divide-[var(--rp-border-subtle)] p-0">
               {article.sources.map((src) => (
                 <div
                   key={src.url}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs"
                 >
                   <div>
                     <span className="font-medium text-[var(--rp-text-primary)]">{src.name}</span>
@@ -219,7 +227,7 @@ export default async function NewsDetailPage({
                     rel="noreferrer"
                     className="font-mono text-[var(--rp-accent-ink)] hover:underline"
                   >
-                    Visit Source ↗
+                    Official Source ↗
                   </a>
                 </div>
               ))}
@@ -230,13 +238,13 @@ export default async function NewsDetailPage({
 
       {/* Related Intelligence */}
       {related.length > 0 ? (
-        <section className="space-y-6 border-t border-[var(--rp-border-subtle)] pt-10">
-          <div className="flex items-center justify-between">
-            <h2 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)]">
-              Related Intelligence
+        <section className="space-y-6 border-t border-[var(--rp-border-strong)] pt-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--rp-text-primary)]">
+              Further Reading in {article.categoryShortLabel}
             </h2>
             <Button href={categoryRoute} variant="outline" size="sm">
-              More in {article.categoryShortLabel} →
+              View Desk →
             </Button>
           </div>
           <ArticleListGrid articles={related} />

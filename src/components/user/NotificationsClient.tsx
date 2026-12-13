@@ -110,10 +110,10 @@ export function NotificationsClient({
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`cursor-pointer rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`cursor-pointer rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
                 filter === key
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] font-semibold text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               }`}
             >
               {label}
@@ -142,7 +142,7 @@ export function NotificationsClient({
       {errorMsg ? (
         <div
           role="alert"
-          className="rounded-md border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-bg)] px-4 py-2.5 text-sm text-[var(--rp-negative)]"
+          className="rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-4 py-2.5 text-sm text-[var(--rp-negative)]"
         >
           {errorMsg}
         </div>

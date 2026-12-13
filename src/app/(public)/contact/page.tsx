@@ -15,9 +15,9 @@ export const metadata: Metadata = buildPublicPageMetadata({
 export default function ContactPage() {
   return (
     <Container className="space-y-10 py-12 sm:py-16">
-      <div className="space-y-3 border-b border-[var(--rp-border-subtle)] pb-8">
+      <div className="space-y-3 border-b border-[var(--rp-border-strong)] pb-8">
         <Badge variant="electric">CONTACT DESK</Badge>
-        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           Contact REDIC PULSE
         </h1>
         <p className="max-w-3xl text-base text-[var(--rp-text-secondary)]">

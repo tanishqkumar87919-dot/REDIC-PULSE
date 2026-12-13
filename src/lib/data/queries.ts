@@ -1295,14 +1295,15 @@ export async function getHomepageIntelligenceData() {
     devProjects,
     devArticles,
     researchStudies,
+    researchReports,
     researchArticles,
   ] = await Promise.all([
     getPaginatedArticles({ page: 1, pageSize: 6 }),
     getPaginatedArticles({ breakingOnly: true, page: 1, pageSize: 4 }),
     getPaginatedArticles({ featuredOnly: true, page: 1, pageSize: 3 }),
     getMarketUpdates(),
-    getPaginatedArticles({ categorySlug: 'business-startups', page: 1, pageSize: 2 }),
-    getPaginatedArticles({ categorySlug: 'technology-ai', page: 1, pageSize: 2 }),
+    getPaginatedArticles({ categorySlug: 'business-startups', page: 1, pageSize: 3 }),
+    getPaginatedArticles({ categorySlug: 'technology-ai', page: 1, pageSize: 3 }),
     getPaginatedArticles({ categorySlug: 'government-policies', page: 1, pageSize: 2 }),
     getGovernmentSchemes(),
     getUpcomingLaunches(),
@@ -1310,6 +1311,7 @@ export async function getHomepageIntelligenceData() {
     getDeveloperProjects(),
     getPaginatedArticles({ categorySlug: 'developer-ecosystem', page: 1, pageSize: 2 }),
     getIndustryResearch(),
+    getResearchReports({ page: 1, pageSize: 3 }),
     getPaginatedArticles({ categorySlug: 'future-markets', page: 1, pageSize: 2 }),
   ]);
 
@@ -1325,22 +1327,25 @@ export async function getHomepageIntelligenceData() {
     headlines: allArticles.items,
     featured: featuredArticles.items,
     markets: marketUpdates.items,
+    marketCheckedAtIso: marketUpdates.checkedAtIso,
+    marketProviderName: marketUpdates.configuredProviderName,
     business: businessArticles.items,
     technology: techArticles.items,
     government: {
       articles: govtArticles.items,
-      schemes: schemes.items.slice(0, 2),
+      schemes: schemes.items.slice(0, 3),
     },
     upcoming: {
       launches: launches.items.slice(0, 3),
       articles: launchArticles.items,
     },
     developers: {
-      projects: devProjects.items.slice(0, 3),
+      projects: devProjects.items.slice(0, 4),
       articles: devArticles.items,
     },
     futureMarkets: {
-      studies: researchStudies.items.slice(0, 2),
+      studies: researchStudies.items.slice(0, 3),
+      reports: researchReports.items.slice(0, 3),
       articles: researchArticles.items,
     },
   };

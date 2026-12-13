@@ -166,10 +166,10 @@ export function MediaAdminClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--rp-border-subtle)] pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
         <div>
-          <Badge variant="electric">11 · MEDIA LIBRARY</Badge>
-          <h1 className="mt-2 font-editorial text-3xl font-semibold text-[var(--rp-text-primary)]">
+          <Badge variant="neutral">11 · MEDIA LIBRARY</Badge>
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             Media &amp; Research Asset Manager
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-[var(--rp-text-secondary)]">
@@ -186,10 +186,10 @@ export function MediaAdminClient({
       {feedback ? (
         <div
           role="status"
-          className={`rounded-md border px-4 py-2.5 font-mono text-xs ${
+          className={`rounded-[2px] border px-4 py-2.5 font-mono text-xs ${
             feedback.type === 'success'
-              ? 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-bg)] text-[var(--rp-positive)]'
-              : 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-bg)] text-[var(--rp-negative)]'
+              ? 'border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]'
+              : 'border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]'
           }`}
         >
           {feedback.text}

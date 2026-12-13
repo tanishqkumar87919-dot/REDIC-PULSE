@@ -103,7 +103,7 @@ export default async function ResearchReportDetailPage({
           </span>
         </div>
 
-        <h1 className="font-editorial text-3xl font-bold tracking-tight text-[var(--rp-text-primary)] sm:text-4xl">
+        <h1 className="font-editorial text-3xl leading-[1.1] font-medium tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           {report.title}
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">
@@ -114,7 +114,7 @@ export default async function ResearchReportDetailPage({
 
         <div
           role="note"
-          className="rounded-lg border border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] px-4 py-3 text-xs text-[var(--rp-text-primary)]"
+          className="rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-warning)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs text-[var(--rp-text-primary)]"
         >
           <strong>Factual vs Forecast Disclosure:</strong> {report.forecastNotice}
         </div>
@@ -125,8 +125,8 @@ export default async function ResearchReportDetailPage({
               Download Verified PDF →
             </Button>
           ) : (
-            <span className="rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-3 py-2 font-mono text-xs text-[var(--rp-text-muted)]">
-              PDF attachment not yet uploaded in Admin Research Studio (/admin/research).
+            <span className="rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-3 py-2 font-mono text-xs text-[var(--rp-text-muted)]">
+              PDF attachment not yet uploaded in Admin Research Studio.
             </span>
           )}
           <Button href={`/future/${report.researchCategory}`} variant="outline" size="md">

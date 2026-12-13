@@ -370,7 +370,7 @@ export function MarketAdminClient({
               Provider: {configuredProviderName ?? 'Unconfigured (Strict Anti-Fabrication)'}
             </Badge>
           </div>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)] sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             Market Snapshots, IPO Announcements &amp; Summaries
           </h1>
           <p className="text-sm text-[var(--rp-text-secondary)]">

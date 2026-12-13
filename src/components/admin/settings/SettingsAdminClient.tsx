@@ -225,9 +225,9 @@ export function SettingsAdminClient({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[var(--rp-border-subtle)] pb-5">
-        <Badge variant="electric">15 · WEBSITE SETTINGS &amp; VISIBILITY</Badge>
-        <h1 className="mt-2 font-editorial text-3xl font-semibold text-[var(--rp-text-primary)]">
+      <div className="border-b border-[var(--rp-border-strong)] pb-5">
+        <Badge variant="neutral">15 · WEBSITE SETTINGS &amp; VISIBILITY</Badge>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
           Website Visibility Controls &amp; Configuration
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-[var(--rp-text-secondary)]">
@@ -240,10 +240,10 @@ export function SettingsAdminClient({
       {feedback ? (
         <div
           role="status"
-          className={`rounded-md border px-4 py-2.5 font-mono text-xs ${
+          className={`rounded-[2px] border px-4 py-2.5 font-mono text-xs ${
             feedback.type === 'success'
-              ? 'border-[var(--rp-positive)]/35 bg-[var(--rp-positive-bg)] text-[var(--rp-positive)]'
-              : 'border-[var(--rp-negative)]/35 bg-[var(--rp-negative-bg)] text-[var(--rp-negative)]'
+              ? 'border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] text-[var(--rp-positive)]'
+              : 'border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] text-[var(--rp-negative)]'
           }`}
         >
           {feedback.text}

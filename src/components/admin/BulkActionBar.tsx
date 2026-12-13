@@ -95,7 +95,7 @@ export function BulkActionBar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rp-accent)]/40 bg-[var(--rp-accent-soft)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-navy)] bg-[var(--rp-bg-surface)] px-4 py-3">
         <div className="flex items-center gap-2">
           <Badge variant="electric">{selectedIds.length} SELECTED</Badge>
           <span className="font-mono text-xs text-[var(--rp-text-primary)]">

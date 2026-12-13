@@ -49,7 +49,7 @@ export default async function UpcomingPage({
 
   const topModule = (
     <section id="launches" className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-positive)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="positive">VERIFIED ANNOUNCEMENTS ONLY</Badge>
           <span className="text-[var(--rp-text-secondary)]">
@@ -59,7 +59,7 @@ export default async function UpcomingPage({
       </div>
 
       <SectionHeading
-        eyebrow="LAUNCH TRACKER // public.upcoming_launches"
+        eyebrow="LAUNCH TRACKER // UPCOMING ROLLOUTS"
         title="Smartphones, AI Tools, Software, Startups, Business & Infrastructure"
         description="Confirmed product debuts, infrastructure corridors, commercial rollouts, and technology milestones."
       />
@@ -71,10 +71,10 @@ export default async function UpcomingPage({
         <Link
           href={query ? `/upcoming?q=${encodeURIComponent(query)}` : '/upcoming'}
           className={cn(
-            'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
             !selectedType
-              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
           )}
         >
           All Launches
@@ -89,10 +89,10 @@ export default async function UpcomingPage({
               key={item.slug}
               href={href}
               className={cn(
-                'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
                 active
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               )}
             >
               {item.label}

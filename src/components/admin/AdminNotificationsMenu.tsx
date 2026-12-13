@@ -56,7 +56,7 @@ export function AdminNotificationsMenu() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={`Notifications (${unreadCount} unread)`}
-        className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] transition-colors hover:border-[var(--rp-accent)] hover:text-[var(--rp-text-primary)]"
+        className="relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] transition-colors hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
       >
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
           <path
@@ -68,14 +68,14 @@ export function AdminNotificationsMenu() {
           />
         </svg>
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--rp-accent)] px-1 font-mono text-[10px] text-white">
+          <span className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-[2px] bg-[var(--rp-accent)] px-1 font-mono text-[10px] text-white">
             {unreadCount}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div className="absolute right-0 mt-2 w-80 rounded-lg border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] shadow-xl">
+        <div className="absolute right-0 mt-2 w-80 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] shadow-xl">
           <div className="flex items-center justify-between border-b border-[var(--rp-border-subtle)] px-4 py-2.5">
             <span className="font-mono text-xs font-medium text-[var(--rp-text-primary)] uppercase">
               Notifications

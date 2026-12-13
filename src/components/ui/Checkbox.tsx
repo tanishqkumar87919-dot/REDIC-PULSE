@@ -11,14 +11,14 @@ export function Checkbox({ id, label, description, className, ...props }: Checkb
     <label
       htmlFor={id}
       className={cn(
-        'flex cursor-pointer items-start gap-2.5 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2.5 transition-colors hover:border-[var(--rp-border-strong)]',
+        'flex cursor-pointer items-start gap-2.5 rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-3 py-2.5 transition-colors hover:border-[var(--rp-border-strong)]',
         className
       )}
     >
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-4 w-4 rounded border-[var(--rp-border-strong)] accent-[var(--rp-accent)]"
+        className="mt-0.5 h-4 w-4 rounded-[2px] border-[var(--rp-border-strong)] accent-[var(--rp-btn-primary-bg)]"
         {...props}
       />
       <span className="flex flex-col">

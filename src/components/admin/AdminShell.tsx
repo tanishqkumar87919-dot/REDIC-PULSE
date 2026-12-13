@@ -75,11 +75,12 @@ export function AdminShell({
   );
 
   const sidebarContent = (isCompact: boolean) => (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center justify-between border-b border-[var(--rp-border-subtle)] px-4">
+    <div className="flex h-full flex-col text-[var(--rp-admin-rail-text)]">
+      <div className="flex h-16 items-center justify-between border-b border-[var(--rp-admin-rail-border)] px-4">
         <Link href="/admin" className="overflow-hidden">
           <BrandLogo
             variant={isCompact ? 'mark' : 'horizontal'}
+            tone="dark-surface"
             size="sm"
             showTagline={false}
           />
@@ -88,7 +89,7 @@ export function AdminShell({
           type="button"
           onClick={toggleCollapse}
           aria-label={isCompact ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded border border-[var(--rp-border-subtle)] text-[var(--rp-text-muted)] hover:border-[var(--rp-accent)] hover:text-[var(--rp-text-primary)] lg:inline-flex"
+          className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-admin-rail-border)] text-[var(--rp-admin-rail-muted)] hover:border-[#F8F7F3] hover:text-[#F8F7F3] lg:inline-flex"
         >
           {isCompact ? '→' : '←'}
         </button>
@@ -105,7 +106,7 @@ export function AdminShell({
           return (
             <div key={group} className="space-y-1">
               {!isCompact ? (
-                <p className="px-2.5 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
+                <p className="px-2.5 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-[var(--rp-admin-rail-muted)] uppercase">
                   {group}
                 </p>
               ) : null}
@@ -121,14 +122,14 @@ export function AdminShell({
                     title={isCompact ? item.label : undefined}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors',
+                      'flex items-center gap-2.5 rounded-[2px] border-l-2 px-2.5 py-2 font-display text-xs font-medium transition-colors',
                       active
-                        ? 'bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                        : 'text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]',
-                      isCompact && 'justify-center px-0'
+                        ? 'border-[#5C8CE0] bg-white/10 font-semibold text-white'
+                        : 'border-transparent text-[var(--rp-admin-rail-muted)] hover:bg-white/5 hover:text-[#F8F7F3]',
+                      isCompact && 'justify-center border-l-0 px-0'
                     )}
                   >
-                    <span className="font-mono text-[11px] opacity-80">{item.code}</span>
+                    <span className="font-mono text-[10px] opacity-80">{item.code}</span>
                     {!isCompact ? <span className="truncate">{item.label}</span> : null}
                   </Link>
                 );
@@ -138,16 +139,18 @@ export function AdminShell({
         })}
       </nav>
 
-      <div className="border-t border-[var(--rp-border-subtle)] p-3">
+      <div className="border-t border-[var(--rp-admin-rail-border)] p-3">
         {!isCompact ? (
-          <div className="space-y-2 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-2.5 text-xs">
+          <div className="space-y-1.5 rounded-[2px] border border-[var(--rp-admin-rail-border)] bg-black/20 p-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-medium text-[var(--rp-text-primary)]">
+              <span className="truncate font-display font-semibold text-[#F8F7F3]">
                 {actor.fullName || actor.email}
               </span>
-              <Badge variant="electric">{getRoleDisplayLabel(actor.role)}</Badge>
+              <span className="rounded-[2px] border border-[#395173] bg-[#1F3554] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-[#D8E5FA] uppercase">
+                {getRoleDisplayLabel(actor.role)}
+              </span>
             </div>
-            <p className="truncate font-mono text-[10px] text-[var(--rp-text-muted)]">
+            <p className="truncate font-mono text-[10px] text-[var(--rp-admin-rail-muted)]">
               {actor.email}
             </p>
           </div>
@@ -158,10 +161,10 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)]">
-      {/* Desktop Collapsible Sidebar */}
+      {/* Desktop Deep-Navy Editorial Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 border-r border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] transition-all duration-200 lg:block',
+          'hidden shrink-0 border-r border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)] transition-all duration-200 lg:block',
           collapsed ? 'w-[72px]' : 'w-64'
         )}
       >
@@ -175,7 +178,7 @@ export function AdminShell({
           onClick={() => setMobileDrawerOpen(false)}
         >
           <aside
-            className="h-full w-72 border-r border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]"
+            className="h-full w-72 border-r border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)]"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent(false)}
@@ -185,25 +188,25 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] bg-[var(--rp-header-bg)] px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Open admin sidebar"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] lg:hidden"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)] lg:hidden"
             >
               ☰
             </button>
-            <div className="flex items-center gap-2">
-              <Badge variant="electric">ADMIN CONSOLE</Badge>
+            <div className="flex items-center gap-2.5">
+              <Badge variant="neutral">EDITORIAL COMMAND</Badge>
               <span className="hidden font-mono text-xs text-[var(--rp-text-muted)] sm:inline">
                 {pathname}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <AdminNotificationsMenu />
             <Button

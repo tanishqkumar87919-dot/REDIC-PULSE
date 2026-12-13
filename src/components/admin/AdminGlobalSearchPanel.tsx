@@ -83,7 +83,7 @@ export function AdminGlobalSearchPanel() {
                 <Link
                   key={`${item.section}-${item.id}`}
                   href={item.href}
-                  className="flex items-center justify-between gap-3 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2.5 text-xs transition-colors hover:border-[var(--rp-accent)]"
+                  className="flex items-center justify-between gap-3 rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] px-3 py-2.5 text-xs transition-colors hover:border-[var(--rp-text-primary)]"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-[var(--rp-text-primary)]">

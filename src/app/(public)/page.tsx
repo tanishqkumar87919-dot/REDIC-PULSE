@@ -1,11 +1,9 @@
 import Link from 'next/link';
-import { ArticleListGrid } from '@/components/cards/ArticleListGrid';
 import { MarketCard } from '@/components/cards/MarketCard';
 import { BriefingPreferencesForm } from '@/components/forms/BriefingPreferencesForm';
 import { ScrollSequenceShowcase } from '@/components/showcase/ScrollSequenceShowcase';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -14,6 +12,7 @@ import {
   getPublicWebsiteVisibilitySettings,
 } from '@/lib/data/queries';
 import { checkSupabaseHealth } from '@/lib/supabase/health';
+import { formatShortDate } from '@/lib/utils/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,104 +23,231 @@ export default async function HomePage() {
     getPublicWebsiteVisibilitySettings(),
   ]);
 
+  const leadStory = data.featured[0] ?? data.headlines[0] ?? null;
+  const secondaryFeatured = data.featured.slice(1, 3).length > 0
+    ? data.featured.slice(1, 3)
+    : data.headlines.slice(1, 3);
+  const wireHeadlines = data.headlines.slice(0, 6);
+
+  const leadBusiness = data.business[0] ?? null;
+  const briefBusiness = data.business.slice(1, 3);
+
   return (
     <div className="bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)]">
       {/* Preserved 141-Frame Smooth Scroll Animation Hero */}
       <ScrollSequenceShowcase supabaseStatus={supabaseHealth.status} />
 
-      {/* 1. Breaking News */}
+      {/* 1. Breaking News Wire */}
       {visibility.breakingTickerEnabled ? (
         <section
           id="breaking"
-          className="scroll-mt-16 border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-8"
+          className="scroll-mt-16 border-t border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] py-5"
         >
-        <Container className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant="negative">BREAKING NEWS</Badge>
-              <Badge variant={data.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
-                {data.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'DEVELOPMENT SAMPLE'}
-              </Badge>
-            </div>
-            <Link
-              href="/news"
-              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-            >
-              All Latest News →
-            </Link>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-2">
-            {data.breaking.map((item) => (
+          <Container className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] pb-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Badge variant="negative">BREAKING DISPATCH</Badge>
+                <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
+                  {data.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'DEVELOPMENT SAMPLE'}
+                </span>
+              </div>
               <Link
-                key={item.id}
-                href={`/news/${item.slug}`}
-                className="flex flex-col justify-between gap-2 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4 transition-colors hover:border-[var(--rp-accent)]"
+                href="/news"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="text-[var(--rp-accent-ink)]">{item.categoryShortLabel}</span>
-                  <span className="text-[var(--rp-text-muted)]">
-                    {item.isSample ? 'SAMPLE' : 'LIVE'} · {item.readTimeMinutes}m
-                  </span>
-                </div>
-                <p className="font-editorial text-lg leading-snug font-semibold text-[var(--rp-text-primary)]">
-                  {item.title}
-                </p>
+                All Latest News →
               </Link>
-            ))}
-          </div>
+            </div>
 
-          <SampleContentBanner dataOrigin={data.dataOrigin} />
-        </Container>
+            <div className="grid divide-y divide-[var(--rp-border-subtle)] md:grid-cols-2 md:divide-x md:divide-y-0">
+              {data.breaking.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/news/${item.slug}`}
+                  className="group flex min-w-0 flex-col justify-between gap-1.5 py-3 md:px-5 md:first:pl-0 md:last:pr-0"
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
+                    <span className="font-semibold text-[var(--rp-accent-ink)]">
+                      {item.categoryShortLabel}
+                    </span>
+                    <span className="text-[var(--rp-text-muted)] tabular-nums">
+                      {item.readTimeMinutes}m read
+                    </span>
+                  </div>
+                  <p className="font-editorial text-[1.1rem] leading-[1.28] font-medium text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+                    {item.title}
+                  </p>
+                </Link>
+              ))}
+            </div>
+
+            <SampleContentBanner dataOrigin={data.dataOrigin} />
+          </Container>
         </section>
       ) : null}
 
-      {/* 2. Today's Headlines */}
-      <section id="headlines" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+      {/* 2. Front Page: Lead Editorial Story, Secondary Features & Latest News Wire */}
+      <section
+        id="headlines"
+        className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14"
+      >
         <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
             <SectionHeading
-              eyebrow="TODAY'S HEADLINES"
-              title="Daily India & Global Business Dispatch"
-              description="Lead reporting across capital markets, technology, regulatory policy, and enterprise execution."
+              eyebrow="FRONT PAGE EDITION"
+              title="Lead Dispatches & Today's Wire"
+              description="High-signal journalism across Indian capital markets, enterprise strategy, technology, and policy."
             />
             <Button href="/news" variant="outline" size="sm">
-              Browse Full Newsroom →
+              Full Newsroom Archive →
             </Button>
           </div>
 
-          <ArticleListGrid articles={data.headlines} />
+          <div id="featured" className="grid gap-10 lg:grid-cols-12">
+            {/* Left 8 Cols: Broadsheet Lead + Secondary Pair */}
+            <div className="min-w-0 space-y-8 lg:col-span-8">
+              {leadStory ? (
+                <article className="group border-t-2 border-t-[var(--rp-navy)] bg-[var(--rp-bg-surface)] p-5 sm:p-7 border border-[var(--rp-border-subtle)]">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Badge variant="electric">{leadStory.categoryShortLabel}</Badge>
+                      <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
+                        Lead Report
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)] tabular-nums">
+                      {formatShortDate(leadStory.publishedAt)} · {leadStory.readTimeMinutes} min read
+                    </span>
+                  </div>
+
+                  {leadStory.coverImageUrl ? (
+                    <div className="mb-5 overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-subtle)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={leadStory.coverImageUrl}
+                        alt={leadStory.coverImageAlt || leadStory.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[16/9] w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+
+                  <h3 className="font-editorial text-2xl leading-[1.12] font-medium tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-4xl">
+                    <Link
+                      href={`/news/${leadStory.slug}`}
+                      className="hover:text-[var(--rp-accent-ink)]"
+                    >
+                      {leadStory.title}
+                    </Link>
+                  </h3>
+
+                  <p className="mt-3 max-w-[66ch] text-[15px] leading-[1.65] text-[var(--rp-text-secondary)]">
+                    {leadStory.summary}
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-4">
+                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                      By <strong className="font-medium text-[var(--rp-text-primary)]">{leadStory.authorName}</strong> · {leadStory.authorTitle}
+                    </span>
+                    <Button href={`/news/${leadStory.slug}`} variant="primary" size="sm">
+                      Read Lead Brief →
+                    </Button>
+                  </div>
+                </article>
+              ) : null}
+
+              {/* Secondary Editorial Stories */}
+              {secondaryFeatured.length > 0 ? (
+                <div className="grid gap-6 border-t border-[var(--rp-border-subtle)] pt-6 md:grid-cols-2 md:divide-x md:divide-[var(--rp-border-subtle)]">
+                  {secondaryFeatured.map((story) => (
+                    <article
+                      key={story.id}
+                      className="min-w-0 space-y-2.5 md:odd:pr-6 md:even:pl-6"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
+                        <span className="font-semibold text-[var(--rp-accent-ink)]">
+                          {story.categoryShortLabel}
+                        </span>
+                        <span className="text-[var(--rp-text-muted)] tabular-nums">
+                          {story.readTimeMinutes}m
+                        </span>
+                      </div>
+                      <h4 className="font-editorial text-xl leading-[1.2] font-medium tracking-[-0.01em] text-[var(--rp-text-primary)]">
+                        <Link
+                          href={`/news/${story.slug}`}
+                          className="hover:text-[var(--rp-accent-ink)]"
+                        >
+                          {story.title}
+                        </Link>
+                      </h4>
+                      <p className="text-[13.5px] leading-[1.55] text-[var(--rp-text-secondary)]">
+                        {story.summary}
+                      </p>
+                      <div className="pt-1 font-mono text-[11px] text-[var(--rp-text-muted)]">
+                        {story.authorName} · {formatShortDate(story.publishedAt)}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Right 4 Cols: Latest News Chronological Rail */}
+            <aside
+              aria-label="Latest News Wire"
+              className="min-w-0 space-y-4 lg:col-span-4 lg:border-l lg:border-[var(--rp-border-strong)] lg:pl-7"
+            >
+              <div className="flex items-baseline justify-between border-b border-[var(--rp-border-strong)] pb-2.5">
+                <h3 className="font-display text-xs font-bold tracking-[0.1em] text-[var(--rp-text-primary)] uppercase">
+                  Latest News Feed
+                </h3>
+                <Link
+                  href="/news"
+                  className="font-mono text-[11px] text-[var(--rp-accent-ink)] hover:underline"
+                >
+                  All Wire →
+                </Link>
+              </div>
+
+              <div className="divide-y divide-[var(--rp-border-subtle)]">
+                {wireHeadlines.map((item, idx) => (
+                  <article key={item.id} className="group py-3.5 first:pt-1 last:pb-0">
+                    <Link href={`/news/${item.slug}`} className="block space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">
+                        <span className="text-[var(--rp-text-muted)]">
+                          {String(idx + 1).padStart(2, '0')} · {item.categoryShortLabel}
+                        </span>
+                        <span className="text-[var(--rp-text-muted)] tabular-nums">
+                          {formatShortDate(item.publishedAt)}
+                        </span>
+                      </div>
+                      <h4 className="font-editorial text-[1.06rem] leading-[1.26] font-medium text-[var(--rp-text-primary)] group-hover:text-[var(--rp-accent-ink)]">
+                        {item.title}
+                      </h4>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--rp-text-secondary)]">
+                        {item.summary}
+                      </p>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            </aside>
+          </div>
         </Container>
       </section>
 
-      {/* 3. Featured Stories */}
+      {/* 3. Indian Stock Market Overview */}
       <section
-        id="featured"
-        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16"
+        id="markets"
+        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14"
       >
-        <Container className="space-y-8">
-          <SectionHeading
-            eyebrow="FEATURED STORIES"
-            title="In-Depth Briefings & Sector Analysis"
-            description="Longform intelligence reports backed by primary regulatory filings and market data."
-          />
-
-          <ArticleListGrid
-            articles={data.featured}
-            layout="featured"
-            columnsClass="grid gap-5 lg:grid-cols-3"
-          />
-        </Container>
-      </section>
-
-      {/* 4. Market Snapshot */}
-      <section id="markets" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
-        <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <Container className="space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
             <SectionHeading
-              eyebrow="MARKET SNAPSHOT"
-              title="Indian Benchmarks, Yields & Currency"
-              description="Structured telemetry slots backed by public.market_updates and primary-market IPO filings."
+              eyebrow="INDIAN CAPITAL MARKETS"
+              title="Equities, Bullion &amp; Currency Telemetry"
+              description="Zero fabricated market values. Provider status and session timestamps update directly from licensed feeds and PostgreSQL."
             />
             <Button href="/markets" variant="outline" size="sm">
               Stock Market &amp; IPO Desk →
@@ -161,51 +287,150 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 5. Business Updates & 6. Technology Updates */}
-      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
-        <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="business" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <SectionHeading eyebrow="01 // BUSINESS UPDATES" title="Business & Startups" />
-              <Link
-                href="/business"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-              >
-                View Desk →
-              </Link>
-            </div>
-            <ArticleListGrid
-              articles={data.business}
-              columnsClass="grid gap-4 sm:grid-cols-1"
+      {/* 4. Business & Startup Intelligence */}
+      <section
+        id="business"
+        className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14"
+      >
+        <Container className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
+            <SectionHeading
+              eyebrow="DESK 01 // BUSINESS &amp; STARTUPS"
+              title="Corporate Strategy, Capital Raises &amp; M&amp;A"
             />
+            <Link
+              href="/business"
+              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+            >
+              View Business Desk →
+            </Link>
           </div>
 
-          <div id="technology" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <SectionHeading eyebrow="03 // TECHNOLOGY UPDATES" title="Technology & AI" />
-              <Link
-                href="/technology"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-              >
-                View Desk →
-              </Link>
+          <div className="grid gap-8 lg:grid-cols-12">
+            {leadBusiness ? (
+              <article className="min-w-0 border border-[var(--rp-border-subtle)] border-l-4 border-l-[var(--rp-navy)] bg-[var(--rp-bg-surface)] p-6 lg:col-span-6">
+                <div className="mb-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
+                  <span className="font-semibold text-[var(--rp-accent-ink)]">
+                    {leadBusiness.moduleMeta?.highlightLabel || 'Venture &amp; Enterprise'}
+                  </span>
+                  <span className="text-[var(--rp-text-muted)]">
+                    {formatShortDate(leadBusiness.publishedAt)}
+                  </span>
+                </div>
+                <h3 className="font-editorial text-2xl leading-[1.16] font-medium text-[var(--rp-text-primary)]">
+                  <Link
+                    href={`/news/${leadBusiness.slug}`}
+                    className="hover:text-[var(--rp-accent-ink)]"
+                  >
+                    {leadBusiness.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--rp-text-secondary)]">
+                  {leadBusiness.summary}
+                </p>
+                <div className="mt-5 flex items-center justify-between border-t border-[var(--rp-border-subtle)] pt-3 font-mono text-[11px] text-[var(--rp-text-muted)]">
+                  <span>{leadBusiness.authorName}</span>
+                  <Link
+                    href={`/news/${leadBusiness.slug}`}
+                    className="font-medium text-[var(--rp-accent-ink)] hover:underline"
+                  >
+                    Read Brief →
+                  </Link>
+                </div>
+              </article>
+            ) : null}
+
+            <div className="min-w-0 divide-y divide-[var(--rp-border-subtle)] lg:col-span-6">
+              {briefBusiness.map((story) => (
+                <article key={story.id} className="py-4 first:pt-0 last:pb-0">
+                  <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
+                    <span className="text-[var(--rp-text-muted)]">
+                      {story.moduleMeta?.highlightLabel || story.categoryShortLabel}
+                    </span>
+                    <span className="text-[var(--rp-text-muted)] tabular-nums">
+                      {story.readTimeMinutes}m read
+                    </span>
+                  </div>
+                  <h4 className="font-editorial text-xl leading-snug font-medium text-[var(--rp-text-primary)]">
+                    <Link
+                      href={`/news/${story.slug}`}
+                      className="hover:text-[var(--rp-accent-ink)]"
+                    >
+                      {story.title}
+                    </Link>
+                  </h4>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--rp-text-secondary)]">
+                    {story.summary}
+                  </p>
+                </article>
+              ))}
             </div>
-            <ArticleListGrid
-              articles={data.technology}
-              columnsClass="grid gap-4 sm:grid-cols-1"
-            />
           </div>
         </Container>
       </section>
 
-      {/* 7. Government Updates & 8. Upcoming Launches */}
-      <section className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
-        <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="government" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* 5. Technology Developments */}
+      <section
+        id="technology"
+        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14"
+      >
+        <Container className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
+            <SectionHeading
+              eyebrow="DESK 03 // TECHNOLOGY &amp; AI"
+              title="Sovereign Compute, Semiconductors &amp; Deep Tech"
+            />
+            <Link
+              href="/technology"
+              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+            >
+              View Technology Desk →
+            </Link>
+          </div>
+
+          <div className="grid gap-6 divide-y divide-[var(--rp-border-subtle)] md:grid-cols-3 md:gap-0 md:divide-x md:divide-y-0">
+            {data.technology.map((story) => (
+              <article
+                key={story.id}
+                className="min-w-0 space-y-2.5 pt-4 first:pt-0 md:px-6 md:pt-0 md:first:pl-0 md:last:pr-0"
+              >
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">
+                  <Badge variant="neutral">
+                    {story.moduleMeta?.highlightLabel || 'TECH WIRE'}
+                  </Badge>
+                  <span className="text-[var(--rp-text-muted)] tabular-nums">
+                    {formatShortDate(story.publishedAt)}
+                  </span>
+                </div>
+                <h3 className="font-editorial text-xl leading-[1.2] font-medium text-[var(--rp-text-primary)]">
+                  <Link
+                    href={`/news/${story.slug}`}
+                    className="hover:text-[var(--rp-accent-ink)]"
+                  >
+                    {story.title}
+                  </Link>
+                </h3>
+                <p className="text-[13.5px] leading-[1.55] text-[var(--rp-text-secondary)]">
+                  {story.summary}
+                </p>
+                <p className="pt-1 font-mono text-[11px] text-[var(--rp-text-muted)]">
+                  {story.authorName} · {story.readTimeMinutes}m read
+                </p>
+              </article>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* 6. Government Policies & 7. Upcoming Launches */}
+      <section className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14">
+        <Container className="grid gap-12 lg:grid-cols-12">
+          {/* Policy Gazette */}
+          <div id="government" className="min-w-0 space-y-5 lg:col-span-7">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
-                eyebrow="04 // GOVERNMENT UPDATES"
-                title="Schemes & Regulatory Policy"
+                eyebrow="DESK 04 // GOVERNMENT &amp; POLICIES"
+                title="Schemes, Fiscal Outlays &amp; Regulatory Circulars"
               />
               <Link
                 href="/government"
@@ -215,46 +440,43 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-4">
+            <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]">
               {data.government.schemes.map((scheme) => (
-                <Card key={scheme.id} className="min-w-0 overflow-hidden">
-                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
+                <div key={scheme.id} className="space-y-2 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-medium text-[var(--rp-text-muted)]">
                       {scheme.ministry}
                     </span>
-                    <Badge variant="warning" className="shrink-0">
-                      {scheme.isSample ? 'SAMPLE' : 'SCHEME'}
-                    </Badge>
-                  </CardHeader>
-                  <CardBody className="space-y-2">
-                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                    <div className="flex items-center gap-2">
+                      {scheme.outlayCrores > 0 ? (
+                        <span className="font-mono text-[11px] font-semibold text-[var(--rp-text-primary)] tabular-nums">
+                          Outlay: ₹{scheme.outlayCrores.toLocaleString('en-IN')} Cr
+                        </span>
+                      ) : null}
+                      <Badge variant={scheme.isSample ? 'warning' : 'positive'}>
+                        {scheme.isSample ? 'SAMPLE' : 'VERIFIED'}
+                      </Badge>
+                    </div>
+                  </div>
+                  <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
+                    <Link href="/government" className="hover:text-[var(--rp-accent-ink)]">
                       {scheme.title}
-                    </h3>
-                    <p className="text-sm text-[var(--rp-text-secondary)]">
-                      {scheme.benefitsSummary}
-                    </p>
-                  </CardBody>
-                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                    <span className="text-[var(--rp-text-muted)]">
-                      Outlay: ₹{scheme.outlayCrores.toLocaleString('en-IN')} Cr
-                    </span>
-                    <Link
-                      href="/government"
-                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
-                    >
-                      Details →
                     </Link>
-                  </CardFooter>
-                </Card>
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)]">
+                    {scheme.benefitsSummary}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
 
-          <div id="upcoming" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+          {/* Upcoming Launches Timeline */}
+          <div id="upcoming" className="min-w-0 space-y-5 lg:col-span-5">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
-                eyebrow="05 // UPCOMING LAUNCHES"
-                title="Projects & Infrastructure Rollouts"
+                eyebrow="DESK 05 // UPCOMING LAUNCHES"
+                title="Verified Milestones &amp; Rollouts"
               />
               <Link
                 href="/upcoming"
@@ -264,157 +486,237 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-4">
-              {data.upcoming.launches.slice(0, 2).map((launch) => (
-                <Card key={launch.id} className="min-w-0 overflow-hidden">
-                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
-                      {launch.launchStatus.replace('_', ' ').toUpperCase()} · {launch.region}
+            <div className="space-y-4 border-l-2 border-[var(--rp-border-strong)] pl-5">
+              {data.upcoming.launches.slice(0, 3).map((launch) => (
+                <div
+                  key={launch.id}
+                  className="relative min-w-0 border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4"
+                >
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-mono text-[10px] tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
+                      {launch.launchStatus.replace('_', ' ')} · {launch.region}
                     </span>
                     <Badge variant="electric" className="shrink-0">
                       {launch.expectedWindow}
                     </Badge>
-                  </CardHeader>
-                  <CardBody className="space-y-2">
-                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                  </div>
+                  <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
+                    <Link href="/upcoming" className="hover:text-[var(--rp-accent-ink)]">
                       {launch.title}
-                    </h3>
-                    <p className="text-sm text-[var(--rp-text-secondary)]">{launch.summary}</p>
-                  </CardBody>
-                  <CardFooter className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs">
-                    <span className="min-w-0 flex-1 truncate text-[var(--rp-text-muted)]">
+                    </Link>
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--rp-text-secondary)]">
+                    {launch.summary}
+                  </p>
+                  <div className="mt-3 flex min-w-0 items-center justify-between gap-2 border-t border-[var(--rp-border-subtle)] pt-2 font-mono text-[10px] text-[var(--rp-text-muted)]">
+                    <span className="min-w-0 flex-1 truncate">
                       Source: {launch.sourceName}
                     </span>
                     <Link
                       href="/upcoming"
-                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
+                      className="shrink-0 font-medium text-[var(--rp-accent-ink)] hover:underline"
                     >
                       Track →
                     </Link>
-                  </CardFooter>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 9. Developer Updates & 10. Future Markets */}
-      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
-        <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="developers" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* 8. Developer Ecosystem & 9. Future Markets + Research Reports */}
+      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14">
+        <Container className="space-y-12">
+          {/* Developer Hub Ledger */}
+          <div id="developers" className="min-w-0 space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
               <SectionHeading
-                eyebrow="06 // DEVELOPER UPDATES"
-                title="Open Source & DPI Ecosystem"
+                eyebrow="DESK 06 // DEVELOPER HUB"
+                title="Open-Source Engineering, DPI Protocols &amp; Releases"
               />
               <Link
                 href="/developers"
                 className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
-                Developer Hub →
+                Open Developer Hub →
               </Link>
             </div>
 
-            <div className="grid gap-4">
-              {data.developers.projects.slice(0, 2).map((project) => (
-                <Card key={project.id} className="min-w-0 overflow-hidden">
-                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0 break-words font-mono text-xs font-semibold text-[var(--rp-text-primary)]">
-                      {project.name}
-                    </span>
-                    <Badge variant="electric" className="shrink-0">
-                      {project.primaryLanguage}
-                    </Badge>
-                  </CardHeader>
-                  <CardBody className="space-y-2">
-                    <p className="text-sm text-[var(--rp-text-secondary)]">{project.summary}</p>
-                  </CardBody>
-                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--rp-text-muted)]">
-                    <span className="min-w-0 break-words">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {data.developers.projects.slice(0, 4).map((project) => (
+                <div
+                  key={project.id}
+                  className="flex min-w-0 flex-col justify-between border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-display text-sm font-semibold text-[var(--rp-text-primary)]">
+                        {project.name}
+                      </span>
+                      <Badge variant="neutral" className="shrink-0">
+                        {project.primaryLanguage}
+                      </Badge>
+                    </div>
+                    <p className="text-xs leading-relaxed text-[var(--rp-text-secondary)]">
+                      {project.summary}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--rp-border-subtle)] pt-2.5 font-mono text-[10px] text-[var(--rp-text-muted)]">
+                    <span className="truncate">
                       {project.license} · {project.ecosystemTag}
                     </span>
-                    <span className="shrink-0">★ {project.starsSnapshot.toLocaleString('en-IN')}</span>
-                  </CardFooter>
-                </Card>
+                    {project.starsSnapshot > 0 ? (
+                      <span className="shrink-0 tabular-nums">
+                        ★ {project.starsSnapshot.toLocaleString('en-IN')}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
 
-          <div id="future" className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <SectionHeading
-                eyebrow="07 // FUTURE MARKETS"
-                title="Sector Research & Long-Horizon Theses"
-              />
-              <Link
-                href="/future"
-                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-              >
-                Future Markets →
-              </Link>
+          {/* Future Market Opportunities & Research Reports Split */}
+          <div className="grid gap-10 border-t border-[var(--rp-border-subtle)] pt-10 lg:grid-cols-12">
+            {/* Future Markets Opportunities */}
+            <div id="future" className="min-w-0 space-y-5 lg:col-span-6">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+                <SectionHeading
+                  eyebrow="DESK 07 // FUTURE MARKETS"
+                  title="Sector Dossiers &amp; Structural Opportunities"
+                />
+                <Link
+                  href="/future"
+                  className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                >
+                  10 Sectors →
+                </Link>
+              </div>
+
+              <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+                {data.futureMarkets.studies.map((study) => (
+                  <div key={study.id} className="space-y-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
+                        {study.sector}
+                      </span>
+                      <Badge variant={study.projectedCagr !== null ? 'warning' : 'neutral'}>
+                        {study.projectedCagr !== null
+                          ? `Forecast ${study.projectedCagr}% CAGR (${study.horizonYears}Y)`
+                          : `${study.horizonYears}Y Sector Horizon`}
+                      </Badge>
+                    </div>
+                    <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
+                      <Link
+                        href={`/future/${study.researchCategory}`}
+                        className="hover:text-[var(--rp-accent-ink)]"
+                      >
+                        {study.title}
+                      </Link>
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[var(--rp-text-secondary)]">
+                      {study.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid gap-4">
-              {data.futureMarkets.studies.map((study) => (
-                <Card key={study.id} className="min-w-0 overflow-hidden">
-                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
-                      {study.sector}
-                    </span>
-                    <Badge
-                      variant={study.projectedCagr !== null ? 'warning' : 'electric'}
-                      className="shrink-0"
-                    >
-                      {study.projectedCagr !== null
-                        ? `Forecast ${study.projectedCagr}% CAGR (${study.horizonYears}Y)`
-                        : `${study.horizonYears}Y Sector Horizon`}
-                    </Badge>
-                  </CardHeader>
-                  <CardBody className="space-y-2">
-                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
-                      {study.title}
+            {/* Industry Research & Reports */}
+            <div id="research" className="min-w-0 space-y-5 lg:col-span-6">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+                <SectionHeading
+                  eyebrow="RESEARCH ARCHIVE"
+                  title="Verified Reports &amp; Cited Monographs"
+                />
+                <Link
+                  href="/research"
+                  className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                >
+                  All Reports →
+                </Link>
+              </div>
+
+              <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+                {data.futureMarkets.reports.map((report) => (
+                  <div key={report.id} className="space-y-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
+                        {report.sectorLabel} · {formatShortDate(report.publishedAt)}
+                      </span>
+                      <Badge variant={report.isSubscriberOnly ? 'warning' : 'positive'}>
+                        {report.isSubscriberOnly ? 'Subscriber Access' : 'Open Access'}
+                      </Badge>
+                    </div>
+                    <h3 className="font-editorial text-lg leading-snug font-medium text-[var(--rp-text-primary)]">
+                      <Link
+                        href={`/research/${report.slug}`}
+                        className="hover:text-[var(--rp-accent-ink)]"
+                      >
+                        {report.title}
+                      </Link>
                     </h3>
-                    <p className="text-sm text-[var(--rp-text-secondary)]">{study.summary}</p>
-                  </CardBody>
-                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                    <span className="text-[var(--rp-text-muted)]">
-                      {study.isSample ? 'SAMPLE STUDY' : 'RESEARCH'}
-                    </span>
-                    <Link
-                      href={`/future/${study.researchCategory}`}
-                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
-                    >
-                      9-Section Dossier →
-                    </Link>
-                  </CardFooter>
-                </Card>
-              ))}
+                    <p className="text-xs leading-relaxed text-[var(--rp-text-secondary)]">
+                      {report.summary}
+                    </p>
+                    <p className="font-mono text-[10px] text-[var(--rp-text-muted)]">
+                      {report.statistics.length} cited stats · {report.references.length} primary sources
+                      {report.pageCount !== null ? ` · ${report.pageCount} pages` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 11. Newsletter Subscription */}
-      <section id="newsletter" className="border-t border-[var(--rp-border-subtle)] py-16 sm:py-20">
-        <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* 10. Newsletter Subscription */}
+      <section id="newsletter" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+        <Container className="grid gap-10 lg:grid-cols-12">
+          <div className="min-w-0 space-y-5 lg:col-span-5">
             <SectionHeading
               eyebrow="NEWSLETTER SUBSCRIPTION"
               title="Stay Informed. Stay Ahead."
-              description="Subscribe to curated daily briefings, market close summaries, and weekly deep sector research."
+              description="Curated morning briefings, NSE/BSE close recaps, and empirical deep sector research crafted for decision-makers."
             />
-            <div className="flex items-center gap-3">
+
+            <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-xs">
+              <div className="flex items-center justify-between px-4 py-3">
+                <span className="font-display font-semibold text-[var(--rp-text-primary)]">
+                  Daily Morning Dispatch
+                </span>
+                <span className="font-mono text-[var(--rp-text-muted)]">07:30 IST</span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-3">
+                <span className="font-display font-semibold text-[var(--rp-text-primary)]">
+                  Market Close Summary
+                </span>
+                <span className="font-mono text-[var(--rp-text-muted)]">16:15 IST</span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-3">
+                <span className="font-display font-semibold text-[var(--rp-text-primary)]">
+                  Weekly Sector Monograph
+                </span>
+                <span className="font-mono text-[var(--rp-text-muted)]">SUNDAY</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
               <Button href="/newsletter" variant="outline" size="sm">
-                Full Newsletter Page →
+                Newsletter Hub →
               </Button>
-              <Button href="/#sequence" variant="secondary" size="sm">
+              <Button href="/#sequence" variant="ghost" size="sm">
                 Replay Scroll Sequence ↑
               </Button>
             </div>
           </div>
 
-          <BriefingPreferencesForm />
+          <div className="min-w-0 lg:col-span-7">
+            <BriefingPreferencesForm />
+          </div>
         </Container>
       </section>
     </div>

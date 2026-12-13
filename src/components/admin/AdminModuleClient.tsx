@@ -296,9 +296,9 @@ export function AdminModuleClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-subtle)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
         <div className="space-y-1">
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)] sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             {title}
           </h1>
           <p className="text-sm text-[var(--rp-text-secondary)]">{description}</p>
@@ -348,8 +348,8 @@ export function AdminModuleClient({
           role="status"
           className={
             actionFeedback.type === 'success'
-              ? 'rounded-md border border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-positive)]'
-              : 'rounded-md border border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-negative)]'
+              ? 'rounded-[2px] border border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-positive)]'
+              : 'rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-negative)]'
           }
         >
           {actionFeedback.text}

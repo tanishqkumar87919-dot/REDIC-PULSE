@@ -99,10 +99,10 @@ export default async function FutureIndustryDetailPage({
               <Link
                 key={cat.slug}
                 href={`/future/${cat.slug}`}
-                className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                className={`rounded-[2px] border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                   active
-                    ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] font-semibold text-[var(--rp-accent-ink)]'
-                    : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                    ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+                    : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
                 }`}
               >
                 {cat.code} {cat.shortLabel}
@@ -113,7 +113,7 @@ export default async function FutureIndustryDetailPage({
       </div>
 
       {/* Header & Epistemic Notice */}
-      <header className="space-y-4 border-b border-[var(--rp-border-subtle)] pb-8">
+      <header className="space-y-4 border-b border-[var(--rp-border-strong)] pb-8">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="electric">{categoryMeta?.code ?? 'SECTOR'} · INDUSTRY DOSSIER</Badge>
           <Badge variant="positive">Verified Framework</Badge>
@@ -123,7 +123,7 @@ export default async function FutureIndustryDetailPage({
           ) : null}
         </div>
 
-        <h1 className="font-editorial text-3xl font-bold tracking-tight text-[var(--rp-text-primary)] sm:text-4xl">
+        <h1 className="font-editorial text-3xl leading-[1.1] font-medium tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           {study.title}
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">
@@ -134,7 +134,7 @@ export default async function FutureIndustryDetailPage({
 
         <div
           role="note"
-          className="grid gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4 text-xs sm:grid-cols-2"
+          className="grid gap-3 rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4 text-xs sm:grid-cols-2"
         >
           <div>
             <Badge variant="positive">FACTUAL / CONTEXT</Badge>

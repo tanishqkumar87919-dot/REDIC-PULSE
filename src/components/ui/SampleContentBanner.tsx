@@ -17,11 +17,11 @@ export function SampleContentBanner({
     <div
       role="note"
       aria-label="Development Sample Content Notice"
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rp-warning)]/35 bg-[var(--rp-warning-soft)] px-4 py-2.5 text-xs ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-warning)] bg-[var(--rp-bg-surface)] px-4 py-2.5 text-xs ${className}`}
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <Badge variant="warning">DEVELOPMENT SAMPLE CONTENT</Badge>
-        <span className="text-[var(--rp-text-primary)]">
+        <span className="text-[var(--rp-text-secondary)]">
           Showing clearly labeled sample data for local development. Connect and seed Supabase
           PostgreSQL to render live database records automatically.
         </span>

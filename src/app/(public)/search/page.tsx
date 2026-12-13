@@ -46,8 +46,8 @@ export default async function SearchPage({
             {results.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'SAMPLE CONTENT'}
           </Badge>
         </div>
-        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
-          Search Results
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
+          Search Intelligence Archive
         </h1>
         <p className="text-sm text-[var(--rp-text-secondary)] sm:text-base">
           {query

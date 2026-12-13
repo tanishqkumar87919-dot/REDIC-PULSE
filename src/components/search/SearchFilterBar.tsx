@@ -49,9 +49,9 @@ export function SearchFilterBar({
       onSubmit={handleSubmit}
       action={actionPath}
       method="GET"
-      className="grid gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_230px_auto]"
+      className="grid gap-3 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-3.5 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_240px_auto]"
     >
-      <div>
+      <div className="relative">
         <label htmlFor="platform-search-input" className="sr-only">
           Search REDIC PULSE
         </label>
@@ -92,12 +92,12 @@ export function SearchFilterBar({
 
       <div className="flex items-center gap-2">
         <Button type="submit" variant="primary" size="md">
-          Search
+          Filter Archive
         </Button>
         {hasFilters ? (
           <Link
             href={actionPath}
-            className="inline-flex h-9.5 items-center rounded-md border border-[var(--rp-border-subtle)] px-3 text-xs font-medium text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)] hover:text-[var(--rp-text-primary)]"
+            className="inline-flex h-9.5 items-center rounded-[2px] border border-[var(--rp-border-strong)] px-3 font-display text-xs font-medium text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)] hover:text-[var(--rp-text-primary)]"
           >
             Reset
           </Link>

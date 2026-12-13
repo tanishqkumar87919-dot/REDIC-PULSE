@@ -29,10 +29,10 @@ const DESK_LINKS = [
 export default function AboutPage() {
   return (
     <Container className="space-y-14 py-12 sm:py-16">
-      <div className="space-y-5 border-b border-[var(--rp-border-subtle)] pb-10">
+      <div className="flex flex-col items-start gap-5 border-b border-[var(--rp-border-strong)] pb-10">
         <Badge variant="electric">ABOUT REDIC PULSE</Badge>
         <BrandLogo variant="horizontal" size="lg" showTagline />
-        <h1 className="max-w-4xl font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+        <h1 className="max-w-4xl font-display text-3xl leading-[1.12] font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.85rem]">
           Built for Clarity Across India&apos;s Markets, Technology &amp; Policy
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">

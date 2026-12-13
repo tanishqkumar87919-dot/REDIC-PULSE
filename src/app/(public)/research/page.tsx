@@ -64,10 +64,10 @@ export default async function ResearchPage({
       <nav aria-label="Filter research reports by industry" className="flex flex-wrap gap-2">
         <Link
           href="/research"
-          className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+          className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
             !activeMeta
-              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] font-semibold text-[var(--rp-accent-ink)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
           }`}
         >
           All 10 Sectors
@@ -78,10 +78,10 @@ export default async function ResearchPage({
             <Link
               key={cat.slug}
               href={`/research?category=${cat.slug}`}
-              className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
                 isCurrent
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] font-semibold text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               }`}
             >
               {cat.shortLabel}

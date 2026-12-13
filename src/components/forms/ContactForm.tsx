@@ -88,12 +88,14 @@ export function ContactForm() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs text-[var(--rp-text-muted)]">
-          NEWSROOM &amp; ENTERPRISE DESK
+    <Card className="border-t-2 border-t-[var(--rp-navy)]">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-3">
+        <span className="font-display text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)] uppercase">
+          Newsroom &amp; Enterprise Desk
         </span>
-        <span className="font-mono text-[11px] text-[var(--rp-accent-ink)]">POST /api/contact</span>
+        <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--rp-text-muted)] uppercase">
+          Direct Editorial Routing
+        </span>
       </CardHeader>
       <CardBody>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">

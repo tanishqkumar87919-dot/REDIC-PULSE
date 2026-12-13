@@ -24,10 +24,10 @@ export function FormField({
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label
         htmlFor={id}
-        className="flex items-center gap-1 font-mono text-[11px] font-medium tracking-[0.08em] text-[var(--rp-text-secondary)] uppercase"
+        className="flex items-center gap-1 font-display text-xs font-semibold tracking-[0.02em] text-[var(--rp-text-primary)]"
       >
         <span>{label}</span>
-        {required ? <span className="text-[var(--rp-accent)]" aria-hidden="true">*</span> : null}
+        {required ? <span className="text-[var(--rp-negative)]" aria-hidden="true">*</span> : null}
       </label>
 
       {children}

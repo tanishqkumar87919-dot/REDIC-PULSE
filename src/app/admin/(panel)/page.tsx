@@ -43,10 +43,10 @@ export default async function AdminOverviewPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-subtle)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
         <div className="space-y-1">
-          <Badge variant="electric">01 · DASHBOARD OVERVIEW</Badge>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)] sm:text-3xl">
+          <Badge variant="neutral">01 · DASHBOARD OVERVIEW</Badge>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             REDIC PULSE Editorial &amp; Platform Command
           </h1>
           <p className="text-sm text-[var(--rp-text-secondary)]">
@@ -54,7 +54,7 @@ export default async function AdminOverviewPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Badge variant="neutral">Role: {actor.role.toUpperCase()}</Badge>
+          <Badge variant="electric">Role: {actor.role.toUpperCase()}</Badge>
           <Button href="/admin/articles/new" variant="primary" size="sm">
             + New Article
           </Button>
@@ -64,26 +64,28 @@ export default async function AdminOverviewPage({
       {sp.denied === '1' ? (
         <div
           role="alert"
-          className="rounded-md border border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-negative)]"
+          className="rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-4 py-2.5 font-mono text-xs text-[var(--rp-negative)]"
         >
           Your current RBAC role ({actor.role}) does not have permission for that governance section.
         </div>
       ) : null}
 
-      {/* Top KPI Cards */}
+      {/* Top KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {kpis.map((kpi) => (
-          <Card key={kpi.label}>
-            <CardHeader className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] tracking-wider text-[var(--rp-text-muted)] uppercase">
+          <Card key={kpi.label} className="border-t-2 border-t-[var(--rp-navy)]">
+            <CardHeader className="flex items-center justify-between gap-2 py-2.5">
+              <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
                 {kpi.badge}
               </span>
             </CardHeader>
-            <CardBody className="space-y-1">
+            <CardBody className="space-y-1 py-4">
               <p className="font-mono text-3xl font-semibold text-[var(--rp-text-primary)] tabular-nums">
                 {kpi.value}
               </p>
-              <p className="text-xs text-[var(--rp-text-secondary)]">{kpi.label}</p>
+              <p className="font-display text-xs font-medium text-[var(--rp-text-secondary)]">
+                {kpi.label}
+              </p>
             </CardBody>
           </Card>
         ))}

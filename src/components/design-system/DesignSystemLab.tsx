@@ -16,12 +16,15 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Spinner } from '@/components/ui/Spinner';
 
 const COLOR_TOKENS = [
-  { name: 'Deep Navy', hex: '#08111F', role: 'Primary dark canvas & editorial ink', swatch: 'bg-[#08111F] border border-slate-700' },
-  { name: 'Charcoal', hex: '#111827', role: 'Elevated dark structural surface', swatch: 'bg-[#111827] border border-slate-700' },
-  { name: 'White', hex: '#FFFFFF', role: 'Primary light surface & dark-mode text', swatch: 'bg-white border border-slate-300' },
-  { name: 'Off-white', hex: '#F7F8FA', role: 'Light editorial paper canvas', swatch: 'bg-[#F7F8FA] border border-slate-300' },
-  { name: 'Electric Blue', hex: '#1D63FF', role: 'Primary interactive & focus accent', swatch: 'bg-[#1D63FF] border border-blue-400' },
-  { name: 'Neutral Grey', hex: '#5C6675', role: 'Secondary metadata & hairline contrast', swatch: 'bg-[#5C6675] border border-slate-500' },
+  { name: 'Deep Navy', hex: '#14243A', role: 'Primary structural chrome, primary CTAs & dark surface', swatch: 'bg-[#14243A] border border-[#233856]' },
+  { name: 'Editorial Black', hex: '#171717', role: 'Primary ink for headlines, labels & body contrast', swatch: 'bg-[#171717] border border-[#3D3D3B]' },
+  { name: 'Warm White', hex: '#F8F7F3', role: 'Default light broadsheet paper canvas', swatch: 'bg-[#F8F7F3] border border-[#E5E3DE]' },
+  { name: 'Pure White', hex: '#FFFFFF', role: 'Elevated cards, tables & interactive forms', swatch: 'bg-[#FFFFFF] border border-[#E5E3DE]' },
+  { name: 'Muted Grey', hex: '#777777', role: 'Metadata rules, timestamps & subdued dividers', swatch: 'bg-[#777777] border border-[#5F5E5A]' },
+  { name: 'Light Border', hex: '#E5E3DE', role: 'Crisp hairline section & column rules', swatch: 'bg-[#E5E3DE] border border-[#C9C6BE]' },
+  { name: 'Accent Blue', hex: '#2457A6', role: 'Selective links, underlines & active rules', swatch: 'bg-[#2457A6] border border-[#1B4485]' },
+  { name: 'Positive Green', hex: '#237A57', role: 'Market advances, verified live records', swatch: 'bg-[#237A57] border border-[#1B5E43]' },
+  { name: 'Negative Red', hex: '#C44747', role: 'Market declines, breaking alerts & validation errors', swatch: 'bg-[#C44747] border border-[#9E3535]' },
 ] as const;
 
 export function DesignSystemLab() {
@@ -44,41 +47,41 @@ export function DesignSystemLab() {
       {/* Masthead & Interactive Theme/Loading Controls */}
       <Container className="space-y-6 border-b border-[var(--rp-border-subtle)] pb-10">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Badge variant="electric">PHASE 02 · VISUAL IDENTITY SYSTEM</Badge>
+          <Badge variant="electric">EDITORIAL DESIGN SYSTEM</Badge>
           <Badge variant="neutral">
-            Active Theme: {mounted ? theme.toUpperCase() : 'DARK'}
+            Active Theme: {mounted ? theme.toUpperCase() : 'LIGHT'}
           </Badge>
           <Badge variant="neutral">Bookmarked Specimens: {savedIds.length}</Badge>
         </div>
 
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl space-y-3">
-            <h1 className="font-editorial text-4xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
-              REDIC PULSE Visual &amp; Editorial System
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.85rem]">
+              REDIC PULSE Editorial &amp; Financial Identity
             </h1>
             <p className="text-base leading-relaxed text-[var(--rp-text-secondary)]">
-              International financial and business intelligence design tokens covering Deep Navy,
-              Charcoal, White, Off-white, Electric Blue, and Neutral Grey across Light and Dark
-              reading modes.
+              Print-inspired financial publication hierarchy powered by Manrope headings, Newsreader
+              serif headlines, Inter body copy, IBM Plex Mono tabular numbers, Deep Navy #14243A, and
+              Warm White #F8F7F3 paper surfaces.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
               type="button"
-              variant={!mounted || theme === 'dark' ? 'primary' : 'outline'}
+              variant={mounted && theme === 'dark' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => setTheme('dark')}
             >
-              Dark Navy Theme
+              Deep Navy Dark Edition
             </Button>
             <Button
               type="button"
-              variant={mounted && theme === 'light' ? 'primary' : 'outline'}
+              variant={!mounted || theme === 'light' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => setTheme('light')}
             >
-              Light Off-White Theme
+              Warm Paper Light Edition
             </Button>
             <Button
               type="button"
@@ -102,25 +105,25 @@ export function DesignSystemLab() {
         />
 
         <div className="grid gap-5 md:grid-cols-3">
-          <div className="rounded-lg border border-slate-800 bg-[#08111F] p-6 space-y-4">
-            <span className="font-mono text-[10px] tracking-widest text-slate-400 uppercase">
-              DARK NAVY SURFACE · HORIZONTAL
+          <div className="space-y-4 rounded-[2px] border border-[#233856] bg-[#14243A] p-6">
+            <span className="font-mono text-[10px] tracking-widest text-[#A2AEBF] uppercase">
+              DARK NAVY EDITION · HORIZONTAL
             </span>
             <div>
               <BrandLogo variant="horizontal" tone="dark-surface" size="lg" showTagline />
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-300 bg-[#F7F8FA] p-6 space-y-4">
-            <span className="font-mono text-[10px] tracking-widest text-[#5C6675] uppercase">
-              OFF-WHITE PAPER · STACKED
+          <div className="space-y-4 rounded-[2px] border border-[#E5E3DE] bg-[#F8F7F3] p-6">
+            <span className="font-mono text-[10px] tracking-widest text-[#5F5E5A] uppercase">
+              WARM PAPER · STACKED
             </span>
             <div>
               <BrandLogo
                 variant="stacked"
                 size="lg"
                 showTagline
-                className="[&_span]:text-[#08111F] [&>span:last-child>span:last-child]:text-[#5C6675]"
+                className="[&_span]:text-[#171717] [&>span:last-child>span:last-child]:text-[#5F5E5A]"
               />
             </div>
           </div>
@@ -131,7 +134,7 @@ export function DesignSystemLab() {
                 ACTIVE THEME · COMPACT &amp; MARK
               </span>
             </CardHeader>
-            <CardBody className="flex items-center justify-between gap-4">
+            <CardBody className="flex flex-wrap items-center justify-between gap-4">
               <BrandLogo variant="horizontal" size="md" showTagline={false} />
               <BrandLogo variant="mark" size="lg" />
               <ThemeToggle />
@@ -172,17 +175,25 @@ export function DesignSystemLab() {
       <Container className="space-y-6">
         <SectionHeading
           eyebrow="03 // TYPOGRAPHY SYSTEM"
-          title="Editorial Serif, UI Sans & Tabular Numerals"
-          description="Newsreader anchors longform and breaking headlines; Inter governs dense UI clarity; JetBrains Mono aligns market figures."
+          title="Manrope Headings, Newsreader Headlines, Inter Copy & IBM Plex Mono"
+          description="Distinct typographic voices separate structural chrome, broadsheet headlines, body prose, and financial numerals."
         />
 
         <Card>
           <CardBody className="space-y-6">
             <div className="border-b border-[var(--rp-border-subtle)] pb-5">
               <span className="font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
-                Editorial Display (Newsreader)
+                Publication Headings (Manrope)
               </span>
-              <p className="mt-1 font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-4xl">
+              <p className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-3xl">
+                Macro Policy, Capital Markets &amp; Sovereign Technology Intelligence
+              </p>
+            </div>
+            <div className="border-b border-[var(--rp-border-subtle)] pb-5">
+              <span className="font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
+                Editorial Broadsheet Headlines (Newsreader)
+              </span>
+              <p className="mt-1 font-editorial text-3xl font-medium tracking-[-0.015em] text-[var(--rp-text-primary)] sm:text-4xl">
                 India&apos;s Industrial Capex &amp; AI Infrastructure Enter Next Expansion Cycle
               </p>
             </div>
@@ -190,17 +201,17 @@ export function DesignSystemLab() {
               <span className="font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
                 UI Body &amp; Analytical Deck (Inter)
               </span>
-              <p className="mt-1 max-w-3xl text-base leading-relaxed text-[var(--rp-text-secondary)]">
+              <p className="mt-1 max-w-3xl text-base leading-[1.68] text-[var(--rp-text-secondary)]">
                 Structured executive intelligence written for founders, institutional investors,
                 policy analysts, and engineers across India&apos;s public and private markets.
               </p>
             </div>
             <div>
               <span className="font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
-                Financial &amp; Telemetry Monospace (JetBrains Mono · tabular-nums)
+                Financial &amp; Telemetry Numerals (IBM Plex Mono · tabular-nums)
               </span>
               <p className="mt-1 font-mono text-lg text-[var(--rp-text-primary)] tabular-nums">
-                NSE // VERTICAL 02 // 10:30:00 IST // SCHEMA READY
+                NSE // VERTICAL 02 // ₹10,372.00 CR // 10:30:00 IST
               </p>
             </div>
           </CardBody>

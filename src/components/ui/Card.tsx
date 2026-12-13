@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
   return (
     <div
       className={cn(
-        'flex flex-col rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] transition-colors hover:border-[var(--rp-border-strong)]',
+        'flex flex-col rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] transition-colors hover:border-[var(--rp-border-strong)]',
         className
       )}
       {...props}

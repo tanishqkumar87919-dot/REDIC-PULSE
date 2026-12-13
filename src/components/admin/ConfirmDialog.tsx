@@ -51,13 +51,13 @@ export function ConfirmDialog({
       }}
     >
       <div
-        className="w-full max-w-md space-y-4 rounded-lg border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-6 shadow-2xl"
+        className="w-full max-w-md space-y-4 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-2">
           <h2
             id="confirm-dialog-title"
-            className="font-editorial text-xl font-semibold text-[var(--rp-text-primary)]"
+            className="font-display text-lg font-bold text-[var(--rp-text-primary)]"
           >
             {title}
           </h2>

@@ -74,12 +74,12 @@ export default async function LatestNewsPage({
             />
           ) : null}
         </div>
-        <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--rp-text-primary)] sm:text-[2.75rem]">
           {isPersonalizedMode ? 'Your Personalized News Feed' : 'Latest News & Intelligence'}
         </h1>
         <p className="max-w-3xl text-base text-[var(--rp-text-secondary)]">
-          Filter real-time or development-sample dispatches by intelligence vertical, follow your
-          priority categories, search by keyword, and navigate paginated archives.
+          Filter live or development-sample dispatches by intelligence vertical, follow your
+          priority categories, search by keyword, and browse paginated archives.
         </p>
       </div>
 
@@ -91,15 +91,15 @@ export default async function LatestNewsPage({
         initialCategory={validCategory ?? 'all'}
       />
 
-      {/* Category Filter Pills + Personalized Feed Toggle */}
+      {/* Category Filter Tabs + Personalized Feed Toggle */}
       <nav aria-label="Filter news by category" className="flex flex-wrap gap-2">
         <Link
           href={query ? `/news?q=${encodeURIComponent(query)}` : '/news'}
           className={cn(
-            'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
             !validCategory && !isPersonalizedMode
-              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]'
+              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
           )}
         >
           All Categories
@@ -107,10 +107,10 @@ export default async function LatestNewsPage({
         <Link
           href="/news?feed=following"
           className={cn(
-            'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
             isPersonalizedMode
-              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]'
+              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
           )}
         >
           My Followed Feed
@@ -125,10 +125,10 @@ export default async function LatestNewsPage({
               key={v.slug}
               href={`/news?${params.toString()}`}
               className={cn(
-                'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
                 active
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent)] text-white'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               )}
             >
               {v.shortLabel}

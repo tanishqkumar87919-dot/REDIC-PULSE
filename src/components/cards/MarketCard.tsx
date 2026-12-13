@@ -69,6 +69,15 @@ export function MarketCard({
           ? 'warning'
           : 'neutral';
 
+  const leftRuleClass =
+    direction === 'up'
+      ? 'border-l-2 border-l-[var(--rp-positive)]'
+      : direction === 'down'
+        ? 'border-l-2 border-l-[var(--rp-negative)]'
+        : direction === 'awaiting-feed' || dataStatus === 'unavailable'
+          ? 'border-l-2 border-l-[var(--rp-warning)]'
+          : 'border-l-2 border-l-[var(--rp-border-strong)]';
+
   const deltaColor =
     direction === 'up'
       ? 'text-[var(--rp-positive)]'
@@ -79,9 +88,9 @@ export function MarketCard({
   const isUnavailable = dataStatus === 'unavailable' || valueLabel === 'Unavailable';
 
   return (
-    <Card className={cn('min-w-0 overflow-hidden font-sans', className)}>
-      <CardHeader className="flex min-w-0 items-center justify-between gap-2">
-        <span className="min-w-0 truncate font-mono text-xs font-semibold tracking-wider text-[var(--rp-text-primary)]">
+    <Card className={cn('min-w-0 overflow-hidden font-sans', leftRuleClass, className)}>
+      <CardHeader className="flex min-w-0 items-center justify-between gap-2 py-2.5">
+        <span className="min-w-0 truncate font-mono text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)]">
           {symbol}
         </span>
         <Badge variant="neutral" className="shrink-0">
@@ -89,14 +98,14 @@ export function MarketCard({
         </Badge>
       </CardHeader>
 
-      <CardBody className="min-w-0 space-y-2.5">
-        <p className="text-xs font-medium text-[var(--rp-text-muted)]">{name}</p>
+      <CardBody className="min-w-0 space-y-2 py-4">
+        <p className="font-display text-xs font-medium text-[var(--rp-text-secondary)]">{name}</p>
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <span
             className={cn(
               'min-w-0 break-words font-mono tracking-tight tabular-nums',
               isUnavailable
-                ? 'text-lg font-medium text-[var(--rp-text-muted)]'
+                ? 'text-base font-medium text-[var(--rp-text-muted)]'
                 : 'text-2xl font-semibold text-[var(--rp-text-primary)]'
             )}
           >
@@ -108,14 +117,14 @@ export function MarketCard({
         </div>
       </CardBody>
 
-      <CardFooter className="flex min-w-0 flex-col items-start gap-1 font-mono text-[10px] text-[var(--rp-text-muted)]">
+      <CardFooter className="flex min-w-0 flex-col items-start gap-1 bg-[var(--rp-bg-canvas)]/60 py-2.5 font-mono text-[10px] text-[var(--rp-text-muted)]">
         <div className="flex w-full min-w-0 items-center justify-between gap-2">
           <span className="min-w-0 flex-1 truncate">{updatedLabel}</span>
-          {statusTag ? <span className="shrink-0 uppercase">{statusTag}</span> : null}
+          {statusTag ? <span className="shrink-0 font-semibold uppercase">{statusTag}</span> : null}
         </div>
         {recordedAtLabel ? (
           <span className="max-w-full break-words text-[10px] text-[var(--rp-text-muted)]">
-            Timestamp: {recordedAtLabel}
+            {recordedAtLabel}
           </span>
         ) : null}
       </CardFooter>

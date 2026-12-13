@@ -14,15 +14,16 @@ export function SectionHeading({
   className,
 }: SectionHeadingProps) {
   return (
-    <div className={cn('max-w-3xl space-y-2', className)}>
-      <p className="font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--rp-accent-ink)] uppercase">
-        {eyebrow}
+    <div className={cn('max-w-3xl space-y-1.5', className)}>
+      <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
+        <span className="inline-block h-2 w-2 bg-[var(--rp-accent)]" aria-hidden="true" />
+        <span>{eyebrow}</span>
       </p>
-      <h2 className="font-editorial text-2xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-3xl">
+      <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-[1.75rem]">
         {title}
       </h2>
       {description ? (
-        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)] sm:text-base">
+        <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)]">
           {description}
         </p>
       ) : null}

@@ -29,7 +29,7 @@ function applyThemeToDocument(mode: ThemeMode) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>('dark');
+  const [theme, setThemeState] = useState<ThemeMode>('light');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         ? stored
         : attr === 'light' || attr === 'dark'
           ? attr
-          : 'dark';
+          : 'light';
 
     applyThemeToDocument(initial);
     setThemeState(initial);

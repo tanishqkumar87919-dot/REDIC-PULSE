@@ -56,10 +56,10 @@ export default async function GovernmentPage({
         <Link
           href={query ? `/government?q=${encodeURIComponent(query)}` : '/government'}
           className={cn(
-            'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
             !selectedCategory
-              ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
           )}
         >
           All Categories
@@ -74,10 +74,10 @@ export default async function GovernmentPage({
               key={cat.slug}
               href={href}
               className={cn(
-                'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
                 active
-                  ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-border-strong)]'
+                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
               )}
             >
               {cat.label}

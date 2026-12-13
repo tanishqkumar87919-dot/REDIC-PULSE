@@ -54,8 +54,8 @@ export function AdminCharts({ stats }: { stats: AdminOverviewStats }) {
                     y={barY}
                     width={barW}
                     height={barH}
-                    rx="4"
-                    className="fill-[var(--rp-accent)]"
+                    rx="1"
+                    className="fill-[var(--rp-btn-primary-bg)]"
                   />
                   <text
                     x={barX + barW / 2}
@@ -99,9 +99,9 @@ export function AdminCharts({ stats }: { stats: AdminOverviewStats }) {
                   <span className="text-[var(--rp-text-secondary)]">{entry.module}</span>
                   <span className="text-[var(--rp-text-primary)] tabular-nums">{entry.count}</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--rp-bg-subtle)]">
+                <div className="h-2 w-full overflow-hidden rounded-[2px] bg-[var(--rp-bg-subtle)]">
                   <div
-                    className="h-full rounded-full bg-[var(--rp-accent)] transition-all"
+                    className="h-full bg-[var(--rp-accent)] transition-all"
                     style={{ width: `${Math.max(4, pct)}%` }}
                   />
                 </div>

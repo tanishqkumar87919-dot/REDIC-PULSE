@@ -37,10 +37,10 @@ export default async function AdminLoginPage({
       </div>
 
       <div className="mx-auto my-8 w-full max-w-md space-y-6">
-        <div className="space-y-3">
-          <Badge variant="electric">RESTRICTED ACCESS · /ADMIN</Badge>
+        <div className="flex flex-col items-start gap-3">
+          <Badge variant="neutral">RESTRICTED ACCESS · /ADMIN</Badge>
           <BrandLogo variant="horizontal" size="lg" showTagline />
-          <h1 className="font-editorial text-3xl font-semibold text-[var(--rp-text-primary)]">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             Admin Control Panel Sign In
           </h1>
           <p className="text-sm text-[var(--rp-text-secondary)]">

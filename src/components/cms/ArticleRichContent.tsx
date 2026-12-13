@@ -67,14 +67,14 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
   const blocks = parseMarkdownToBlocks(markdown);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
           if (block.level === 2) {
             return (
               <h2
                 key={block.id}
-                className="pt-5 font-editorial text-2xl font-semibold tracking-tight text-[var(--rp-text-primary)] sm:text-3xl"
+                className="border-t border-[var(--rp-border-subtle)] pt-6 font-editorial text-2xl leading-[1.2] font-medium tracking-[-0.015em] text-[var(--rp-text-primary)] sm:text-[1.85rem]"
               >
                 {renderInlineNodes(block.text, `h2-${index}`)}
               </h2>
@@ -84,7 +84,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
             return (
               <h3
                 key={block.id}
-                className="pt-4 font-editorial text-xl font-semibold text-[var(--rp-text-primary)] sm:text-2xl"
+                className="pt-4 font-display text-lg font-semibold tracking-[-0.01em] text-[var(--rp-text-primary)] sm:text-xl"
               >
                 {renderInlineNodes(block.text, `h3-${index}`)}
               </h3>
@@ -93,7 +93,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <h4
               key={block.id}
-              className="pt-3 font-editorial text-lg font-semibold text-[var(--rp-text-primary)]"
+              className="pt-3 font-display text-base font-semibold text-[var(--rp-text-primary)]"
             >
               {renderInlineNodes(block.text, `h4-${index}`)}
             </h4>
@@ -104,7 +104,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <p
               key={block.id}
-              className="text-base leading-relaxed text-[var(--rp-text-secondary)] sm:text-[17px]"
+              className="text-[16px] leading-[1.78] text-[var(--rp-text-secondary)] sm:text-[17.5px]"
             >
               {renderInlineNodes(block.text, `p-${index}`)}
             </p>
@@ -115,7 +115,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <ul
               key={block.id}
-              className="list-disc space-y-2.5 pl-6 text-base leading-relaxed text-[var(--rp-text-secondary)] marker:text-[var(--rp-accent)]"
+              className="list-disc space-y-2.5 pl-6 text-[16px] leading-[1.72] text-[var(--rp-text-secondary)] marker:text-[var(--rp-text-muted)]"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx}>{renderInlineNodes(item, `ul-${index}-${itemIdx}`)}</li>
@@ -128,7 +128,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <ol
               key={block.id}
-              className="list-decimal space-y-2.5 pl-6 text-base leading-relaxed text-[var(--rp-text-secondary)] marker:font-mono marker:text-sm marker:text-[var(--rp-accent-ink)]"
+              className="list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.72] text-[var(--rp-text-secondary)] marker:font-mono marker:text-sm marker:text-[var(--rp-text-primary)]"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx}>{renderInlineNodes(item, `ol-${index}-${itemIdx}`)}</li>
@@ -141,7 +141,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <blockquote
               key={block.id}
-              className="my-6 rounded-r-md border-l-4 border-[var(--rp-accent)] bg-[var(--rp-bg-surface)] px-5 py-4"
+              className="my-7 border-l-2 border-[var(--rp-navy)] bg-[var(--rp-bg-surface)] px-6 py-4"
             >
               <p className="font-editorial text-lg leading-relaxed italic text-[var(--rp-text-primary)]">
                 &ldquo;{renderInlineNodes(block.text, `bq-${index}`)}&rdquo;
@@ -159,7 +159,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
           return (
             <figure
               key={block.id}
-              className="my-6 overflow-hidden rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]"
+              className="my-8 overflow-hidden border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

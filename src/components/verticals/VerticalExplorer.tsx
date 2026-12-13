@@ -46,7 +46,7 @@ export function VerticalExplorer() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4 sm:grid-cols-[1fr_240px_auto] sm:items-center">
+      <div className="grid gap-3 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-4 sm:grid-cols-[1fr_240px_auto] sm:items-center">
         <div>
           <label htmlFor="vertical-search" className="sr-only">
             Filter intelligence verticals

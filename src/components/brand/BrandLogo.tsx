@@ -23,36 +23,36 @@ export function BrandLogo({
   };
 
   const titleSizes = {
-    sm: 'text-xs',
-    md: 'text-sm',
-    lg: 'text-base',
+    sm: 'text-sm',
+    md: 'text-[17px]',
+    lg: 'text-xl',
   };
 
-  const textPrimary = tone === 'dark-surface' ? 'text-white' : 'text-[var(--rp-text-primary)]';
-  const textMuted = tone === 'dark-surface' ? 'text-slate-300' : 'text-[var(--rp-text-muted)]';
-  const markBorder =
+  const textPrimary = tone === 'dark-surface' ? 'text-[#F8F7F3]' : 'text-[var(--rp-text-primary)]';
+  const textMuted = tone === 'dark-surface' ? 'text-[#A2AEBF]' : 'text-[var(--rp-text-muted)]';
+  const markStyle =
     tone === 'dark-surface'
-      ? 'border-blue-500/50 bg-blue-600/20 text-blue-400'
-      : 'border-[var(--rp-accent)]/40 bg-[var(--rp-accent-soft)] text-[var(--rp-accent)]';
+      ? 'border-[#334D70] bg-[#1D314F] text-[#F8F7F3]'
+      : 'border-[#14243A] bg-[#14243A] text-[#F8F7F3] dark:border-[#395173] dark:bg-[#1A2E49]';
 
   const mark = (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md border',
+        'inline-flex shrink-0 items-center justify-center rounded-[2px] border',
         markSizes[size],
-        markBorder
+        markStyle
       )}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="none">
-        <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.6" />
+      <svg viewBox="0 0 24 24" className="h-[62%] w-[62%]" fill="none">
         <path
-          d="M6.5 13h2.8l1.9-4.5 2.4 7 1.7-3.5h2.2"
+          d="M4 13.5h3.5l2.1-5.5 2.7 8.5 2.1-4.5H20"
           stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeWidth="1.75"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
         />
+        <line x1="4" y1="19" x2="20" y2="19" stroke="#2457A6" strokeWidth="1.5" />
       </svg>
     </span>
   );
@@ -64,8 +64,8 @@ export function BrandLogo({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5',
-        variant === 'stacked' && 'flex-col items-start gap-2',
+        'inline-flex items-center gap-3',
+        variant === 'stacked' && 'flex-col items-start gap-2.5',
         className
       )}
     >
@@ -73,7 +73,7 @@ export function BrandLogo({
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            'font-display font-bold tracking-[0.16em] whitespace-nowrap uppercase',
+            'font-display font-bold tracking-[0.14em] whitespace-nowrap uppercase',
             titleSizes[size],
             textPrimary
           )}
@@ -83,7 +83,7 @@ export function BrandLogo({
         {showTagline ? (
           <span
             className={cn(
-              'mt-1 hidden font-mono text-[10px] tracking-[0.11em] sm:inline',
+              'mt-1 hidden font-editorial text-[11px] italic tracking-[0.02em] sm:inline',
               textMuted
             )}
           >

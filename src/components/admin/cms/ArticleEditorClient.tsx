@@ -379,16 +379,16 @@ export function ArticleEditorClient({
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rp-border-subtle)] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="electric">CMS STUDIO</Badge>
+            <Badge variant="neutral">CMS STUDIO</Badge>
             <Badge variant={STATUS_BADGE[status]}>{ARTICLE_STATUS_LABELS[status]}</Badge>
             {mode === 'edit' && articleId ? (
               <span className="font-mono text-xs text-[var(--rp-text-muted)]">ID: {articleId.slice(0, 8)}</span>
             ) : null}
           </div>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--rp-text-primary)] sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
             {mode === 'create' ? 'Create Editorial Article' : title || 'Edit Article'}
           </h1>
         </div>

@@ -2,14 +2,15 @@
 
 @theme inline {
   --font-editorial: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
-  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: var(--rp-bg-canvas);
   --color-surface: var(--rp-bg-surface);
   --color-elevated: var(--rp-bg-elevated);
   --color-subtle: var(--rp-bg-subtle);
+  --color-navy: var(--rp-navy);
   --color-ink: var(--rp-text-primary);
   --color-ink-secondary: var(--rp-text-secondary);
   --color-ink-muted: var(--rp-text-muted);
@@ -20,88 +21,115 @@
 }
 
 /* ==========================================================================
-   REDIC PULSE Color System
-   Core Tokens: Deep Navy, Charcoal, White, Off-white, Electric Blue, Neutral Grey
+   REDIC PULSE Editorial Color System
+   Core Tokens:
+   Deep Navy #14243A | Editorial Black #171717 | Warm White #F8F7F3
+   Pure White #FFFFFF | Muted Grey #777777 | Light Border #E5E3DE
+   Accent Blue #2457A6 | Positive Green #237A57 | Negative Red #C44747
    ========================================================================== */
 :root,
-html[data-theme="dark"] {
-  color-scheme: dark;
-
-  --rp-navy-deep: #08111f;
-  --rp-charcoal: #111827;
-  --rp-white: #ffffff;
-  --rp-offwhite: #f7f8fa;
-  --rp-electric-blue: #2563eb;
-  --rp-electric-bright: #3b82f6;
-  --rp-grey-neutral: #64748b;
-
-  --rp-bg-canvas: #08111f;
-  --rp-bg-surface: #0e1726;
-  --rp-bg-elevated: #141f33;
-  --rp-bg-subtle: #19253b;
-
-  --rp-text-primary: #f8fafc;
-  --rp-text-secondary: #cbd5e1;
-  --rp-text-muted: #8a99ad;
-
-  --rp-border-subtle: #1e293b;
-  --rp-border-strong: #334155;
-
-  --rp-accent: #3b82f6;
-  --rp-accent-hover: #2563eb;
-  --rp-accent-soft: rgba(59, 130, 246, 0.14);
-  --rp-accent-ink: #93c5fd;
-
-  --rp-positive: #10b981;
-  --rp-positive-soft: rgba(16, 185, 129, 0.14);
-  --rp-negative: #ef4444;
-  --rp-negative-soft: rgba(239, 68, 68, 0.14);
-  --rp-warning: #d97706;
-  --rp-warning-soft: rgba(217, 119, 6, 0.14);
-
-  --rp-header-bg: rgba(8, 17, 31, 0.92);
-  --rp-skeleton-base: #162235;
-  --rp-skeleton-shimmer: #1f2e47;
-}
-
 html[data-theme="light"] {
   color-scheme: light;
 
-  --rp-navy-deep: #08111f;
-  --rp-charcoal: #111827;
-  --rp-white: #ffffff;
-  --rp-offwhite: #f7f8fa;
-  --rp-electric-blue: #1d63ff;
-  --rp-electric-bright: #1552d6;
-  --rp-grey-neutral: #5c6675;
+  --rp-navy: #14243A;
+  --rp-navy-hover: #0E1B2D;
+  --rp-navy-ink: #FFFFFF;
+  --rp-editorial-black: #171717;
+  --rp-warm-white: #F8F7F3;
+  --rp-pure-white: #FFFFFF;
+  --rp-muted-grey: #777777;
+  --rp-light-border: #E5E3DE;
 
-  --rp-bg-canvas: #f7f8fa;
-  --rp-bg-surface: #ffffff;
-  --rp-bg-elevated: #ffffff;
-  --rp-bg-subtle: #eef1f5;
+  --rp-bg-canvas: #F8F7F3;
+  --rp-bg-surface: #FFFFFF;
+  --rp-bg-elevated: #FFFFFF;
+  --rp-bg-subtle: #F0EEE7;
 
-  --rp-text-primary: #0b1628;
-  --rp-text-secondary: #334155;
-  --rp-text-muted: #5c6675;
+  --rp-text-primary: #171717;
+  --rp-text-secondary: #3D3D3B;
+  --rp-text-muted: #5F5E5A;
 
-  --rp-border-subtle: #dde2ea;
-  --rp-border-strong: #bac4d3;
+  --rp-border-subtle: #E5E3DE;
+  --rp-border-strong: #C9C6BE;
 
-  --rp-accent: #1d63ff;
-  --rp-accent-hover: #1552d6;
-  --rp-accent-soft: rgba(29, 99, 255, 0.1);
-  --rp-accent-ink: #1d63ff;
+  --rp-accent: #2457A6;
+  --rp-accent-hover: #1B4485;
+  --rp-accent-soft: rgba(36, 87, 166, 0.08);
+  --rp-accent-ink: #2457A6;
 
-  --rp-positive: #047857;
-  --rp-positive-soft: rgba(4, 120, 87, 0.1);
-  --rp-negative: #b91c1c;
-  --rp-negative-soft: rgba(185, 28, 28, 0.1);
-  --rp-warning: #b45309;
-  --rp-warning-soft: rgba(180, 83, 9, 0.1);
+  --rp-btn-primary-bg: #14243A;
+  --rp-btn-primary-hover: #0D1827;
+  --rp-btn-primary-text: #FFFFFF;
 
-  --rp-header-bg: rgba(255, 255, 255, 0.94);
-  --rp-skeleton-base: #e6ebf1;
-  --rp-skeleton-shimmer: #f1f4f8;
+  --rp-positive: #237A57;
+  --rp-positive-soft: rgba(35, 122, 87, 0.09);
+  --rp-negative: #C44747;
+  --rp-negative-soft: rgba(196, 71, 71, 0.09);
+  --rp-warning: #8C5A16;
+  --rp-warning-soft: rgba(140, 90, 22, 0.08);
+
+  --rp-header-bg: #F8F7F3;
+  --rp-admin-rail-bg: #14243A;
+  --rp-admin-rail-text: #E9E7E0;
+  --rp-admin-rail-muted: #9BA7B8;
+  --rp-admin-rail-border: #233856;
+  --rp-skeleton-base: #ECEAE2;
+  --rp-skeleton-shimmer: #F5F4EE;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --rp-navy: #14243A;
+  --rp-navy-hover: #1C314E;
+  --rp-navy-ink: #F8F7F3;
+  --rp-editorial-black: #171717;
+  --rp-warm-white: #F8F7F3;
+  --rp-pure-white: #FFFFFF;
+  --rp-muted-grey: #8C95A3;
+  --rp-light-border: #25364F;
+
+  --rp-bg-canvas: #0D1623;
+  --rp-bg-surface: #14243A;
+  --rp-bg-elevated: #1A2E49;
+  --rp-bg-subtle: #1F3554;
+
+  --rp-text-primary: #F8F7F3;
+  --rp-text-secondary: #D4D2CA;
+  --rp-text-muted: #98A2B1;
+
+  --rp-border-subtle: #25364F;
+  --rp-border-strong: #395173;
+
+  --rp-accent: #5C8CE0;
+  --rp-accent-hover: #79A2EA;
+  --rp-accent-soft: rgba(92, 140, 224, 0.14);
+  --rp-accent-ink: #89AFE8;
+
+  --rp-btn-primary-bg: #F8F7F3;
+  --rp-btn-primary-hover: #FFFFFF;
+  --rp-btn-primary-text: #14243A;
+
+  --rp-positive: #3BA579;
+  --rp-positive-soft: rgba(59, 165, 121, 0.14);
+  --rp-negative: #E06B6B;
+  --rp-negative-soft: rgba(224, 107, 107, 0.14);
+  --rp-warning: #D69B47;
+  --rp-warning-soft: rgba(214, 155, 71, 0.14);
+
+  --rp-header-bg: #0D1623;
+  --rp-admin-rail-bg: #0A121D;
+  --rp-admin-rail-text: #F8F7F3;
+  --rp-admin-rail-muted: #8C97A8;
+  --rp-admin-rail-border: #1F3047;
+  --rp-skeleton-base: #1A2B42;
+  --rp-skeleton-shimmer: #233856;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html {
@@ -113,9 +141,14 @@ body {
   background-color: var(--rp-bg-canvas);
   color: var(--rp-text-primary);
   font-family: var(--font-sans);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Subtle editorial skeleton shimmer */

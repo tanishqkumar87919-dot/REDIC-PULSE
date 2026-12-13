@@ -111,13 +111,13 @@ export function BriefingPreferencesForm() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs text-[var(--rp-text-muted)]">
-          DISPATCH CONFIGURATION // FORM SPECIMEN
+    <Card className="border-t-2 border-t-[var(--rp-navy)]">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-3">
+        <span className="font-display text-xs font-semibold tracking-[0.06em] text-[var(--rp-text-primary)] uppercase">
+          Briefing Subscription Preferences
         </span>
-        <span className="font-mono text-[11px] text-[var(--rp-accent-ink)]">
-          POST /api/briefing-preferences
+        <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--rp-text-muted)] uppercase">
+          Editorial Desk Delivery
         </span>
       </CardHeader>
 
@@ -221,8 +221,8 @@ export function BriefingPreferencesForm() {
               id="briefing-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              label="Acknowledge REDIC PULSE editorial dispatch configuration"
-              description="Validates preferences via /api/briefing-preferences and stores pending subscriptions when Supabase is configured."
+              label="Confirm REDIC PULSE briefing subscription preferences"
+              description="Stores your selected coverage vertical and dispatch cadence in the subscriber registry."
             />
             {fieldErrors.consent ? (
               <p role="alert" className="font-mono text-xs text-[var(--rp-negative)]">
@@ -259,8 +259,8 @@ export function BriefingPreferencesForm() {
               aria-live="polite"
               className={
                 statusMessage.type === 'success'
-                  ? 'rounded-md border border-[var(--rp-positive)]/35 bg-[var(--rp-positive-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--rp-positive)]'
-                  : 'rounded-md border border-[var(--rp-negative)]/35 bg-[var(--rp-negative-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--rp-negative)]'
+                  ? 'rounded-[2px] border border-[var(--rp-positive)]/40 bg-[var(--rp-positive-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--rp-positive)]'
+                  : 'rounded-[2px] border border-[var(--rp-negative)]/40 bg-[var(--rp-negative-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--rp-negative)]'
               }
             >
               {statusMessage.text}
