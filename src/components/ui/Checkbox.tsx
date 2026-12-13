@@ -11,7 +11,7 @@ export function Checkbox({ id, label, description, className, ...props }: Checkb
     <label
       htmlFor={id}
       className={cn(
-        'flex cursor-pointer items-start gap-2.5 rounded-[2px] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-3 py-2.5 transition-colors hover:border-[var(--rp-border-strong)]',
+        'flex cursor-pointer items-start gap-2.5 rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] px-3 py-2.5 transition-colors hover:border-[#F5C518]',
         className
       )}
     >

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MarketCard } from '@/components/cards/MarketCard';
 import { BriefingPreferencesForm } from '@/components/forms/BriefingPreferencesForm';
+import { LiveRatePredictionBoard } from '@/components/markets/LiveRatePredictionBoard';
 import { ScrollSequenceShowcase } from '@/components/showcase/ScrollSequenceShowcase';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -41,10 +42,10 @@ export default async function HomePage() {
       {visibility.breakingTickerEnabled ? (
         <section
           id="breaking"
-          className="scroll-mt-16 border-t border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] py-5"
+          className="scroll-mt-16 border-t-4 border-[#111111] bg-[var(--rp-bg-surface)] py-5 dark:border-[#F5C518]"
         >
           <Container className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <Badge variant="yellow">BREAKING DISPATCH</Badge>
                 <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
@@ -59,7 +60,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="grid divide-y divide-[var(--rp-border-subtle)] md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="grid divide-y-2 divide-[var(--rp-border-subtle)] md:grid-cols-2 md:divide-x-2 md:divide-y-0">
               {data.breaking.map((item) => (
                 <Link
                   key={item.id}
@@ -87,10 +88,10 @@ export default async function HomePage() {
       {/* 2. Front Page: Black Lead Featured Story, Secondary Features & Latest News Wire */}
       <section
         id="headlines"
-        className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14"
+        className="border-t-4 border-[#111111] py-12 dark:border-[#3E3E3B] sm:py-14"
       >
         <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--rp-border-box)] pb-4">
             <SectionHeading
               eyebrow="FRONT PAGE EDITION"
               title="Lead Dispatches & Today's Wire"
@@ -102,10 +103,10 @@ export default async function HomePage() {
           </div>
 
           <div id="featured" className="grid gap-10 lg:grid-cols-12">
-            {/* Left 8 Cols: Black Featured Lead Story + Light Secondary Pair */}
+            {/* Left 8 Cols: Black Featured Lead Story + Bold Secondary Boxes */}
             <div className="min-w-0 space-y-8 lg:col-span-8">
               {leadStory ? (
-                <article className="group border border-[#2B2B29] border-t-4 border-t-[#F5C518] bg-[#111111] p-5 text-white sm:p-7">
+                <article className="group border-2 border-[#3E3E3B] border-t-[6px] border-t-[#F5C518] bg-[#111111] p-5 text-white shadow-[5px_5px_0_0_#F5C518] sm:p-7">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Badge variant="yellow">{leadStory.categoryShortLabel}</Badge>
@@ -119,7 +120,7 @@ export default async function HomePage() {
                   </div>
 
                   {leadStory.coverImageUrl ? (
-                    <div className="mb-5 overflow-hidden border border-[#2B2B29] bg-[#222222]">
+                    <div className="mb-5 overflow-hidden border-2 border-[#3A3A37] bg-[#222222]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={leadStory.coverImageUrl}
@@ -144,7 +145,7 @@ export default async function HomePage() {
                     {leadStory.summary}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B2B29] pt-4">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#2E2E2B] pt-4">
                     <span className="font-mono text-[11px] text-[#B8B5AC]">
                       By <strong className="font-medium text-white">{leadStory.authorName}</strong> · {leadStory.authorTitle}
                     </span>
@@ -157,11 +158,11 @@ export default async function HomePage() {
 
               {/* Secondary Editorial Stories */}
               {secondaryFeatured.length > 0 ? (
-                <div className="grid gap-6 border-t border-[var(--rp-border-subtle)] pt-6 md:grid-cols-2 md:divide-x md:divide-[var(--rp-border-subtle)]">
+                <div className="grid gap-6 border-t-2 border-[var(--rp-border-box)] pt-6 md:grid-cols-2">
                   {secondaryFeatured.map((story) => (
                     <article
                       key={story.id}
-                      className="min-w-0 space-y-2.5 bg-[var(--rp-bg-surface)] p-4 border border-[var(--rp-border-subtle)] md:p-5"
+                      className="min-w-0 space-y-2.5 rounded-[2px] border-2 border-[var(--rp-border-box)] border-t-4 border-t-[#F5C518] bg-[var(--rp-bg-surface)] p-4 shadow-[3px_3px_0_0_var(--rp-box-shadow)] md:p-5"
                     >
                       <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
                         <Badge variant="electric">{story.categoryShortLabel}</Badge>
@@ -180,7 +181,7 @@ export default async function HomePage() {
                       <p className="text-[13.5px] leading-[1.55] text-[var(--rp-text-secondary)]">
                         {story.summary}
                       </p>
-                      <div className="pt-1 font-mono text-[11px] text-[var(--rp-text-muted)]">
+                      <div className="border-t-2 border-[var(--rp-border-subtle)] pt-2 font-mono text-[11px] text-[var(--rp-text-muted)]">
                         {story.authorName} · {formatShortDate(story.publishedAt)}
                       </div>
                     </article>
@@ -192,7 +193,7 @@ export default async function HomePage() {
             {/* Right 4 Cols: Latest News Chronological Rail */}
             <aside
               aria-label="Latest News Wire"
-              className="min-w-0 space-y-4 lg:col-span-4 lg:border-l lg:border-[var(--rp-border-strong)] lg:pl-7"
+              className="min-w-0 space-y-4 lg:col-span-4 lg:border-l-2 lg:border-[var(--rp-border-box)] lg:pl-7"
             >
               <div className="flex items-baseline justify-between border-b-2 border-[var(--rp-text-primary)] pb-2.5">
                 <h3 className="font-display text-xs font-bold tracking-[0.1em] text-[var(--rp-text-primary)] uppercase">
@@ -242,28 +243,33 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 3. Indian Stock Market Overview — Black & Charcoal Market Section */}
+      {/* 3. Indian Stock Market Overview — Black & Charcoal Market Section + Live Rate Prediction Graph */}
       <section
         id="markets"
-        className="border-t-2 border-[#F5C518] bg-[#111111] py-12 text-white sm:py-14"
+        className="border-t-4 border-[#F5C518] bg-[#111111] py-12 text-white sm:py-14"
       >
-        <Container className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#2E2E2B] pb-4">
+        <Container className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2E2E2B] pb-4">
             <div className="max-w-2xl space-y-1.5">
               <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#FFD84D] uppercase">
-                INDIAN CAPITAL MARKETS
+                INDIAN CAPITAL MARKETS &amp; RATE PREDICTION
               </p>
               <h2 className="font-display text-2xl leading-[1.18] font-bold tracking-[-0.02em] text-white sm:text-3xl">
-                Equities, Bullion &amp; Currency Telemetry
+                Live Benchmarks, Trends &amp; Statistical Rate Projections
               </h2>
               <p className="text-sm leading-relaxed text-[#CFCBC0] sm:text-base">
-                Zero fabricated market values. Provider status and session timestamps update directly from licensed feeds and PostgreSQL.
+                Real session telemetry paired with quantitative regression projections and 80% empirical volatility corridors.
               </p>
             </div>
             <Button href="/markets" variant="primary" size="sm">
               Stock Market &amp; IPO Desk →
             </Button>
           </div>
+
+          <LiveRatePredictionBoard
+            initialSeriesList={data.liveSeries}
+            defaultSymbol="USD/INR"
+          />
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.markets.map((item) => (
@@ -276,6 +282,9 @@ export default async function HomePage() {
                 deltaLabel={item.deltaLabel}
                 direction={item.direction}
                 dataStatus={item.dataStatus}
+                sparkline={item.sparkline}
+                projectedTargetLabel={item.projectedTargetLabel}
+                projectedDeltaLabel={item.projectedDeltaLabel}
                 tone="dark"
                 updatedLabel={item.sourceName}
                 recordedAtLabel={
@@ -302,10 +311,10 @@ export default async function HomePage() {
       {/* 4. Business & Startup Intelligence */}
       <section
         id="business"
-        className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14"
+        className="border-t-4 border-[#111111] py-12 dark:border-[#3E3E3B] sm:py-14"
       >
         <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--rp-border-box)] pb-4">
             <SectionHeading
               eyebrow="DESK 01 // BUSINESS & STARTUPS"
               title="Corporate Strategy, Capital Raises & M&A"
@@ -320,7 +329,7 @@ export default async function HomePage() {
 
           <div className="grid gap-8 lg:grid-cols-12">
             {leadBusiness ? (
-              <article className="min-w-0 border border-[var(--rp-border-subtle)] border-l-4 border-l-[#F5C518] bg-[var(--rp-bg-surface)] p-6 lg:col-span-6">
+              <article className="min-w-0 rounded-[2px] border-2 border-[var(--rp-border-box)] border-l-[6px] border-l-[#F5C518] bg-[var(--rp-bg-surface)] p-6 shadow-[4px_4px_0_0_var(--rp-box-shadow)] lg:col-span-6">
                 <div className="mb-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase">
                   <Badge variant="electric">
                     {leadBusiness.moduleMeta?.highlightLabel || 'Venture & Enterprise'}
@@ -340,7 +349,7 @@ export default async function HomePage() {
                 <p className="mt-3 text-sm leading-relaxed text-[var(--rp-text-secondary)]">
                   {leadBusiness.summary}
                 </p>
-                <div className="mt-5 flex items-center justify-between border-t border-[var(--rp-border-subtle)] pt-3 font-mono text-[11px] text-[var(--rp-text-muted)]">
+                <div className="mt-5 flex items-center justify-between border-t-2 border-[var(--rp-border-subtle)] pt-3 font-mono text-[11px] text-[var(--rp-text-muted)]">
                   <span>{leadBusiness.authorName}</span>
                   <Link
                     href={`/news/${leadBusiness.slug}`}
@@ -352,7 +361,7 @@ export default async function HomePage() {
               </article>
             ) : null}
 
-            <div className="min-w-0 divide-y divide-[var(--rp-border-subtle)] lg:col-span-6">
+            <div className="min-w-0 divide-y-2 divide-[var(--rp-border-subtle)] lg:col-span-6 lg:border-l-2 lg:border-[var(--rp-border-box)] lg:pl-7">
               {briefBusiness.map((story) => (
                 <article key={story.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
@@ -384,10 +393,10 @@ export default async function HomePage() {
       {/* 5. Technology Developments */}
       <section
         id="technology"
-        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14"
+        className="border-t-4 border-[#111111] bg-[var(--rp-bg-surface)] py-12 dark:border-[#3E3E3B] sm:py-14"
       >
         <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--rp-border-box)] pb-4">
             <SectionHeading
               eyebrow="DESK 03 // TECHNOLOGY & AI"
               title="Sovereign Compute, Semiconductors & Deep Tech"
@@ -400,7 +409,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-6 divide-y divide-[var(--rp-border-subtle)] md:grid-cols-3 md:gap-0 md:divide-x md:divide-y-0">
+          <div className="grid gap-6 divide-y-2 divide-[var(--rp-border-box)] md:grid-cols-3 md:gap-0 md:divide-x-2 md:divide-y-0">
             {data.technology.map((story) => (
               <article
                 key={story.id}
@@ -435,11 +444,11 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Government Policies & 7. Upcoming Launches */}
-      <section className="border-t border-[var(--rp-border-subtle)] py-12 sm:py-14">
+      <section className="border-t-4 border-[#111111] py-12 dark:border-[#3E3E3B] sm:py-14">
         <Container className="grid gap-12 lg:grid-cols-12">
           {/* Policy Gazette */}
           <div id="government" className="min-w-0 space-y-5 lg:col-span-7">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
               <SectionHeading
                 eyebrow="DESK 04 // GOVERNMENT & POLICIES"
                 title="Schemes, Fiscal Outlays & Regulatory Circulars"
@@ -452,7 +461,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)]">
+            <div className="divide-y-2 divide-[var(--rp-border-subtle)] rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] shadow-[3px_3px_0_0_var(--rp-box-shadow)]">
               {data.government.schemes.map((scheme) => (
                 <div key={scheme.id} className="space-y-2 p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -488,7 +497,7 @@ export default async function HomePage() {
 
           {/* Upcoming Launches Timeline */}
           <div id="upcoming" className="min-w-0 space-y-5 lg:col-span-5">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
               <SectionHeading
                 eyebrow="DESK 05 // UPCOMING LAUNCHES"
                 title="Verified Milestones & Rollouts"
@@ -501,11 +510,11 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="space-y-4 border-l-2 border-[#F5C518] pl-5">
+            <div className="space-y-4 border-l-4 border-[#F5C518] pl-5">
               {data.upcoming.launches.slice(0, 3).map((launch) => (
                 <div
                   key={launch.id}
-                  className="relative min-w-0 border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] p-4"
+                  className="relative min-w-0 rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] p-4 shadow-[3px_3px_0_0_var(--rp-box-shadow)]"
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <span className="min-w-0 break-words font-mono text-[10px] tracking-[0.08em] text-[var(--rp-text-muted)] uppercase">
@@ -545,11 +554,11 @@ export default async function HomePage() {
       </section>
 
       {/* 8. Developer Ecosystem & 9. Future Markets + Research Reports */}
-      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-12 sm:py-14">
+      <section className="border-t-4 border-[#111111] bg-[var(--rp-bg-surface)] py-12 dark:border-[#3E3E3B] sm:py-14">
         <Container className="space-y-12">
           {/* Developer Hub Ledger */}
           <div id="developers" className="min-w-0 space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
               <SectionHeading
                 eyebrow="DESK 06 // DEVELOPER HUB"
                 title="Open-Source Engineering, DPI Protocols & Releases"
@@ -566,7 +575,7 @@ export default async function HomePage() {
               {data.developers.projects.slice(0, 4).map((project) => (
                 <div
                   key={project.id}
-                  className="flex min-w-0 flex-col justify-between border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4 transition-colors hover:border-[#F5C518]"
+                  className="flex min-w-0 flex-col justify-between rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-canvas)] p-4 shadow-[3px_3px_0_0_var(--rp-box-shadow)] transition-colors hover:border-[#F5C518]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -597,10 +606,10 @@ export default async function HomePage() {
           </div>
 
           {/* Future Market Opportunities & Research Reports Split */}
-          <div className="grid gap-10 border-t border-[var(--rp-border-subtle)] pt-10 lg:grid-cols-12">
+          <div className="grid gap-10 border-t-2 border-[var(--rp-border-box)] pt-10 lg:grid-cols-12">
             {/* Future Markets Opportunities */}
             <div id="future" className="min-w-0 space-y-5 lg:col-span-6">
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
                 <SectionHeading
                   eyebrow="DESK 07 // FUTURE MARKETS"
                   title="Sector Dossiers & Structural Opportunities"
@@ -613,7 +622,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+              <div className="divide-y-2 divide-[var(--rp-border-subtle)] rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-canvas)] shadow-[3px_3px_0_0_var(--rp-box-shadow)]">
                 {data.futureMarkets.studies.map((study) => (
                   <div key={study.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -644,7 +653,7 @@ export default async function HomePage() {
 
             {/* Industry Research & Reports */}
             <div id="research" className="min-w-0 space-y-5 lg:col-span-6">
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rp-border-strong)] pb-3">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[var(--rp-border-box)] pb-3">
                 <SectionHeading
                   eyebrow="RESEARCH ARCHIVE"
                   title="Verified Reports & Cited Monographs"
@@ -657,7 +666,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)]">
+              <div className="divide-y-2 divide-[var(--rp-border-subtle)] rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-canvas)] shadow-[3px_3px_0_0_var(--rp-box-shadow)]">
                 {data.futureMarkets.reports.map((report) => (
                   <div key={report.id} className="space-y-2 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -692,7 +701,7 @@ export default async function HomePage() {
       </section>
 
       {/* 10. Newsletter Subscription */}
-      <section id="newsletter" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+      <section id="newsletter" className="border-t-4 border-[#111111] py-14 dark:border-[#3E3E3B] sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-12">
           <div className="min-w-0 space-y-5 lg:col-span-5">
             <SectionHeading
@@ -701,7 +710,7 @@ export default async function HomePage() {
               description="Curated morning briefings, NSE/BSE close recaps, and empirical deep sector research crafted for decision-makers."
             />
 
-            <div className="divide-y divide-[var(--rp-border-subtle)] border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-xs">
+            <div className="divide-y-2 divide-[var(--rp-border-subtle)] rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-xs shadow-[3px_3px_0_0_var(--rp-box-shadow)]">
               <div className="flex items-center justify-between px-4 py-3">
                 <span className="font-display font-semibold text-[var(--rp-text-primary)]">
                   Daily Morning Dispatch

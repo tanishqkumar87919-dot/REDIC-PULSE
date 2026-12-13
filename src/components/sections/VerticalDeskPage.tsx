@@ -48,7 +48,7 @@ export async function VerticalDeskPage({
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
-      <div className="space-y-4 border-b border-[var(--rp-border-strong)] pb-8">
+      <div className="space-y-4 border-b-2 border-[var(--rp-border-box)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <Badge variant="electric">DESK {vertical.code}</Badge>
@@ -103,10 +103,10 @@ export async function VerticalDeskPage({
             <Link
               href={buildBeatHref(basePath, undefined, query)}
               className={cn(
-                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border-2 px-3 py-1.5 font-mono text-xs font-semibold transition-colors',
                 !beat
-                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+                  ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] shadow-[2px_2px_0_0_var(--rp-box-shadow)]'
+                  : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
               )}
             >
               All Coverage
@@ -118,10 +118,10 @@ export async function VerticalDeskPage({
                   key={item.slug}
                   href={buildBeatHref(basePath, item.slug, query)}
                   className={cn(
-                    'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
+                    'rounded-[2px] border-2 px-3 py-1.5 font-mono text-xs font-semibold transition-colors',
                     selected
-                      ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)]'
-                      : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+                      ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] shadow-[2px_2px_0_0_var(--rp-box-shadow)]'
+                      : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
                   )}
                 >
                   {item.label}

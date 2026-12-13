@@ -42,6 +42,11 @@ export const RATE_LIMIT_RULES = {
     maxRequests: 30,
     windowMs: 5 * 60 * 1000,
   },
+  marketLiveRead: {
+    id: 'market-live-read',
+    maxRequests: 60,
+    windowMs: 60 * 1000,
+  },
 } as const satisfies Record<string, RateLimitRule>;
 
 interface SlidingBucket {

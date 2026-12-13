@@ -59,12 +59,12 @@ export function Pagination({
           {page > 1 ? (
             <Link
               href={buildHref(basePath, page - 1, searchParams)}
-              className="rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-primary)] transition-colors hover:border-[var(--rp-text-primary)]"
+              className="rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--rp-text-primary)] transition-colors hover:border-[#F5C518]"
             >
               ← Prev
             </Link>
           ) : (
-            <span className="rounded-[2px] border border-[var(--rp-border-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-muted)] opacity-50">
+            <span className="rounded-[2px] border-2 border-[var(--rp-border-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-muted)] opacity-50">
               ← Prev
             </span>
           )}
@@ -75,10 +75,10 @@ export function Pagination({
               href={buildHref(basePath, p, searchParams)}
               aria-current={p === page ? 'page' : undefined}
               className={cn(
-                'inline-flex h-8 min-w-8 items-center justify-center rounded-[2px] border px-2 font-mono text-xs tabular-nums transition-colors',
+                'inline-flex h-8 min-w-8 items-center justify-center rounded-[2px] border-2 px-2 font-mono text-xs tabular-nums transition-colors',
                 p === page
-                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+                  ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] font-bold text-[var(--rp-btn-primary-text)]'
+                  : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
               )}
             >
               {p}
@@ -88,12 +88,12 @@ export function Pagination({
           {page < totalPages ? (
             <Link
               href={buildHref(basePath, page + 1, searchParams)}
-              className="rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-primary)] transition-colors hover:border-[var(--rp-text-primary)]"
+              className="rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--rp-text-primary)] transition-colors hover:border-[#F5C518]"
             >
               Next →
             </Link>
           ) : (
-            <span className="rounded-[2px] border border-[var(--rp-border-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-muted)] opacity-50">
+            <span className="rounded-[2px] border-2 border-[var(--rp-border-subtle)] px-3 py-1.5 font-mono text-xs text-[var(--rp-text-muted)] opacity-50">
               Next →
             </span>
           )}

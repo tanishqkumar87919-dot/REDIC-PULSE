@@ -164,7 +164,7 @@ export function AdminShell({
       {/* Desktop Deep-Navy Editorial Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 border-r border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)] transition-all duration-200 lg:block',
+          'hidden shrink-0 border-r-2 border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)] transition-all duration-200 lg:block',
           collapsed ? 'w-[72px]' : 'w-64'
         )}
       >
@@ -178,7 +178,7 @@ export function AdminShell({
           onClick={() => setMobileDrawerOpen(false)}
         >
           <aside
-            className="h-full w-72 border-r border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)]"
+            className="h-full w-72 border-r-2 border-[var(--rp-admin-rail-border)] bg-[var(--rp-admin-rail-bg)]"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent(false)}
@@ -188,7 +188,7 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"

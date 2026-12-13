@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { MarketCard } from '@/components/cards/MarketCard';
+import { LiveRatePredictionBoard } from '@/components/markets/LiveRatePredictionBoard';
 import { VerticalDeskPage } from '@/components/sections/VerticalDeskPage';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -55,19 +56,19 @@ export default async function MarketsPage({
 
   const topModule = (
     <div className="space-y-12">
-      {/* Licensed Data Provenance & Timestamp Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs">
+      {/* Live Data Provenance & Timestamp Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border-2 border-[var(--rp-border-box)] border-l-[6px] border-l-[#F5C518] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs shadow-[3px_3px_0_0_var(--rp-box-shadow)]">
         <div className="flex flex-wrap items-center gap-2.5">
           <Badge variant={verifiedCount > 0 ? 'electric' : 'warning'}>
-            {verifiedCount > 0 ? `${verifiedCount}/6 VERIFIED FEEDS` : 'LICENSED FEED UNAVAILABLE'}
+            {verifiedCount > 0 ? `${verifiedCount}/6 LIVE FEEDS ACTIVE` : 'FEEDS UNAVAILABLE'}
           </Badge>
           <span className="text-[var(--rp-text-secondary)]">
             Provider:{' '}
             <strong className="text-[var(--rp-text-primary)]">
               {marketData.configuredProviderName ??
-                'Twelve Data / Alpha Vantage (awaiting API configuration)'}
+                'Yahoo Finance / ECB Public Telemetry (awaiting licensed key)'}
             </strong>{' '}
-            · REDIC PULSE never displays invented market prices.
+            · Observed closes &amp; statistical projections never invent prices.
           </span>
         </div>
         <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
@@ -75,9 +76,17 @@ export default async function MarketsPage({
         </span>
       </div>
 
-      {/* Benchmarks, Bullion (Gold & Silver) & USD/INR — Black & Charcoal Market Board */}
-      <section className="space-y-5 rounded-[2px] border border-[#2B2B29] border-t-2 border-t-[#F5C518] bg-[#111111] p-5 text-white sm:p-7">
-        <div className="max-w-2xl space-y-1.5">
+      {/* Live Rate Prediction Interactive Chart Terminal */}
+      <section className="space-y-4">
+        <LiveRatePredictionBoard
+          initialSeriesList={marketData.liveSeries}
+          defaultSymbol="USD/INR"
+        />
+      </section>
+
+      {/* Benchmarks, Bullion (Gold & Silver) & USD/INR — Bold Black & Charcoal Market Board */}
+      <section className="space-y-5 rounded-[2px] border-2 border-[#3E3E3B] border-t-4 border-t-[#F5C518] bg-[#111111] p-5 text-white shadow-[4px_4px_0_0_#000000] sm:p-7">
+        <div className="max-w-2xl space-y-1.5 border-b-2 border-[#2E2E2B] pb-4">
           <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#FFD84D] uppercase">
             BENCHMARKS · BULLION · CURRENCY
           </p>
@@ -85,7 +94,7 @@ export default async function MarketsPage({
             NIFTY 50, SENSEX, BANK NIFTY, Gold, Silver &amp; USD/INR
           </h2>
           <p className="text-sm leading-relaxed text-[#CFCBC0] sm:text-base">
-            Live/delayed telemetry with explicit feed timestamps and availability status.
+            Session telemetry, +7D model targets, sparklines, and source timestamps.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -99,6 +108,9 @@ export default async function MarketsPage({
               deltaLabel={item.deltaLabel}
               direction={item.direction}
               dataStatus={item.dataStatus}
+              sparkline={item.sparkline}
+              projectedTargetLabel={item.projectedTargetLabel}
+              projectedDeltaLabel={item.projectedDeltaLabel}
               tone="dark"
               updatedLabel={item.sourceName}
               recordedAtLabel={formatTelemetryTimestamp(item.recordedAt)}

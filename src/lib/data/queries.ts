@@ -19,6 +19,11 @@ import {
   licensedQuoteToMarketItem,
 } from '@/lib/markets/provider';
 import {
+  getAllLiveBenchmarkSeries,
+  seriesPayloadToMarketItem,
+  type LiveMarketSeriesPayload,
+} from '@/lib/markets/live-series';
+import {
   SAMPLE_ARTICLES,
   SAMPLE_DEVELOPER_PROJECTS,
   SAMPLE_GOVERNMENT_SCHEMES,
@@ -382,16 +387,18 @@ export const getArticleBySlug = cache(async function getArticleBySlug(slug: stri
 
 export async function getMarketUpdates(): Promise<{
   items: MarketUpdateItem[];
+  liveSeries: LiveMarketSeriesPayload[];
   dailySummaries: MarketUpdateItem[];
   configuredProviderName: string | null;
   checkedAtIso: string;
   dataOrigin: DataOrigin;
 }> {
-  const {
-    quotes: providerQuotes,
-    configuredProviderName,
-    checkedAtIso,
-  } = await fetchLicensedProviderQuotes();
+  const [{ quotes: providerQuotes, configuredProviderName, checkedAtIso }, liveSeries] =
+    await Promise.all([fetchLicensedProviderQuotes(), getAllLiveBenchmarkSeries('1mo')]);
+
+  const seriesBySymbol = new Map<string, LiveMarketSeriesPayload>(
+    liveSeries.map((entry) => [entry.symbol.toUpperCase(), entry])
+  );
 
   const supabase = createPublicReadClient();
   const dbLatestBySymbol = new Map<string, MarketUpdateItem>();
@@ -420,6 +427,12 @@ export async function getMarketUpdates(): Promise<{
             row.current_value !== null &&
             Number.isFinite(Number(row.current_value));
 
+          const symSeries = seriesBySymbol.get(row.symbol.toUpperCase());
+          const tailObserved = symSeries ? symSeries.observed.slice(-14).map((p) => p.value) : [];
+          const tailForecast = symSeries
+            ? symSeries.forecast.slice(0, 4).map((p) => p.projected)
+            : [];
+
           const mapped: MarketUpdateItem = {
             id: row.id,
             symbol: row.symbol,
@@ -443,6 +456,7 @@ export async function getMarketUpdates(): Promise<{
             recordedAt: row.recorded_at,
             hasVerifiedValue: hasValue,
             isSample: false,
+            sparkline: tailObserved.length > 1 ? [...tailObserved, ...tailForecast] : undefined,
           };
 
           if (row.is_daily_summary) {
@@ -453,19 +467,39 @@ export async function getMarketUpdates(): Promise<{
         }
       }
     } catch {
-      // Fall through gracefully to provider / explicit unavailable slots
+      // Fall through gracefully to provider / public live series / unavailable slots
     }
   }
 
-  // Build canonical 6 instruments (NIFTY 50, SENSEX, BANK NIFTY, GOLD, SILVER, USD/INR)
-  // Preferring verified Supabase row -> live licensed provider -> explicit "Unavailable" (NEVER invented!)
+  // Build canonical 6 instruments (NIFTY 50, SENSEX, BANK NIFTY, GOLD, SILVER, USD/INR):
+  // Prefer verified Supabase row -> licensed provider -> public live session feed -> explicit Unavailable
   const items: MarketUpdateItem[] = CANONICAL_MARKET_INSTRUMENTS.map((inst) => {
+    const symSeries = seriesBySymbol.get(inst.symbol.toUpperCase());
+    const seriesMapped = symSeries ? seriesPayloadToMarketItem(symSeries) : null;
+
     const fromDb = dbLatestBySymbol.get(inst.symbol.toUpperCase());
-    if (fromDb) return fromDb;
+    if (fromDb) {
+      return {
+        ...fromDb,
+        sparkline: fromDb.sparkline ?? seriesMapped?.sparkline,
+        projectedTargetLabel: seriesMapped?.projectedTargetLabel,
+        projectedDeltaLabel: seriesMapped?.projectedDeltaLabel,
+      };
+    }
 
     const fromProvider = providerQuotes.find((q) => q.symbol === inst.symbol);
-    if (fromProvider) {
-      return licensedQuoteToMarketItem(fromProvider, 'provider', false);
+    if (fromProvider && fromProvider.currentValue !== null) {
+      const mappedProvider = licensedQuoteToMarketItem(fromProvider, 'provider', false);
+      return {
+        ...mappedProvider,
+        sparkline: seriesMapped?.sparkline,
+        projectedTargetLabel: seriesMapped?.projectedTargetLabel,
+        projectedDeltaLabel: seriesMapped?.projectedDeltaLabel,
+      };
+    }
+
+    if (seriesMapped && seriesMapped.hasVerifiedValue) {
+      return seriesMapped;
     }
 
     return (
@@ -495,8 +529,13 @@ export async function getMarketUpdates(): Promise<{
   const anyLiveProviderValue = providerQuotes.some((q) => q.currentValue !== null);
   return {
     items,
+    liveSeries,
     dailySummaries,
-    configuredProviderName,
+    configuredProviderName:
+      configuredProviderName ??
+      (liveSeries.some((s) => s.currentValue !== null)
+        ? 'Yahoo Finance / ECB Public Delayed Telemetry'
+        : null),
     checkedAtIso,
     dataOrigin: hasSupabaseData || anyLiveProviderValue ? 'supabase' : 'sample',
   };
@@ -1327,6 +1366,7 @@ export async function getHomepageIntelligenceData() {
     headlines: allArticles.items,
     featured: featuredArticles.items,
     markets: marketUpdates.items,
+    liveSeries: marketUpdates.liveSeries,
     marketCheckedAtIso: marketUpdates.checkedAtIso,
     marketProviderName: marketUpdates.configuredProviderName,
     business: businessArticles.items,

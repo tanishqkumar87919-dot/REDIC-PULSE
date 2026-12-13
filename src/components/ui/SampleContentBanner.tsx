@@ -17,7 +17,7 @@ export function SampleContentBanner({
     <div
       role="note"
       aria-label="Development Sample Content Notice"
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-[var(--rp-border-strong)] border-l-4 border-l-[var(--rp-warning)] bg-[var(--rp-bg-surface)] px-4 py-2.5 text-xs ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-[2px] border-2 border-[var(--rp-border-box)] border-l-[6px] border-l-[#F5C518] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs shadow-[2px_2px_0_0_var(--rp-box-shadow)] ${className}`}
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <Badge variant="warning">DEVELOPMENT SAMPLE CONTENT</Badge>

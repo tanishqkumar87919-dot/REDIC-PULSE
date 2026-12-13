@@ -55,7 +55,7 @@ export default async function LatestNewsPage({
 
   return (
     <Container className="space-y-8 py-12 sm:py-16">
-      <div className="space-y-3 border-b border-[var(--rp-border-subtle)] pb-8">
+      <div className="space-y-3 border-b-2 border-[var(--rp-border-box)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="electric">NEWSROOM WIRE</Badge>
@@ -96,10 +96,10 @@ export default async function LatestNewsPage({
         <Link
           href={query ? `/news?q=${encodeURIComponent(query)}` : '/news'}
           className={cn(
-            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border-2 px-3 py-1.5 font-mono text-xs font-semibold transition-colors',
             !validCategory && !isPersonalizedMode
-              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+              ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] shadow-[2px_2px_0_0_var(--rp-box-shadow)]'
+              : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
           )}
         >
           All Categories
@@ -107,10 +107,10 @@ export default async function LatestNewsPage({
         <Link
           href="/news?feed=following"
           className={cn(
-            'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
+            'rounded-[2px] border-2 px-3 py-1.5 font-mono text-xs font-semibold transition-colors',
             isPersonalizedMode
-              ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
-              : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+              ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] shadow-[2px_2px_0_0_var(--rp-box-shadow)]'
+              : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
           )}
         >
           My Followed Feed
@@ -125,10 +125,10 @@ export default async function LatestNewsPage({
               key={v.slug}
               href={`/news?${params.toString()}`}
               className={cn(
-                'rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors',
+                'rounded-[2px] border-2 px-3 py-1.5 font-mono text-xs font-semibold transition-colors',
                 active
-                  ? 'border-[var(--rp-btn-primary-bg)] bg-[var(--rp-btn-primary-bg)] font-semibold text-[var(--rp-btn-primary-text)]'
-                  : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-text-primary)]'
+                  ? 'border-[#111111] bg-[var(--rp-btn-primary-bg)] text-[var(--rp-btn-primary-text)] shadow-[2px_2px_0_0_var(--rp-box-shadow)]'
+                  : 'border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[#F5C518]'
               )}
             >
               {v.shortLabel}

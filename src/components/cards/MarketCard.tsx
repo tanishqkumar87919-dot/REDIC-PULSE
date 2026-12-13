@@ -16,9 +16,91 @@ export interface MarketCardProps {
   recordedAtLabel?: string;
   statusTag?: string;
   dataStatus?: 'live' | 'delayed' | 'unavailable';
+  sparkline?: number[];
+  projectedTargetLabel?: string;
+  projectedDeltaLabel?: string;
   tone?: 'auto' | 'dark';
   loading?: boolean;
   className?: string;
+}
+
+function MarketCardSparkline({
+  points,
+  direction,
+  isDark,
+}: {
+  points: number[];
+  direction: MarketDirection;
+  isDark: boolean;
+}) {
+  if (points.length < 4) return null;
+
+  const minVal = Math.min(...points);
+  const maxVal = Math.max(...points);
+  const span = Math.max(maxVal - minVal, 1e-6);
+  const w = 92;
+  const h = 30;
+  const padY = 3;
+
+  const splitIdx = Math.max(2, points.length - 4);
+  const toX = (i: number) => (i / (points.length - 1)) * w;
+  const toY = (v: number) => h - padY - ((v - minVal) / span) * (h - padY * 2);
+
+  const observedPath = points
+    .slice(0, splitIdx)
+    .map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`)
+    .join(' ');
+
+  const forecastPath = points
+    .slice(splitIdx - 1)
+    .map((v, idx) => `${toX(splitIdx - 1 + idx).toFixed(1)},${toY(v).toFixed(1)}`)
+    .join(' ');
+
+  const strokeColor =
+    direction === 'up'
+      ? isDark
+        ? '#3CC48D'
+        : '#1F7A52'
+      : direction === 'down'
+        ? isDark
+          ? '#EF6868'
+          : '#C43E3E'
+        : isDark
+          ? '#FFFFFF'
+          : '#111111';
+
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      className="h-8 w-24 shrink-0"
+      role="img"
+      aria-label="Recent trend and predicted trajectory sparkline"
+    >
+      <polyline
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={observedPath}
+      />
+      <polyline
+        fill="none"
+        stroke="#F5C518"
+        strokeWidth="2"
+        strokeDasharray="3 2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={forecastPath}
+      />
+      <circle
+        cx={toX(points.length - 1)}
+        cy={toY(points[points.length - 1]!)}
+        r="2.5"
+        fill="#F5C518"
+      />
+    </svg>
+  );
 }
 
 export function MarketCardSkeleton({ className }: { className?: string }) {
@@ -54,6 +136,9 @@ export function MarketCard({
   recordedAtLabel,
   statusTag,
   dataStatus,
+  sparkline,
+  projectedTargetLabel,
+  projectedDeltaLabel,
   tone = 'auto',
   loading = false,
   className,
@@ -76,22 +161,22 @@ export function MarketCard({
   const leftRuleClass =
     direction === 'up'
       ? isDark
-        ? 'border-l-2 border-l-[#3CC48D]'
-        : 'border-l-2 border-l-[var(--rp-positive)]'
+        ? 'border-l-[6px] border-l-[#3CC48D]'
+        : 'border-l-[6px] border-l-[var(--rp-positive)]'
       : direction === 'down'
         ? isDark
-          ? 'border-l-2 border-l-[#EF6868]'
-          : 'border-l-2 border-l-[var(--rp-negative)]'
+          ? 'border-l-[6px] border-l-[#EF6868]'
+          : 'border-l-[6px] border-l-[var(--rp-negative)]'
         : direction === 'awaiting-feed' || dataStatus === 'unavailable'
-          ? 'border-l-2 border-l-[#F5C518]'
-          : 'border-l-2 border-l-[var(--rp-border-strong)]';
+          ? 'border-l-[6px] border-l-[#F5C518]'
+          : 'border-l-[6px] border-l-[var(--rp-border-strong)]';
 
   const darkDeltaClasses =
     direction === 'up'
-      ? 'border-[#3CC48D]/45 bg-[#3CC48D]/15 text-[#3CC48D]'
+      ? 'border-[#3CC48D]/50 bg-[#3CC48D]/15 text-[#3CC48D]'
       : direction === 'down'
-        ? 'border-[#EF6868]/45 bg-[#EF6868]/15 text-[#EF6868]'
-        : 'border-[#F5C518]/45 bg-[#F5C518]/15 text-[#FFD84D]';
+        ? 'border-[#EF6868]/50 bg-[#EF6868]/15 text-[#EF6868]'
+        : 'border-[#F5C518]/50 bg-[#F5C518]/15 text-[#FFD84D]';
 
   const autoDeltaColor =
     direction === 'up'
@@ -107,12 +192,12 @@ export function MarketCard({
       <CardHeader
         className={cn(
           'flex min-w-0 items-center justify-between gap-2 py-2.5',
-          isDark && 'border-b-[#333331]'
+          isDark && 'border-b-[#3A3A37]'
         )}
       >
         <span
           className={cn(
-            'min-w-0 truncate font-mono text-xs font-semibold tracking-[0.06em]',
+            'min-w-0 truncate font-mono text-xs font-bold tracking-[0.06em]',
             isDark ? 'text-[#FFD84D]' : 'text-[var(--rp-text-primary)]'
           )}
         >
@@ -121,23 +206,29 @@ export function MarketCard({
         <Badge
           variant="neutral"
           className={cn(
-            'shrink-0',
-            isDark && 'border-[#40403C] bg-[#171717] text-[#E5E2D8]'
+            'shrink-0 border',
+            isDark && 'border-[#4A4A46] bg-[#171717] text-[#E5E2D8]'
           )}
         >
           {exchange}
         </Badge>
       </CardHeader>
 
-      <CardBody className="min-w-0 space-y-2 py-4">
-        <p
-          className={cn(
-            'font-display text-xs font-medium',
-            isDark ? 'text-[#CFCCC2]' : 'text-[var(--rp-text-secondary)]'
-          )}
-        >
-          {name}
-        </p>
+      <CardBody className="min-w-0 space-y-2.5 py-4">
+        <div className="flex items-start justify-between gap-2">
+          <p
+            className={cn(
+              'font-display text-xs font-semibold',
+              isDark ? 'text-[#DEDCD4]' : 'text-[var(--rp-text-secondary)]'
+            )}
+          >
+            {name}
+          </p>
+          {sparkline && sparkline.length >= 4 ? (
+            <MarketCardSparkline points={sparkline} direction={direction} isDark={isDark} />
+          ) : null}
+        </div>
+
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <span
             className={cn(
@@ -148,7 +239,7 @@ export function MarketCard({
                     isDark ? 'text-[#A3A198]' : 'text-[var(--rp-text-muted)]'
                   )
                 : cn(
-                    'text-2xl font-semibold',
+                    'text-2xl font-bold',
                     isDark ? 'text-white' : 'text-[var(--rp-text-primary)]'
                   )
             )}
@@ -157,18 +248,34 @@ export function MarketCard({
           </span>
           <Badge
             variant={badgeVariant}
-            className={cn('max-w-full', isDark ? darkDeltaClasses : autoDeltaColor)}
+            className={cn('max-w-full font-bold', isDark ? darkDeltaClasses : autoDeltaColor)}
           >
             {deltaLabel}
           </Badge>
         </div>
+
+        {projectedTargetLabel ? (
+          <div
+            className={cn(
+              'flex items-center justify-between gap-2 rounded-[2px] border px-2.5 py-1.5 font-mono text-[10px] tabular-nums',
+              isDark
+                ? 'border-[#3A3A37] bg-[#171717] text-[#CFCCC2]'
+                : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] text-[var(--rp-text-secondary)]'
+            )}
+          >
+            <span>+7D MODEL TARGET</span>
+            <span className="font-semibold text-[#FFD84D]">
+              {projectedTargetLabel} {projectedDeltaLabel ? `(${projectedDeltaLabel})` : ''}
+            </span>
+          </div>
+        ) : null}
       </CardBody>
 
       <CardFooter
         className={cn(
           'flex min-w-0 flex-col items-start gap-1 py-2.5 font-mono text-[10px]',
           isDark
-            ? 'border-t-[#333331] bg-[#171717] text-[#A3A198]'
+            ? 'border-t-[#3A3A37] bg-[#171717] text-[#A3A198]'
             : 'bg-[var(--rp-bg-canvas)]/60 text-[var(--rp-text-muted)]'
         )}
       >

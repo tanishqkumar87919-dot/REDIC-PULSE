@@ -72,6 +72,9 @@ export interface MarketUpdateItem {
   recordedAt: string;
   hasVerifiedValue: boolean;
   isSample: boolean;
+  sparkline?: number[];
+  projectedTargetLabel?: string;
+  projectedDeltaLabel?: string;
 }
 
 export interface IpoItem {

@@ -49,7 +49,7 @@ export function SearchFilterBar({
       onSubmit={handleSubmit}
       action={actionPath}
       method="GET"
-      className="grid gap-3 rounded-[2px] border border-[var(--rp-border-strong)] bg-[var(--rp-bg-surface)] p-3.5 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_240px_auto]"
+      className="grid gap-3 rounded-[2px] border-2 border-[var(--rp-border-box)] bg-[var(--rp-bg-surface)] p-4 shadow-[3px_3px_0_0_var(--rp-box-shadow)] sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_240px_auto]"
     >
       <div className="relative">
         <label htmlFor="platform-search-input" className="sr-only">

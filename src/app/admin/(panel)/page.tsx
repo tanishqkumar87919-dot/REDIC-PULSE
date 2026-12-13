@@ -43,7 +43,7 @@ export default async function AdminOverviewPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rp-border-strong)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[var(--rp-border-box)] pb-5">
         <div className="space-y-1">
           <Badge variant="neutral">01 · DASHBOARD OVERVIEW</Badge>
           <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[var(--rp-text-primary)] sm:text-3xl">
@@ -73,7 +73,7 @@ export default async function AdminOverviewPage({
       {/* Top KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {kpis.map((kpi) => (
-          <Card key={kpi.label} className="border-t-2 border-t-[#111111] dark:border-t-[#F5C518]">
+          <Card key={kpi.label} className="border-t-[5px] border-t-[#111111] dark:border-t-[#F5C518]">
             <CardHeader className="flex items-center justify-between gap-2 py-2.5">
               <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--rp-text-muted)] uppercase">
                 {kpi.badge}

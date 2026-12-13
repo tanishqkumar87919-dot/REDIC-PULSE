@@ -54,8 +54,10 @@ html[data-theme="light"] {
   --rp-text-secondary: #3A3A38;
   --rp-text-muted: #5C5C58;
 
-  --rp-border-subtle: #E5E2D8;
-  --rp-border-strong: #C9C4B5;
+  --rp-border-subtle: #D5D0C3;
+  --rp-border-strong: #111111;
+  --rp-border-box: #111111;
+  --rp-box-shadow: rgba(17, 17, 17, 0.9);
 
   --rp-accent: #F5C518;
   --rp-accent-hover: #DDA80E;
@@ -115,8 +117,10 @@ html[data-theme="dark"] {
   --rp-text-secondary: #DEDCD4;
   --rp-text-muted: #A3A198;
 
-  --rp-border-subtle: #333331;
-  --rp-border-strong: #4A4A46;
+  --rp-border-subtle: #3D3D39;
+  --rp-border-strong: #F5C518;
+  --rp-border-box: #52524D;
+  --rp-box-shadow: #000000;
 
   --rp-accent: #F5C518;
   --rp-accent-hover: #DDA80E;

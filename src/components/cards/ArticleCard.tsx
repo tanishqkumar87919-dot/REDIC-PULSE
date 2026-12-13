@@ -84,8 +84,8 @@ export function ArticleCard({
     <Card
       className={cn(
         featured
-          ? 'border-t-2 border-t-[var(--rp-accent)] lg:col-span-2'
-          : 'border-t-2 border-t-[var(--rp-text-primary)]',
+          ? 'border-t-[5px] border-t-[#F5C518] lg:col-span-2'
+          : 'border-t-[5px] border-t-[#111111] dark:border-t-[#F5C518]',
         className
       )}
     >

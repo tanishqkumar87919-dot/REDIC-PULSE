@@ -64,8 +64,8 @@ export function NewsCard({
   }
 
   return (
-    <Card className={cn('group min-w-0 border-t-2 border-t-[var(--rp-border-strong)] transition-colors hover:border-t-[var(--rp-accent)]', className)}>
-      <CardHeader className="flex items-center justify-between gap-2 border-b-[var(--rp-border-subtle)] py-2.5">
+    <Card className={cn('group min-w-0 border-t-[5px] border-t-[#111111] transition-colors dark:border-t-[#F5C518] hover:border-t-[#F5C518]', className)}>
+      <CardHeader className="flex items-center justify-between gap-2 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant="electric">{verticalLabel}</Badge>
           {statusLabel ? (
