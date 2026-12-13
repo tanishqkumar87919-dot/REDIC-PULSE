@@ -1,0 +1,78 @@
+# REDIC PULSE — System Architecture (Phase 01)
+
+> **Tagline:** Stay Informed. Stay Ahead.  
+> **Scope:** Indian News & Business Intelligence Platform Foundation
+
+## 1. Directory Structure
+
+```text
+├── public/
+│   ├── frames/                  # Preserved 141 spatial PNG frames
+│   ├── index.html               # Preserved standalone scroll showcase
+│   ├── styles.css               # Preserved showcase styles
+│   └── app.js                   # Preserved showcase canvas/scrubber runtime
+├── server.mjs                   # Preserved standalone localhost server (`npm run showcase`)
+├── src/
+│   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
+│   │   ├── api/health/route.ts  # Health & Supabase config/connectivity diagnostics
+│   │   ├── verticals/[slug]/    # Dynamic module pages for all 7 intelligence verticals
+│   │   ├── error.tsx            # Route-level error boundary
+│   │   ├── global-error.tsx     # Root fatal error boundary
+│   │   ├── not-found.tsx        # 404 fallback
+│   │   ├── globals.css          # Tailwind CSS v4 entry & font tokens
+│   │   ├── layout.tsx           # Root document shell, Google fonts, metadata
+│   │   └── page.tsx             # Platform foundation overview & readiness dashboard
+│   ├── components/
+│   │   ├── layout/              # Shared header and footer navigation chrome
+│   │   └── ui/                  # Reusable typed UI primitives (Button, Card, Badge, Container, SectionHeading)
+│   ├── config/
+│   │   ├── env.ts               # Validated public vs. server-only environment helpers
+│   │   ├── site.ts              # Brand metadata and global navigation links
+│   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
+│   ├── lib/
+│   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
+│   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
+│   │   └── utils/               # Lightweight `cn` class helper
+│   ├── types/
+│   │   ├── api.ts               # Standardized API response & health check payloads
+│   │   ├── database.ts          # Typed PostgreSQL / Supabase table contracts
+│   │   └── domain.ts            # Core platform domain types
+│   └── proxy.ts                 # Next.js 16 request proxy refreshing Supabase Auth cookies
+├── .env.example                 # Safe documented environment template (no secrets)
+├── next.config.ts               # Strict Next.js configuration & Supabase Storage image remotePatterns
+├── postcss.config.mjs           # Tailwind CSS v4 PostCSS plugin configuration
+└── tsconfig.json                # Strict TypeScript config with `@/*` path mapping
+```
+
+## 2. Core Intelligence Verticals (`src/config/verticals.ts`)
+1. **Business & Startups** (`/verticals/business-startups`)
+2. **Stock Markets & Financial Updates** (`/verticals/stock-markets`)
+3. **Technology & AI Developments** (`/verticals/technology-ai`)
+4. **Government Schemes & Policies** (`/verticals/government-policies`)
+5. **Upcoming Launches & Projects** (`/verticals/upcoming-launches`)
+6. **Developer Ecosystem & Open Source** (`/verticals/developer-ecosystem`)
+7. **Future Markets & Industry Research** (`/verticals/future-markets`)
+
+## 3. Environment & Security Model (`src/config/env.ts`)
+- **Public variables** (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`): statically accessed so Next.js safely inlines them for browser/SSR use under PostgreSQL Row-Level Security (RLS).
+- **Server-only secrets** (`SUPABASE_SERVICE_ROLE_KEY`): read exclusively through `requireSupabaseServiceRoleKey()` inside server-only modules (`src/lib/supabase/admin.ts`), guarded with `typeof window !== 'undefined'` checks and never serialized in API responses.
+- **No crash on unconfigured setup**: `getSupabaseConfigStatus()` and `checkSupabaseHealth()` truthfully report `unconfigured` status until `.env.local` or Vercel Environment Variables are populated.
+
+## 4. Supabase Integration Architecture (`src/lib/supabase/`)
+- **Browser Client (`client.ts`)**: `createBrowserClient<Database>` singleton for client-side auth and RLS-protected queries.
+- **Server Client (`server.ts`)**: async `createServerClient<Database>` wired to Next.js `cookies()` for Server Components and Route Handlers.
+- **Admin Client (`admin.ts`)**: non-persisted `createClient<Database>` strictly for trusted backend jobs.
+- **Session Refresh Proxy (`proxy.ts` + `src/proxy.ts`)**: Next.js 16 `proxy` convention refreshing Supabase Auth cookies on incoming requests while bypassing static/frame assets and safely passing through if Supabase keys are not yet configured.
+- **Storage (`storage.ts`)**: typed helpers for `briefing-media` and `avatars` buckets (`getPublicStorageUrl`, `createSignedStorageUrl`, `createSignedUploadTarget`).
+- **Database Schema Contract (`src/types/database.ts`)**: defines `profiles`, `intelligence_verticals`, `briefings`, `bookmarks`, and `media_assets`.
+
+## 5. API & Error Handling Layer (`src/lib/api/`)
+- **`errors.ts`**: `AppError` base class with typed codes (`BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFIGURATION_ERROR`, `UPSTREAM_ERROR`, `TIMEOUT_ERROR`, `INTERNAL_ERROR`). Non-operational errors are scrubbed before leaving the server.
+- **`response.ts`**: `apiSuccess` and `apiError` produce consistent `{ ok, data | error, timestamp }` JSON envelopes.
+- **`client.ts`**: `apiRequest` enforces JSON parsing, `AbortController` timeouts, and normalized error propagation.
+
+## 6. Deployment & Local Scripts
+- `npm run dev` — Start Next.js App Router development server (`http://localhost:3000` or `-p <port>`).
+- `npm run typecheck` — Run strict TypeScript checking (`tsc --noEmit`).
+- `npm run build` / `npm start` — Production build and server ready for Vercel deployment.
+- `npm run showcase` — Launch the preserved standalone 141-frame spatial showcase (`server.mjs` on port `4173`).

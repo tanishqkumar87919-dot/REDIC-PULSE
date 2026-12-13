@@ -1,5 +1,21 @@
+# OS & logs
 .DS_Store
-node_modules/
 *.log
+
+# Dependencies
+node_modules/
+
+# Next.js & build output
+.next/
+out/
+build/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Environment variables (never commit secrets)
 .env
 .env.*
+!.env.example
+
+# Vercel
+.vercel

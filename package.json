@@ -1,14 +1,32 @@
 {
-  "name": "redic-pulse-spatial-scroll",
-  "version": "1.0.0",
+  "name": "redic-pulse",
+  "version": "0.1.0",
   "private": true,
-  "description": "Smooth scroll-scrubbed 141-frame architectural real estate showcase served on localhost.",
+  "description": "REDIC PULSE — Indian News & Business Intelligence Platform (Next.js App Router, TypeScript, Tailwind CSS, Supabase). Stay Informed. Stay Ahead.",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node server.mjs"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "showcase": "node server.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }
