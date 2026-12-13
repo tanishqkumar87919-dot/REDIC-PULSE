@@ -150,6 +150,12 @@ export default async function HomePage() {
                     </dd>
                   </div>
                 </dl>
+                <a
+                  href="/api/db-status"
+                  className="inline-block font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                >
+                  Inspect /api/db-status diagnostics →
+                </a>
               </CardBody>
             </Card>
 

@@ -31,6 +31,16 @@ export async function generateMetadata({
   };
 }
 
+const VERTICAL_TABLE_MAP: Record<string, string> = {
+  'business-startups': 'public.articles + public.categories',
+  'stock-markets': 'public.market_updates + public.ipo_information',
+  'technology-ai': 'public.articles + public.industry_research',
+  'government-policies': 'public.government_schemes + public.articles',
+  'upcoming-launches': 'public.upcoming_launches + public.articles',
+  'developer-ecosystem': 'public.developer_projects + public.articles',
+  'future-markets': 'public.industry_research + public.research_reports',
+};
+
 export default async function VerticalPage({
   params,
 }: {
@@ -44,6 +54,7 @@ export default async function VerticalPage({
   }
 
   const supabaseHealth = await checkSupabaseHealth();
+  const backingTables = VERTICAL_TABLE_MAP[vertical.slug] ?? 'public.articles + public.categories';
 
   return (
     <Container className="space-y-10 py-14 sm:py-18">
@@ -106,19 +117,19 @@ export default async function VerticalPage({
           </CardHeader>
           <CardBody className="space-y-4 text-sm leading-relaxed text-[var(--rp-text-secondary)]">
             <p>
-              This vertical maps directly to{' '}
-              <code className="font-mono text-[var(--rp-accent-ink)]">public.briefings</code> in{' '}
+              This vertical binds directly to{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">{backingTables}</code> in{' '}
               <code className="font-mono text-[var(--rp-accent-ink)]">src/types/database.ts</code>{' '}
-              filtered by{' '}
+              joined via{' '}
               <code className="font-mono text-[var(--rp-accent-ink)]">
-                vertical_slug = &apos;{vertical.slug}&apos;
+                categories.slug = &apos;{vertical.slug}&apos;
               </code>
               .
             </p>
             <p className="text-[var(--rp-text-muted)]">
-              NewsCard, ArticleCard, and MarketCard visual components are verified under{' '}
-              <code className="font-mono text-[var(--rp-accent-ink)]">/design-system</code>. No
-              synthetic news stories are fabricated before live database ingestion.
+              NewsCard, ArticleCard, and MarketCard UI contracts are verified under{' '}
+              <code className="font-mono text-[var(--rp-accent-ink)]">/design-system</code>.
+              Live database population and editorial ingestion run in subsequent phases.
             </p>
           </CardBody>
         </Card>

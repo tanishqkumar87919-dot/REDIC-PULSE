@@ -2,8 +2,9 @@ import { UpstreamError } from '@/lib/api/errors';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export const STORAGE_BUCKETS = {
-  briefingMedia: 'briefing-media',
-  avatars: 'avatars',
+  publicMedia: 'public-media',
+  researchReports: 'research-reports',
+  userAvatars: 'user-avatars',
 } as const;
 
 export type StorageBucketName = (typeof STORAGE_BUCKETS)[keyof typeof STORAGE_BUCKETS];

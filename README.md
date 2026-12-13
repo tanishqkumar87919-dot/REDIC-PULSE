@@ -3,16 +3,18 @@
 **Stay Informed. Stay Ahead.**  
 Indian news and business intelligence platform built with Next.js (App Router), TypeScript, React, Tailwind CSS, and Supabase (PostgreSQL, Auth, Storage), alongside the preserved 141-frame smooth-scroll spatial showcase.
 
-## Phase 01 Foundation
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete module map, environment variable rules, Supabase integration boundaries, and API error-handling architecture.
+## Documentation
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, Next.js App Router boundaries, and API contracts.
+- [DATABASE.md](./DATABASE.md) — Supabase PostgreSQL schema (20 domain tables), RLS security policies, Storage buckets, and migration guide.
 
 ## Setup & Scripts
 1. Copy `.env.example` to `.env.local` and configure your Supabase project values when ready:
    ```bash
    cp .env.example .env.local
    ```
-2. Run typecheck and Next.js development server:
+2. Validate SQL migrations & TypeScript types:
    ```bash
+   npm run db:validate
    npm run typecheck
    npm run dev
    ```

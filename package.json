@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "db:validate": "node scripts/validate-migrations.mjs",
     "showcase": "node server.mjs"
   },
   "dependencies": {

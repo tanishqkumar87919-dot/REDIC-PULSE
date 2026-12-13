@@ -15,7 +15,8 @@
 ├── src/
 │   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
 │   │   ├── api/
-│   │   │   ├── briefing-preferences/route.ts # Server validation endpoint for editorial preference form
+│   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
+│   │   │   ├── db-status/route.ts # Live database connectivity, RLS & Storage diagnostics
 │   │   │   └── health/route.ts  # Health & Supabase config/connectivity diagnostics
 │   │   ├── design-system/       # Phase 02 visual identity, light/dark themes, and UI component lab
 │   │   ├── verticals/[slug]/    # Dynamic module pages for all 7 intelligence verticals
@@ -75,7 +76,7 @@
 - **Admin Client (`admin.ts`)**: non-persisted `createClient<Database>` strictly for trusted backend jobs.
 - **Session Refresh Proxy (`proxy.ts` + `src/proxy.ts`)**: Next.js 16 `proxy` convention refreshing Supabase Auth cookies on incoming requests while bypassing static/frame assets and safely passing through if Supabase keys are not yet configured.
 - **Storage (`storage.ts`)**: typed helpers for `briefing-media` and `avatars` buckets (`getPublicStorageUrl`, `createSignedStorageUrl`, `createSignedUploadTarget`).
-- **Database Schema Contract (`src/types/database.ts`)**: defines `profiles`, `intelligence_verticals`, `briefings`, `bookmarks`, and `media_assets`.
+- **Database Schema Contract (`src/types/database.ts` & `DATABASE.md`)**: 20 canonical domain tables (`users`, `user_roles`, `categories`, `media_library`, `authors`, `tags`, `articles`, `article_sources`, `market_updates`, `ipo_information`, `government_schemes`, `upcoming_launches`, `developer_projects`, `industry_research`, `research_reports`, `newsletter_subscribers`, `bookmarks`, `notifications`, `admin_activity_logs`, `website_settings`) plus `article_tags`, full RLS policies, and Storage buckets (`public-media`, `research-reports`, `user-avatars`) defined in `supabase/migrations/`.
 
 ## 5. API & Error Handling Layer (`src/lib/api/`)
 - **`errors.ts`**: `AppError` base class with typed codes (`BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFIGURATION_ERROR`, `UPSTREAM_ERROR`, `TIMEOUT_ERROR`, `INTERNAL_ERROR`). Non-operational errors are scrubbed before leaving the server.

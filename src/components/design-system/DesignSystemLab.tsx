@@ -293,7 +293,7 @@ export function DesignSystemLab() {
               byline="REDIC PULSE Editorial Desk"
               readTimeLabel="SCHEMA BOUND"
               takeaways={[
-                'PostgreSQL `public.briefings` typed row mapping',
+                'PostgreSQL `public.articles` typed row mapping',
                 'Interactive local bookmark toggle with aria-pressed',
               ]}
               href="/verticals/technology-ai"
@@ -309,7 +309,7 @@ export function DesignSystemLab() {
               statusLabel="SPECIMEN"
               title="Compact Regulatory & Union Policy Dispatch Card"
               summary="Designed for crisp scanability of PLI scheme notices, RBI circulars, and SEBI consultations."
-              sourceLabel="Schema: public.briefings"
+              sourceLabel="Schema: public.government_schemes"
               publishedLabel="PHASE 02 UI"
               href="/verticals/government-policies"
               bookmarked={savedIds.includes('specimen-news-1')}
