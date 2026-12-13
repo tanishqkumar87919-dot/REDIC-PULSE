@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseConfigStatus, isSupabasePublicConfigured } from '@/config/env';
 import { BadRequestError, NotFoundError, UpstreamError } from '@/lib/api/errors';
-import { buildPublicMediaObjectUrl, revalidatePublicArticlePaths } from '@/lib/cms/revalidation';
+import { buildPublicMediaObjectUrl, revalidateModulePaths, revalidatePublicArticlePaths } from '@/lib/cms/revalidation';
 import { isValidUuid, type ValidatedArticlePayload } from '@/lib/cms/validation';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -440,6 +440,80 @@ export async function promoteDueScheduledArticles(options: {
     promotedCount: promotedSlugs.length,
     promotedSlugs,
   };
+}
+
+/**
+ * Promotes due verified scheduled items in government_schemes, developer_projects,
+ * and upcoming_launches when `scheduled_at <= now()`.
+ */
+export async function promoteDueScheduledModuleRecords(options: {
+  actorUserId?: string;
+  supabaseOverride?: SupabaseClient<Database>;
+} = {}): Promise<{ promotedCount: number }> {
+  if (!isSupabasePublicConfigured()) {
+    return { promotedCount: 0 };
+  }
+
+  let client = options.supabaseOverride;
+  if (!client) {
+    const cfg = getSupabaseConfigStatus();
+    if (!cfg.adminConfigured) return { promotedCount: 0 };
+    client = createSupabaseAdminClient();
+  }
+
+  const nowIso = new Date().toISOString();
+  let promotedCount = 0;
+
+  const specs = [
+    { table: 'government_schemes' as const, labelCol: 'title', route: '/government' },
+    { table: 'developer_projects' as const, labelCol: 'name', route: '/developers' },
+    { table: 'upcoming_launches' as const, labelCol: 'title', route: '/upcoming' },
+  ];
+
+  for (const spec of specs) {
+    const { data: dueRows } = await client
+      .from(spec.table)
+      .select(`id, ${spec.labelCol}, scheduled_at`)
+      .eq('status', 'scheduled')
+      .eq('is_verified', true)
+      .not('scheduled_at', 'is', null)
+      .lte('scheduled_at', nowIso)
+      .limit(40);
+
+    const typed = (dueRows ?? []) as unknown as Array<{
+      id: string;
+      title?: string;
+      name?: string;
+      scheduled_at: string | null;
+    }>;
+
+    for (const row of typed) {
+      const { error } = await client
+        .from(spec.table)
+        .update({
+          status: 'published',
+          published_at: row.scheduled_at || nowIso,
+          scheduled_at: null,
+        })
+        .eq('id', row.id)
+        .eq('status', 'scheduled')
+        .eq('is_verified', true);
+
+      if (!error) {
+        promotedCount += 1;
+        revalidateModulePaths([spec.route]);
+        await client.from('admin_activity_logs').insert({
+          actor_user_id: options.actorUserId ?? null,
+          action: 'AUTO_PUBLISH_SCHEDULED_MODULE',
+          target_table: spec.table,
+          target_id: row.id,
+          summary: `Promoted scheduled ${spec.table} "${row.title ?? row.name ?? row.id}" to published.`,
+        });
+      }
+    }
+  }
+
+  return { promotedCount };
 }
 
 export function assertArticleFound<T>(record: T | null): T {

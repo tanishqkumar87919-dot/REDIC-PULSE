@@ -3,7 +3,10 @@ import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
 import { matchesArticleBeat } from '@/config/module-beats';
 import { buildPublicMediaObjectUrl } from '@/lib/cms/revalidation';
-import { promoteDueScheduledArticles } from '@/lib/cms/service';
+import {
+  promoteDueScheduledArticles,
+  promoteDueScheduledModuleRecords,
+} from '@/lib/cms/service';
 import {
   CANONICAL_MARKET_INSTRUMENTS,
   fetchLicensedProviderQuotes,
@@ -538,131 +541,236 @@ export async function getIpoInformation(): Promise<{
   return { items: [...SAMPLE_IPOS], dataOrigin: 'sample' };
 }
 
-export async function getGovernmentSchemes(): Promise<{
+export async function getGovernmentSchemes(options: {
+  schemeCategory?: string;
+} = {}): Promise<{
   items: GovernmentSchemeItem[];
   dataOrigin: DataOrigin;
 }> {
+  const { schemeCategory } = options;
   const supabase = createPublicReadClient();
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      await promoteDueScheduledModuleRecords().catch(() => undefined);
+
+      let dbQuery = supabase
         .from('government_schemes')
         .select('*')
         .eq('status', 'published')
+        .eq('is_verified', true)
         .order('published_at', { ascending: false, nullsFirst: false })
-        .limit(12);
+        .limit(24);
 
-      if (!error && data && data.length > 0) {
-        return {
-          dataOrigin: 'supabase',
-          items: data.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            title: row.title,
-            ministry: row.ministry,
-            jurisdiction: row.jurisdiction,
-            sectorFocus: row.sector_focus,
-            eligibilitySummary: row.eligibility_summary,
-            benefitsSummary: row.benefits_summary,
-            outlayCrores: Number(row.outlay_crores ?? 0),
-            officialUrl: row.official_url ?? 'https://www.india.gov.in',
-            publishedAt: row.published_at ?? row.created_at,
-            isSample: false,
-          })),
-        };
+      if (schemeCategory && schemeCategory !== 'all') {
+        dbQuery = dbQuery.eq('scheme_category', schemeCategory);
+      }
+
+      const { data, error } = await dbQuery;
+
+      if (!error && data) {
+        const nowMs = Date.now();
+        const visible = data.filter(
+          (row) => !row.published_at || Date.parse(row.published_at) <= nowMs
+        );
+
+        if (visible.length > 0) {
+          return {
+            dataOrigin: 'supabase',
+            items: visible.map((row) => ({
+              id: row.id,
+              slug: row.slug,
+              title: row.title,
+              schemeCategory: row.scheme_category,
+              ministry: row.ministry,
+              jurisdiction: row.jurisdiction,
+              sectorFocus: row.sector_focus,
+              description: row.description || row.benefits_summary,
+              eligibilitySummary: row.eligibility_summary,
+              benefitsSummary: row.benefits_summary,
+              applicationProcedure: row.application_procedure || 'Visit official portal linked below.',
+              outlayCrores: Number(row.outlay_crores ?? 0),
+              officialUrl: row.official_url ?? 'https://www.india.gov.in',
+              isVerified: Boolean(row.is_verified),
+              publishedAt: row.published_at ?? row.created_at,
+              isSample: false,
+            })),
+          };
+        }
+
+        const { count: totalLive } = await supabase
+          .from('government_schemes')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'published')
+          .eq('is_verified', true);
+
+        if ((totalLive ?? 0) > 0) {
+          return { items: [], dataOrigin: 'supabase' };
+        }
       }
     } catch {
       // Fallback
     }
   }
 
-  return { items: [...SAMPLE_GOVERNMENT_SCHEMES], dataOrigin: 'sample' };
+  const filtered = SAMPLE_GOVERNMENT_SCHEMES.filter(
+    (s) => !schemeCategory || schemeCategory === 'all' || s.schemeCategory === schemeCategory
+  );
+  return { items: filtered, dataOrigin: 'sample' };
 }
 
-export async function getUpcomingLaunches(): Promise<{
+export async function getUpcomingLaunches(options: {
+  launchType?: string;
+} = {}): Promise<{
   items: UpcomingLaunchItem[];
   dataOrigin: DataOrigin;
 }> {
+  const { launchType } = options;
   const supabase = createPublicReadClient();
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      await promoteDueScheduledModuleRecords().catch(() => undefined);
+
+      let dbQuery = supabase
         .from('upcoming_launches')
         .select('*')
         .eq('status', 'published')
+        .eq('is_verified', true)
         .order('expected_date', { ascending: true, nullsFirst: false })
-        .limit(12);
+        .limit(24);
 
-      if (!error && data && data.length > 0) {
-        return {
-          dataOrigin: 'supabase',
-          items: data.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            title: row.title,
-            organization: row.organization,
-            launchType: row.launch_type,
-            region: row.region,
-            expectedWindow: row.expected_window ?? row.expected_date ?? 'TBD',
-            launchStatus: row.launch_status,
-            summary: row.summary,
-            referenceUrl: row.reference_url ?? '#',
-            publishedAt: row.published_at ?? row.created_at,
-            isSample: false,
-          })),
-        };
+      if (launchType && launchType !== 'all') {
+        dbQuery = dbQuery.eq('launch_type', launchType);
+      }
+
+      const { data, error } = await dbQuery;
+
+      if (!error && data) {
+        const nowMs = Date.now();
+        const visible = data.filter(
+          (row) => !row.published_at || Date.parse(row.published_at) <= nowMs
+        );
+
+        if (visible.length > 0) {
+          return {
+            dataOrigin: 'supabase',
+            items: visible.map((row) => ({
+              id: row.id,
+              slug: row.slug,
+              title: row.title,
+              organization: row.organization,
+              launchType: row.launch_type,
+              region: row.region,
+              expectedWindow: row.expected_window ?? row.expected_date ?? 'TBD',
+              launchStatus: row.launch_status,
+              summary: row.summary,
+              sourceName: row.source_name || row.organization,
+              referenceUrl: row.reference_url ?? '#',
+              isVerified: Boolean(row.is_verified),
+              publishedAt: row.published_at ?? row.created_at,
+              isSample: false,
+            })),
+          };
+        }
+
+        const { count: totalLive } = await supabase
+          .from('upcoming_launches')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'published')
+          .eq('is_verified', true);
+
+        if ((totalLive ?? 0) > 0) {
+          return { items: [], dataOrigin: 'supabase' };
+        }
       }
     } catch {
       // Fallback
     }
   }
 
-  return { items: [...SAMPLE_UPCOMING_LAUNCHES], dataOrigin: 'sample' };
+  const filtered = SAMPLE_UPCOMING_LAUNCHES.filter(
+    (l) => !launchType || launchType === 'all' || l.launchType === launchType
+  );
+  return { items: filtered, dataOrigin: 'sample' };
 }
 
-export async function getDeveloperProjects(): Promise<{
+export async function getDeveloperProjects(options: {
+  entryType?: string;
+} = {}): Promise<{
   items: DeveloperProjectItem[];
   dataOrigin: DataOrigin;
 }> {
+  const { entryType } = options;
   const supabase = createPublicReadClient();
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      await promoteDueScheduledModuleRecords().catch(() => undefined);
+
+      let dbQuery = supabase
         .from('developer_projects')
         .select('*')
         .eq('status', 'published')
+        .eq('is_verified', true)
         .order('stars_snapshot', { ascending: false })
-        .limit(12);
+        .limit(24);
 
-      if (!error && data && data.length > 0) {
-        return {
-          dataOrigin: 'supabase',
-          items: data.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            name: row.name,
-            maintainer: row.maintainer,
-            repoUrl: row.repo_url,
-            homepageUrl: row.homepage_url ?? undefined,
-            primaryLanguage: row.primary_language,
-            license: row.license,
-            ecosystemTag: row.ecosystem_tag,
-            starsSnapshot: row.stars_snapshot,
-            summary: row.summary,
-            publishedAt: row.published_at ?? row.created_at,
-            isSample: false,
-          })),
-        };
+      if (entryType && entryType !== 'all') {
+        dbQuery = dbQuery.eq('entry_type', entryType);
+      }
+
+      const { data, error } = await dbQuery;
+
+      if (!error && data) {
+        const nowMs = Date.now();
+        const visible = data.filter(
+          (row) => !row.published_at || Date.parse(row.published_at) <= nowMs
+        );
+
+        if (visible.length > 0) {
+          return {
+            dataOrigin: 'supabase',
+            items: visible.map((row) => ({
+              id: row.id,
+              slug: row.slug,
+              name: row.name,
+              entryType: row.entry_type,
+              maintainer: row.maintainer,
+              repoUrl: row.repo_url ?? undefined,
+              homepageUrl: row.homepage_url ?? undefined,
+              primaryLanguage: row.primary_language,
+              license: row.license,
+              ecosystemTag: row.ecosystem_tag,
+              releaseOrEventLabel: row.release_or_event_label ?? undefined,
+              starsSnapshot: row.stars_snapshot,
+              summary: row.summary,
+              isVerified: Boolean(row.is_verified),
+              publishedAt: row.published_at ?? row.created_at,
+              isSample: false,
+            })),
+          };
+        }
+
+        const { count: totalLive } = await supabase
+          .from('developer_projects')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'published')
+          .eq('is_verified', true);
+
+        if ((totalLive ?? 0) > 0) {
+          return { items: [], dataOrigin: 'supabase' };
+        }
       }
     } catch {
       // Fallback
     }
   }
 
-  return { items: [...SAMPLE_DEVELOPER_PROJECTS], dataOrigin: 'sample' };
+  const filtered = SAMPLE_DEVELOPER_PROJECTS.filter(
+    (d) => !entryType || entryType === 'all' || d.entryType === entryType
+  );
+  return { items: filtered, dataOrigin: 'sample' };
 }
 
 export async function getIndustryResearch(): Promise<{

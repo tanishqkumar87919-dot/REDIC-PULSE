@@ -12,6 +12,7 @@
     "db:validate": "node scripts/validate-migrations.mjs",
     "cms:test": "node scripts/test-cms-workflow.mjs",
     "modules:test": "node scripts/test-modules.mjs",
+    "phase8:test": "node scripts/test-phase8-modules.mjs",
     "showcase": "node server.mjs"
   },
   "dependencies": {

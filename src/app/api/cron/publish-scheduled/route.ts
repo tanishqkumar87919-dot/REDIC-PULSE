@@ -1,7 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import { ConfigurationError, UnauthorizedError } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
-import { promoteDueScheduledArticles } from '@/lib/cms/service';
+import {
+  promoteDueScheduledArticles,
+  promoteDueScheduledModuleRecords,
+} from '@/lib/cms/service';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,8 +33,15 @@ export async function POST(request: Request) {
       throw new UnauthorizedError('Invalid scheduled publishing authorization token.');
     }
 
-    const result = await promoteDueScheduledArticles();
-    return apiSuccess(result);
+    const [articlesRes, modulesRes] = await Promise.all([
+      promoteDueScheduledArticles(),
+      promoteDueScheduledModuleRecords(),
+    ]);
+    return apiSuccess({
+      promotedCount: articlesRes.promotedCount + modulesRes.promotedCount,
+      promotedSlugs: articlesRes.promotedSlugs,
+      promotedModuleCount: modulesRes.promotedCount,
+    });
   } catch (error) {
     return apiError(error);
   }

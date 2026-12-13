@@ -35,7 +35,7 @@
 │   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
 │   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + full CMS composer (`/admin/articles/new`, `/admin/articles/[id]`, `/admin/articles/[id]/preview`)
 │   │   ├── api/
-│   │   │   ├── admin/           # RBAC-guarded admin, CMS & Market APIs (`stats`, `records`, `notifications`, `auth/*`, `cms/*`, `markets/updates`, `markets/ipos`, `markets/sync`)
+│   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market & Module APIs (`stats`, `records`, `notifications`, `auth/*`, `cms/*`, `markets/*`, `modules/government`, `modules/developers`, `modules/upcoming`)
 │   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
 │   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
@@ -70,6 +70,7 @@
 │   │   ├── auth/                # RBAC matrix (`rbac.ts`) and server-side admin guards (`admin-guard.ts`)
 │   │   ├── cms/                 # Rich text AST (`rich-text.ts`), CMS validators (`validation.ts`), CRUD/publish service (`service.ts`), cache revalidation (`revalidation.ts`)
 │   │   ├── markets/             # Licensed market-data provider adapter (`provider.ts`) and quote/IPO validators (`validation.ts`)
+│   │   ├── modules/             # Verified Gov/DevHub/Launches validators (`validation.ts`) and shared CRUD/scheduling handler (`api-handler.ts`)
 │   │   ├── data/                # Public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
 │   │   └── utils/               # Lightweight `cn` class helper and `formatShortDate`

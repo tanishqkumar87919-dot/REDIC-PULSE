@@ -314,6 +314,33 @@ export async function PATCH(request: Request) {
       throw new ForbiddenError('Only editors and admins may schedule, publish, or archive content.');
     }
 
+    const hasScheduleColumn =
+      tableName === 'articles' ||
+      tableName === 'government_schemes' ||
+      tableName === 'developer_projects' ||
+      tableName === 'upcoming_launches';
+
+    const requiresVerification =
+      tableName === 'government_schemes' ||
+      tableName === 'developer_projects' ||
+      tableName === 'upcoming_launches';
+
+    if (
+      requiresVerification &&
+      (nextStatus === 'published' || nextStatus === 'scheduled')
+    ) {
+      const { data: targetRow } = await supabase
+        .from(tableName as 'government_schemes')
+        .select('id, is_verified')
+        .eq('id', body.id)
+        .maybeSingle();
+      if (!targetRow?.is_verified) {
+        throw new BadRequestError(
+          'Unverified information cannot be published or scheduled as a confirmed announcement.'
+        );
+      }
+    }
+
     const publishUpdate: {
       status: PublishStatus;
       published_at?: string | null;
@@ -323,13 +350,13 @@ export async function PATCH(request: Request) {
     };
     if (nextStatus === 'published') {
       publishUpdate.published_at = new Date().toISOString();
-      if (tableName === 'articles') publishUpdate.scheduled_at = null;
+      if (hasScheduleColumn) publishUpdate.scheduled_at = null;
     } else if (nextStatus === 'scheduled') {
-      if (tableName !== 'articles') {
-        throw new BadRequestError('Scheduled status is currently supported for articles.');
+      if (!hasScheduleColumn) {
+        throw new BadRequestError('Scheduled status is not supported for this module table.');
       }
       if (!body.scheduledAt) {
-        throw new BadRequestError('scheduledAt timestamp is required when scheduling an article.');
+        throw new BadRequestError('scheduledAt timestamp is required when scheduling.');
       }
       const parsedDate = new Date(body.scheduledAt);
       if (Number.isNaN(parsedDate.getTime())) {
@@ -339,7 +366,7 @@ export async function PATCH(request: Request) {
       publishUpdate.published_at = null;
     } else {
       publishUpdate.published_at = null;
-      if (tableName === 'articles') publishUpdate.scheduled_at = null;
+      if (hasScheduleColumn) publishUpdate.scheduled_at = null;
     }
 
     const { error } = await supabase

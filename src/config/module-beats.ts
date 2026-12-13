@@ -106,6 +106,176 @@ export const TECHNOLOGY_BEATS: readonly ModuleBeatDefinition[] = [
   },
 ] as const;
 
+export const GOVERNMENT_SCHEME_CATEGORIES: readonly ModuleBeatDefinition[] = [
+  {
+    slug: 'central-scheme',
+    label: 'Central Government Schemes',
+    shortLabel: 'Central Scheme',
+    description: 'Union ministry welfare, industrial PLI, and flagship national programs.',
+    keywords: ['union', 'central', 'ministry'],
+  },
+  {
+    slug: 'state-scheme',
+    label: 'State Government Schemes',
+    shortLabel: 'State Scheme',
+    description: 'State-level industrial policies, subsidies, and citizen initiatives.',
+    keywords: ['state', 'maharashtra', 'karnataka', 'tamil nadu', 'gujarat'],
+  },
+  {
+    slug: 'msme-initiative',
+    label: 'MSME Initiatives',
+    shortLabel: 'MSME',
+    description: 'Credit guarantees, CGTMSE, Udyam registration incentives, and working-capital schemes.',
+    keywords: ['msme', 'credit guarantee', 'udyam'],
+  },
+  {
+    slug: 'startup-policy',
+    label: 'Startup Policies',
+    shortLabel: 'Startup Policy',
+    description: 'DPIIT Fund of Funds, angel tax exemptions, deep-tech grants, and state startup missions.',
+    keywords: ['startup', 'dpiit', 'dli', 'seed fund'],
+  },
+  {
+    slug: 'education-policy',
+    label: 'Education Policies',
+    shortLabel: 'Education',
+    description: 'Higher education fellowships, AICTE/NEP reforms, AI labs, and R&D grants.',
+    keywords: ['education', 'university', 'fellowship', 'nep', 'skill'],
+  },
+  {
+    slug: 'employment-opportunity',
+    label: 'Employment Opportunities',
+    shortLabel: 'Employment',
+    description: 'National apprenticeship incentives, EPFO payroll subsidies, and public sector drives.',
+    keywords: ['employment', 'apprentice', 'hiring', 'workforce', 'jobs'],
+  },
+  {
+    slug: 'infrastructure-project',
+    label: 'Infrastructure Projects',
+    shortLabel: 'Infrastructure',
+    description: 'PM Gati Shakti corridors, freight terminals, green grids, and industrial parks.',
+    keywords: ['infrastructure', 'corridor', 'highway', 'port', 'rail', 'grid'],
+  },
+  {
+    slug: 'budget-announcement',
+    label: 'Budget Announcements',
+    shortLabel: 'Budget',
+    description: 'Union and State budget allocations, capex outlays, tax revisions, and customs schedules.',
+    keywords: ['budget', 'finance act', 'capex', 'outlay', 'tax'],
+  },
+] as const;
+
+export const DEVELOPER_ENTRY_TYPES: readonly ModuleBeatDefinition[] = [
+  {
+    slug: 'github-project',
+    label: 'GitHub Projects',
+    shortLabel: 'GitHub',
+    description: 'Public repositories, SDKs, and DPI protocols hosted on GitHub.',
+    keywords: ['github', 'repo'],
+  },
+  {
+    slug: 'open-source-tool',
+    label: 'Open-Source Tools',
+    shortLabel: 'OSS Tool',
+    description: 'CLI tools, linters, compilers, observability utilities, and local developer tools.',
+    keywords: ['tool', 'cli', 'utility'],
+  },
+  {
+    slug: 'api',
+    label: 'APIs',
+    shortLabel: 'API',
+    description: 'Open financial, DPI, cloud, AI inference, and identity REST/GraphQL/gRPC interfaces.',
+    keywords: ['api', 'endpoint', 'spec'],
+  },
+  {
+    slug: 'framework',
+    label: 'Frameworks',
+    shortLabel: 'Framework',
+    description: 'Web, agentic AI, data engineering, and UI application frameworks.',
+    keywords: ['framework', 'sdk'],
+  },
+  {
+    slug: 'programming-language',
+    label: 'Programming Languages',
+    shortLabel: 'Language',
+    description: 'Compiler releases, language specifications, runtimes, and type system updates.',
+    keywords: ['language', 'compiler', 'runtime', 'rust', 'typescript', 'python'],
+  },
+  {
+    slug: 'developer-event',
+    label: 'Developer Events',
+    shortLabel: 'Dev Event',
+    description: 'Engineering summits, open-source conferences, workshops, and ecosystem meetups.',
+    keywords: ['summit', 'conference', 'meetup', 'event'],
+  },
+  {
+    slug: 'hackathon',
+    label: 'Hackathons',
+    shortLabel: 'Hackathon',
+    description: 'Verified national and institutional hackathons, bounties, and buildathons.',
+    keywords: ['hackathon', 'bounty', 'buildathon'],
+  },
+  {
+    slug: 'software-release',
+    label: 'Software Releases',
+    shortLabel: 'Release',
+    description: 'Major GA releases, LTS upgrades, security patches, and developer changelogs.',
+    keywords: ['release', 'version', 'changelog'],
+  },
+] as const;
+
+export const UPCOMING_LAUNCH_TYPES: readonly ModuleBeatDefinition[] = [
+  {
+    slug: 'smartphones',
+    label: 'Upcoming Smartphones',
+    shortLabel: 'Smartphones',
+    description: 'Confirmed flagship handsets, domestic hardware lines, and BIS-certified devices.',
+    keywords: ['smartphone', 'handset', 'mobile'],
+  },
+  {
+    slug: 'ai-tools',
+    label: 'AI Tools',
+    shortLabel: 'AI Tools',
+    description: 'Officially announced AI copilots, Indic voice/LLM suites, and enterprise platforms.',
+    keywords: ['ai tool', 'model', 'assistant'],
+  },
+  {
+    slug: 'software-launches',
+    label: 'Software Launches',
+    shortLabel: 'Software',
+    description: 'Major SaaS, developer suite, operating system, and cloud platform launches.',
+    keywords: ['software', 'saas', 'platform'],
+  },
+  {
+    slug: 'startup-launches',
+    label: 'Startup Launches',
+    shortLabel: 'Startup Launch',
+    description: 'Officially announced venture product rollouts and fintech/deep-tech commercial debuts.',
+    keywords: ['startup'],
+  },
+  {
+    slug: 'business-projects',
+    label: 'Business Projects',
+    shortLabel: 'Business Project',
+    description: 'Confirmed manufacturing plants, joint-venture facilities, and commercial capacity additions.',
+    keywords: ['plant', 'factory', 'business'],
+  },
+  {
+    slug: 'infrastructure-projects',
+    label: 'Infrastructure Projects',
+    shortLabel: 'Infrastructure',
+    description: 'Freight corridors, subsea cable stations, megawatt EV hubs, and port expansions.',
+    keywords: ['corridor', 'cargo', 'infrastructure', 'charging'],
+  },
+  {
+    slug: 'technology-announcements',
+    label: 'Technology Announcements',
+    shortLabel: 'Tech Announcement',
+    description: 'Confirmed silicon, telecom spectrum, satellite, and grid-storage deployments.',
+    keywords: ['announcement', 'semiconductor', 'telecom', 'subsea'],
+  },
+] as const;
+
 export function getModuleBeatsForVertical(vertical: VerticalSlug | string): readonly ModuleBeatDefinition[] {
   if (vertical === 'business-startups') return BUSINESS_BEATS;
   if (vertical === 'technology-ai') return TECHNOLOGY_BEATS;

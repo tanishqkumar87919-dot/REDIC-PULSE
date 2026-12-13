@@ -96,13 +96,17 @@ export interface GovernmentSchemeItem {
   id: string;
   slug: string;
   title: string;
+  schemeCategory: string;
   ministry: string;
   jurisdiction: string;
   sectorFocus: string;
+  description: string;
   eligibilitySummary: string;
   benefitsSummary: string;
+  applicationProcedure: string;
   outlayCrores: number;
   officialUrl: string;
+  isVerified: boolean;
   publishedAt: string;
   isSample: boolean;
 }
@@ -117,7 +121,9 @@ export interface UpcomingLaunchItem {
   expectedWindow: string;
   launchStatus: LaunchStatus;
   summary: string;
+  sourceName: string;
   referenceUrl: string;
+  isVerified: boolean;
   publishedAt: string;
   isSample: boolean;
 }
@@ -126,14 +132,17 @@ export interface DeveloperProjectItem {
   id: string;
   slug: string;
   name: string;
+  entryType: string;
   maintainer: string;
-  repoUrl: string;
+  repoUrl?: string;
   homepageUrl?: string;
   primaryLanguage: string;
   license: string;
   ecosystemTag: string;
+  releaseOrEventLabel?: string;
   starsSnapshot: number;
   summary: string;
+  isVerified: boolean;
   publishedAt: string;
   isSample: boolean;
 }

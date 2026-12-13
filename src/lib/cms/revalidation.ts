@@ -63,3 +63,14 @@ export function revalidatePublicArticlePaths(options: {
     }
   }
 }
+
+export function revalidateModulePaths(extraPaths: readonly string[]): void {
+  const targets = new Set<string>(['/', '/search', ...extraPaths]);
+  for (const route of targets) {
+    try {
+      revalidatePath(route);
+    } catch {
+      // Safe no-op
+    }
+  }
+}

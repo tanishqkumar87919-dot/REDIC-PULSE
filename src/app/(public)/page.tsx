@@ -261,7 +261,7 @@ export default async function HomePage() {
                 <Card key={launch.id}>
                   <CardHeader className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
-                      {launch.launchType} · {launch.region}
+                      {launch.launchStatus.replace('_', ' ').toUpperCase()} · {launch.region}
                     </span>
                     <Badge variant="electric">{launch.expectedWindow}</Badge>
                   </CardHeader>
@@ -272,7 +272,9 @@ export default async function HomePage() {
                     <p className="text-sm text-[var(--rp-text-secondary)]">{launch.summary}</p>
                   </CardBody>
                   <CardFooter className="flex items-center justify-between font-mono text-xs">
-                    <span className="text-[var(--rp-text-muted)]">{launch.organization}</span>
+                    <span className="truncate text-[var(--rp-text-muted)]">
+                      Source: {launch.sourceName}
+                    </span>
                     <Link href="/upcoming" className="text-[var(--rp-accent-ink)] hover:underline">
                       Track →
                     </Link>
