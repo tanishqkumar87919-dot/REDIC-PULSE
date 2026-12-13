@@ -1,5 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
+import {
+  FUTURE_RESEARCH_CATEGORIES,
+  getFutureIndustryBySlug,
+} from '@/config/future-industries';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
 import { matchesArticleBeat } from '@/config/module-beats';
 import { buildPublicMediaObjectUrl } from '@/lib/cms/revalidation';
@@ -28,11 +32,15 @@ import type {
   DataOrigin,
   DeveloperProjectItem,
   GovernmentSchemeItem,
+  IndustryDossierSections,
   IndustryResearchItem,
   IpoItem,
   MarketUpdateItem,
   PaginatedResult,
+  ResearchChartSeries,
+  ResearchReferenceItem,
   ResearchReportItem,
+  ResearchStatisticItem,
   SearchHit,
   UpcomingLaunchItem,
 } from '@/types/content';
@@ -773,39 +781,126 @@ export async function getDeveloperProjects(options: {
   return { items: filtered, dataOrigin: 'sample' };
 }
 
-export async function getIndustryResearch(): Promise<{
+function parseSectionsJson(
+  raw: unknown,
+  fallbackSections?: IndustryDossierSections
+): IndustryDossierSections {
+  const s = (raw && typeof raw === 'object' ? raw : {}) as Partial<IndustryDossierSections>;
+  return {
+    overview: s.overview?.trim() || fallbackSections?.overview || '',
+    currentSituation: s.currentSituation?.trim() || fallbackSections?.currentSituation || '',
+    importantCompanies: s.importantCompanies?.trim() || fallbackSections?.importantCompanies || '',
+    governmentInitiatives:
+      s.governmentInitiatives?.trim() || fallbackSections?.governmentInitiatives || '',
+    marketDevelopments: s.marketDevelopments?.trim() || fallbackSections?.marketDevelopments || '',
+    growthDrivers: s.growthDrivers?.trim() || fallbackSections?.growthDrivers || '',
+    challenges: s.challenges?.trim() || fallbackSections?.challenges || '',
+    potentialOpportunities:
+      s.potentialOpportunities?.trim() || fallbackSections?.potentialOpportunities || '',
+    futureOutlook: s.futureOutlook?.trim() || fallbackSections?.futureOutlook || '',
+  };
+}
+
+function mapIndustryResearchRow(
+  row: Database['public']['Tables']['industry_research']['Row']
+): IndustryResearchItem {
+  const catMeta = getFutureIndustryBySlug(row.research_category);
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    researchCategory: row.research_category,
+    sector: row.sector,
+    horizonYears: row.horizon_years,
+    projectedCagr:
+      row.projected_cagr !== null && row.projected_cagr !== undefined
+        ? Number(row.projected_cagr)
+        : null,
+    summary: row.summary,
+    methodology: row.methodology ?? '',
+    keyFindings: Array.isArray(row.key_findings)
+      ? row.key_findings.filter((x): x is string => typeof x === 'string')
+      : [],
+    sections: parseSectionsJson(row.sections, catMeta?.defaultFrameworkSections),
+    statistics: Array.isArray(row.statistics)
+      ? (row.statistics as unknown as ResearchStatisticItem[])
+      : [],
+    charts: Array.isArray(row.charts)
+      ? (row.charts as unknown as ResearchChartSeries[])
+      : [],
+    references: Array.isArray(row.references_list)
+      ? (row.references_list as unknown as ResearchReferenceItem[])
+      : [],
+    isVerified: Boolean(row.is_verified),
+    publishedAt: row.published_at ?? row.created_at,
+    isSample: false,
+  };
+}
+
+function mapResearchReportRow(
+  row: Database['public']['Tables']['research_reports']['Row']
+): ResearchReportItem {
+  const catMeta = getFutureIndustryBySlug(row.research_category);
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    researchCategory: row.research_category,
+    summary: row.summary,
+    bodyMarkdown: row.body_markdown ?? '',
+    sectorLabel: catMeta?.name ?? 'Research Report',
+    pageCount: row.page_count ?? null,
+    isSubscriberOnly: row.is_subscriber_only,
+    downloadCount: row.download_count ?? 0,
+    hasPdfAsset: Boolean(row.report_media_id),
+    forecastNotice: row.forecast_notice,
+    statistics: Array.isArray(row.statistics)
+      ? (row.statistics as unknown as ResearchStatisticItem[])
+      : [],
+    charts: Array.isArray(row.charts)
+      ? (row.charts as unknown as ResearchChartSeries[])
+      : [],
+    references: Array.isArray(row.references_list)
+      ? (row.references_list as unknown as ResearchReferenceItem[])
+      : [],
+    isVerified: Boolean(row.is_verified),
+    publishedAt: row.published_at ?? row.created_at,
+    isSample: false,
+  };
+}
+
+export async function getIndustryResearch(options: {
+  researchCategory?: string;
+} = {}): Promise<{
   items: IndustryResearchItem[];
   dataOrigin: DataOrigin;
 }> {
+  const category = options.researchCategory?.trim();
   const supabase = createPublicReadClient();
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      await promoteDueScheduledModuleRecords();
+      const nowIso = new Date().toISOString();
+      let query = supabase
         .from('industry_research')
         .select('*')
         .eq('status', 'published')
+        .eq('is_verified', true)
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
         .order('published_at', { ascending: false, nullsFirst: false })
-        .limit(12);
+        .limit(24);
+
+      if (category) {
+        query = query.eq('research_category', category);
+      }
+
+      const { data, error } = await query;
 
       if (!error && data && data.length > 0) {
         return {
           dataOrigin: 'supabase',
-          items: data.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            title: row.title,
-            sector: row.sector,
-            horizonYears: row.horizon_years,
-            projectedCagr: Number(row.projected_cagr ?? 0),
-            summary: row.summary,
-            methodology: row.methodology ?? '',
-            keyFindings: Array.isArray(row.key_findings)
-              ? row.key_findings.filter((x): x is string => typeof x === 'string')
-              : [],
-            publishedAt: row.published_at ?? row.created_at,
-            isSample: false,
-          })),
+          items: data.map(mapIndustryResearchRow),
         };
       }
     } catch {
@@ -813,42 +908,133 @@ export async function getIndustryResearch(): Promise<{
     }
   }
 
-  return { items: [...SAMPLE_INDUSTRY_RESEARCH], dataOrigin: 'sample' };
+  const filtered = category
+    ? SAMPLE_INDUSTRY_RESEARCH.filter((s) => s.researchCategory === category)
+    : SAMPLE_INDUSTRY_RESEARCH;
+
+  return { items: [...filtered], dataOrigin: 'sample' };
 }
 
-export async function getResearchReports(options: {
-  page?: number;
-  pageSize?: number;
-} = {}): Promise<PaginatedResult<ResearchReportItem>> {
-  const { page = 1, pageSize = 6 } = options;
+export async function getIndustryStudyByCategoryOrSlug(slug: string): Promise<{
+  study: IndustryResearchItem | null;
+  categoryMeta: (typeof FUTURE_RESEARCH_CATEGORIES)[number] | undefined;
+  dataOrigin: DataOrigin;
+}> {
+  const normalized = slug.trim();
+  const categoryMeta = getFutureIndustryBySlug(normalized);
   const supabase = createPublicReadClient();
 
   if (supabase) {
     try {
+      await promoteDueScheduledModuleRecords();
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('industry_research')
+        .select('*')
+        .eq('status', 'published')
+        .eq('is_verified', true)
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
+        .or(`research_category.eq.${normalized},slug.eq.${normalized}`)
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          study: mapIndustryResearchRow(data),
+          categoryMeta: categoryMeta ?? getFutureIndustryBySlug(data.research_category),
+          dataOrigin: 'supabase',
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  const sampleMatch = SAMPLE_INDUSTRY_RESEARCH.find(
+    (s) => s.researchCategory === normalized || s.slug === normalized
+  );
+  if (sampleMatch) {
+    return {
+      study: sampleMatch,
+      categoryMeta: categoryMeta ?? getFutureIndustryBySlug(sampleMatch.researchCategory),
+      dataOrigin: 'sample',
+    };
+  }
+
+  if (categoryMeta) {
+    return {
+      study: {
+        id: `framework-${categoryMeta.slug}`,
+        slug: categoryMeta.slug,
+        title: `${categoryMeta.name} Intelligence Dossier`,
+        researchCategory: categoryMeta.slug,
+        sector: categoryMeta.name,
+        horizonYears: 5,
+        projectedCagr: null,
+        summary: categoryMeta.summary,
+        methodology:
+          'Structured REDIC PULSE 9-section industry framework. Verified empirical statistics and official circulars appear only once cited in PostgreSQL.',
+        keyFindings: [
+          `Primary official monitoring gateway: ${categoryMeta.officialPortalLabel}`,
+          'Numeric forecasts are omitted unless sourced from an external cited institution.',
+        ],
+        sections: { ...categoryMeta.defaultFrameworkSections },
+        statistics: [],
+        charts: [],
+        references: [
+          {
+            title: categoryMeta.officialPortalLabel,
+            url: categoryMeta.officialPortalUrl,
+            sourceType: 'government',
+            classification: 'factual',
+          },
+        ],
+        isVerified: true,
+        publishedAt: '2026-12-13T00:00:00Z',
+        isSample: true,
+      },
+      categoryMeta,
+      dataOrigin: 'sample',
+    };
+  }
+
+  return { study: null, categoryMeta: undefined, dataOrigin: 'sample' };
+}
+
+export async function getResearchReports(options: {
+  researchCategory?: string;
+  page?: number;
+  pageSize?: number;
+} = {}): Promise<PaginatedResult<ResearchReportItem>> {
+  const { researchCategory, page = 1, pageSize = 6 } = options;
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      await promoteDueScheduledModuleRecords();
+      const nowIso = new Date().toISOString();
       const from = (Math.max(1, page) - 1) * pageSize;
       const to = from + pageSize - 1;
-      const { data, count, error } = await supabase
+      let query = supabase
         .from('research_reports')
         .select('*', { count: 'exact' })
         .eq('status', 'published')
+        .eq('is_verified', true)
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
         .order('published_at', { ascending: false, nullsFirst: false })
         .range(from, to);
+
+      if (researchCategory) {
+        query = query.eq('research_category', researchCategory);
+      }
+
+      const { data, count, error } = await query;
 
       if (!error && data && data.length > 0) {
         const totalCount = count ?? data.length;
         return {
-          items: data.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            title: row.title,
-            summary: row.summary,
-            sectorLabel: 'Research Report',
-            pageCount: row.page_count ?? 0,
-            isSubscriberOnly: row.is_subscriber_only,
-            downloadCount: row.download_count,
-            publishedAt: row.published_at ?? row.created_at,
-            isSample: false,
-          })),
+          items: data.map(mapResearchReportRow),
           totalCount,
           page: Math.max(1, page),
           pageSize,
@@ -861,7 +1047,39 @@ export async function getResearchReports(options: {
     }
   }
 
-  return paginateArray(SAMPLE_RESEARCH_REPORTS, page, pageSize, 'sample');
+  const filtered = researchCategory
+    ? SAMPLE_RESEARCH_REPORTS.filter((r) => r.researchCategory === researchCategory)
+    : SAMPLE_RESEARCH_REPORTS;
+
+  return paginateArray(filtered, page, pageSize, 'sample');
+}
+
+export async function getResearchReportBySlug(slug: string): Promise<ResearchReportItem | null> {
+  const normalized = slug.trim();
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      await promoteDueScheduledModuleRecords();
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('research_reports')
+        .select('*')
+        .eq('slug', normalized)
+        .eq('status', 'published')
+        .eq('is_verified', true)
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapResearchReportRow(data);
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return SAMPLE_RESEARCH_REPORTS.find((r) => r.slug === normalized) ?? null;
 }
 
 export async function searchPlatform(options: {
@@ -969,14 +1187,15 @@ export async function searchPlatform(options: {
   }
 
   for (const report of reportsRes.items) {
+    const pagesLabel = report.pageCount !== null ? ` (${report.pageCount} pp.)` : '';
     pushIfMatched({
       id: report.id,
       kind: 'Research Report',
       categorySlug: 'future-markets',
       categoryLabel: 'Research',
       title: report.title,
-      summary: `${report.sectorLabel} (${report.pageCount} pp.) · ${report.summary}`,
-      href: '/research#reports',
+      summary: `${report.sectorLabel}${pagesLabel} · ${report.summary}`,
+      href: `/research/${report.slug}`,
       dateLabel: report.publishedAt.slice(0, 10),
       isSample: report.isSample,
     });

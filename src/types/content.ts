@@ -147,16 +147,66 @@ export interface DeveloperProjectItem {
   isSample: boolean;
 }
 
+export interface ResearchStatisticItem {
+  label: string;
+  value: string;
+  unit?: string;
+  period?: string;
+  sourceName: string;
+  sourceUrl: string;
+  kind: 'factual' | 'forecast';
+}
+
+export interface ResearchChartPoint {
+  label: string;
+  value: number;
+}
+
+export interface ResearchChartSeries {
+  title: string;
+  unit: string;
+  chartType: 'bar' | 'line';
+  kind: 'factual' | 'forecast';
+  sourceName: string;
+  points: ResearchChartPoint[];
+}
+
+export interface ResearchReferenceItem {
+  title: string;
+  url: string;
+  sourceType: string;
+  publishedLabel?: string;
+  classification: 'factual' | 'forecast_opinion';
+}
+
+export interface IndustryDossierSections {
+  overview: string;
+  currentSituation: string;
+  importantCompanies: string;
+  governmentInitiatives: string;
+  marketDevelopments: string;
+  growthDrivers: string;
+  challenges: string;
+  potentialOpportunities: string;
+  futureOutlook: string;
+}
+
 export interface IndustryResearchItem {
   id: string;
   slug: string;
   title: string;
+  researchCategory: string;
   sector: string;
   horizonYears: number;
-  projectedCagr: number;
+  projectedCagr: number | null;
   summary: string;
   methodology: string;
   keyFindings: string[];
+  sections: IndustryDossierSections;
+  statistics: ResearchStatisticItem[];
+  charts: ResearchChartSeries[];
+  references: ResearchReferenceItem[];
+  isVerified: boolean;
   publishedAt: string;
   isSample: boolean;
 }
@@ -165,11 +215,19 @@ export interface ResearchReportItem {
   id: string;
   slug: string;
   title: string;
+  researchCategory: string;
   summary: string;
+  bodyMarkdown: string;
   sectorLabel: string;
-  pageCount: number;
+  pageCount: number | null;
   isSubscriberOnly: boolean;
   downloadCount: number;
+  hasPdfAsset: boolean;
+  forecastNotice: string;
+  statistics: ResearchStatisticItem[];
+  charts: ResearchChartSeries[];
+  references: ResearchReferenceItem[];
+  isVerified: boolean;
   publishedAt: string;
   isSample: boolean;
 }

@@ -318,12 +318,16 @@ export async function PATCH(request: Request) {
       tableName === 'articles' ||
       tableName === 'government_schemes' ||
       tableName === 'developer_projects' ||
-      tableName === 'upcoming_launches';
+      tableName === 'upcoming_launches' ||
+      tableName === 'industry_research' ||
+      tableName === 'research_reports';
 
     const requiresVerification =
       tableName === 'government_schemes' ||
       tableName === 'developer_projects' ||
-      tableName === 'upcoming_launches';
+      tableName === 'upcoming_launches' ||
+      tableName === 'industry_research' ||
+      tableName === 'research_reports';
 
     if (
       requiresVerification &&

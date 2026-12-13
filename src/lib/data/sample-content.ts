@@ -768,38 +768,105 @@ export const SAMPLE_DEVELOPER_PROJECTS: readonly DeveloperProjectItem[] = [
   },
 ];
 
+// STRICT INTEGRITY RULE: Zero invented research statistics or CAGR numbers in unseeded mode.
 export const SAMPLE_INDUSTRY_RESEARCH: readonly IndustryResearchItem[] = [
   {
     id: 'sample-ind-01',
-    slug: 'india-bess-and-grid-flexibility-2031-sample',
-    title: 'India Grid-Scale Battery Storage & Industrial Power Outlook (2026–2031) (Sample)',
-    sector: 'Energy Storage & Clean Power',
+    slug: 'artificial-intelligence',
+    title: 'Artificial Intelligence — Sovereign Compute & Foundation Infrastructure Framework (Sample)',
+    researchCategory: 'artificial-intelligence',
+    sector: 'Artificial Intelligence',
     horizonYears: 5,
-    projectedCagr: 29.4,
+    projectedCagr: null,
     summary:
-      'Sample research study modeling declining LFP storage capex, renewable curtailment reduction, and industrial PPA economics.',
-    methodology: 'Bottom-up tender pipeline analysis + CEA capacity projections (Sample).',
+      'Sample industry dossier demonstrating factual baseline separation from analytical forecasts across domestic compute procurement and Indic foundational model pipelines.',
+    methodology: 'Official government circular review paired with clearly separated editorial outlook notes.',
     keyFindings: [
-      'Four-hour standalone BESS tariffs approach grid parity for evening peak shaving.',
-      'Domestic cathode and cell assembly reduce import exposure by the decade end.',
+      'Verified Fact: Public compute allocation mechanisms target subsidized access for domestic startups and researchers.',
+      'Analytical Forecast (Opinion): Enterprise adoption is projected by analysts to prioritize domain-tuned sovereign deployments.',
     ],
+    sections: {
+      overview:
+        'Covers domestic foundation model development, GPU cluster allocation frameworks, and enterprise AI infrastructure deployment across India.',
+      currentSituation:
+        'Compute capacity procurement is expanding via sovereign portals while enterprise buyers evaluate compliance and residency safeguards.',
+      importantCompanies:
+        'Domestic AI model startups, telecommunications data-center operators, system integrators, and cloud infrastructure providers.',
+      governmentInitiatives:
+        'IndiaAI Mission compute subsidies, AI Centres of Excellence, and MeitY dataset platforms.',
+      marketDevelopments:
+        'Rising emphasis on Indic multilingual benchmarks and regional hosting zones.',
+      growthDrivers:
+        'Enterprise workflow automation, telecom data centers, and skilled ML engineering talent pools.',
+      challenges:
+        'High upstream GPU capital intensity, power/cooling availability, and model governance auditing.',
+      potentialOpportunities:
+        'Sector-specific financial, healthcare, legal, and agri-advisory copilots hosted within domestic jurisdictions.',
+      futureOutlook:
+        'Forecast / Analytical Opinion: Industry analysts expect hybrid on-premise and sovereign cloud inference topologies to gain commercial preference over the medium term.',
+    },
+    statistics: [],
+    charts: [],
+    references: [
+      {
+        title: 'IndiaAI Official Portal (Factual Source)',
+        url: 'https://indiaai.gov.in',
+        sourceType: 'official_portal',
+        publishedLabel: 'Official Portal',
+        classification: 'factual',
+      },
+    ],
+    isVerified: true,
     publishedAt: '2026-12-11',
     isSample: true,
   },
   {
     id: 'sample-ind-02',
-    slug: 'commercial-space-launch-and-eo-analytics-india-sample',
-    title: 'Private Small-Lift Launch & Earth Observation Downstream Market (Sample)',
-    sector: 'SpaceTech & Geospatial AI',
+    slug: 'space-technology',
+    title: 'Space Technology — Private Launch & Earth Observation Framework (Sample)',
+    researchCategory: 'space-technology',
+    sector: 'Space Technology',
     horizonYears: 6,
-    projectedCagr: 24.8,
+    projectedCagr: null,
     summary:
-      'Sample study mapping IN-SPACe authorizations, sub-meter SAR imagery analytics, and agricultural/maritime enterprise demand.',
-    methodology: 'Launch manifest tracking + enterprise geospatial SaaS interviews (Sample).',
+      'Sample dossier mapping IN-SPACe regulatory framework, private orbital vehicle milestones, and downstream geospatial workflows without invented figures.',
+    methodology: 'Regulatory policy review + downstream enterprise adoption analysis (no synthetic figures).',
     keyFindings: [
-      'Downstream geospatial analytics capture >60% of recurring commercial revenue.',
-      'Crop yield, port congestion, and insurance underwriting drive domestic adoption.',
+      'Verified Fact: IN-SPACe serves as the single-window authorization agency for non-government space activities in India.',
+      'Analytical Forecast (Opinion): Recurring commercial contracts may tilt increasingly toward downstream EO analytics.',
     ],
+    sections: {
+      overview:
+        'Spans commercial launch vehicles, small-satellite manufacturing, ground stations, and Earth Observation analytics.',
+      currentSituation:
+        'Multiple private domestic launch and satellite ventures operate under IN-SPACe authorizations and ISRO technology transfers.',
+      importantCompanies:
+        'Domestic small-lift launch startups, satellite bus builders, SAR payload firms, and geospatial SaaS providers.',
+      governmentInitiatives:
+        'Indian Space Policy liberalization, IN-SPACe single-window framework, and NSIL commercial contracts.',
+      marketDevelopments:
+        'Expansion of downstream agri-monitoring, maritime compliance, and infrastructure inspection services.',
+      growthDrivers:
+        'Demand for sovereign dual-use imagery, lower satellite bus weights, and global export partnerships.',
+      challenges:
+        'High propulsion qualification costs, launch insurance premiums, and long sales cycles.',
+      potentialOpportunities:
+        'Constellation analytics APIs serving crop insurance, ports, defense surveillance, and utilities.',
+      futureOutlook:
+        'Forecast / Analytical Opinion: Editorial analysts anticipate steadier commercialization in downstream analytics before launch frequency scales rapidly.',
+    },
+    statistics: [],
+    charts: [],
+    references: [
+      {
+        title: 'IN-SPACe Official Portal (Factual Source)',
+        url: 'https://www.inspace.gov.in',
+        sourceType: 'regulatory_portal',
+        publishedLabel: 'Official Portal',
+        classification: 'factual',
+      },
+    ],
+    isVerified: true,
     publishedAt: '2026-12-04',
     isSample: true,
   },
@@ -808,41 +875,33 @@ export const SAMPLE_INDUSTRY_RESEARCH: readonly IndustryResearchItem[] = [
 export const SAMPLE_RESEARCH_REPORTS: readonly ResearchReportItem[] = [
   {
     id: 'sample-rep-01',
-    slug: 'india-sovereign-ai-datacenter-capex-report-2026-sample',
-    title: 'India Sovereign AI & Hyperscale Power-Water Infrastructure Report (Sample)',
+    slug: 'india-sovereign-ai-datacenter-framework-sample',
+    title: 'India Sovereign AI & Compute Infrastructure Dossier (Sample Template)',
+    researchCategory: 'artificial-intelligence',
     summary:
-      'Sample whitepaper specimen mapping 2026–2030 MW pipeline across Mumbai, Chennai, Hyderabad, and Noida clusters.',
-    sectorLabel: 'AI & Digital Infra',
-    pageCount: 42,
+      'Sample report layout showing strict separation of verified policy facts, cited statistical tables, SVG charts, and editorial forecasts (no invented figures).',
+    bodyMarkdown:
+      '## Verified Structural Context (Factual)\n\nThis sample research template demonstrates how REDIC PULSE separates **verified official policies and primary regulatory disclosures** from **editorial forecasts and analytical opinions**.\n\n### Editorial Methodology Notice\n\nStatistics and numerical charts render exclusively from administrator-published verified datasets with primary source URLs.',
+    sectorLabel: 'Artificial Intelligence',
+    pageCount: null,
     isSubscriberOnly: false,
-    downloadCount: 318,
+    downloadCount: 0,
+    hasPdfAsset: false,
+    forecastNotice:
+      'Analytical Notice: No synthetic market sizing statistics are displayed in unseeded mode. Qualitative sections distinguish verified policy mandates from forward-looking analytical commentary.',
+    statistics: [],
+    charts: [],
+    references: [
+      {
+        title: 'MeitY IndiaAI Mission Portal',
+        url: 'https://indiaai.gov.in',
+        sourceType: 'official_portal',
+        publishedLabel: 'Reference',
+        classification: 'factual',
+      },
+    ],
+    isVerified: true,
     publishedAt: '2026-12-12',
-    isSample: true,
-  },
-  {
-    id: 'sample-rep-02',
-    slug: 'pli-electronics-value-addition-audit-2026-sample',
-    title: 'Domestic Electronics Component Localization & Export Balance Sheet (Sample)',
-    summary:
-      'Sample research report auditing PCB, precision mechanics, and semiconductor assembly margins across key industrial corridors.',
-    sectorLabel: 'Manufacturing & Policy',
-    pageCount: 36,
-    isSubscriberOnly: true,
-    downloadCount: 204,
-    publishedAt: '2026-12-08',
-    isSample: true,
-  },
-  {
-    id: 'sample-rep-03',
-    slug: 'india-bess-and-green-ammonia-project-finance-sample',
-    title: 'Bankability of Hybrid Clean Power & Green Molecules in Western India (Sample)',
-    summary:
-      'Sample institutional report detailing debt-service coverage ratios, electrolyzer utilization, and port export logistics.',
-    sectorLabel: 'Future Markets',
-    pageCount: 54,
-    isSubscriberOnly: false,
-    downloadCount: 412,
-    publishedAt: '2026-12-02',
     isSample: true,
   },
 ];

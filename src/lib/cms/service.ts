@@ -443,8 +443,9 @@ export async function promoteDueScheduledArticles(options: {
 }
 
 /**
- * Promotes due verified scheduled items in government_schemes, developer_projects,
- * and upcoming_launches when `scheduled_at <= now()`.
+ * Promotes due verified scheduled items across module tables (government_schemes,
+ * developer_projects, upcoming_launches, industry_research, research_reports)
+ * when `scheduled_at <= now()`.
  */
 export async function promoteDueScheduledModuleRecords(options: {
   actorUserId?: string;
@@ -468,6 +469,8 @@ export async function promoteDueScheduledModuleRecords(options: {
     { table: 'government_schemes' as const, labelCol: 'title', route: '/government' },
     { table: 'developer_projects' as const, labelCol: 'name', route: '/developers' },
     { table: 'upcoming_launches' as const, labelCol: 'title', route: '/upcoming' },
+    { table: 'industry_research' as const, labelCol: 'title', route: '/future' },
+    { table: 'research_reports' as const, labelCol: 'title', route: '/research' },
   ];
 
   for (const spec of specs) {

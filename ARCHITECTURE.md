@@ -20,12 +20,12 @@
 │   │   │   ├── contact/         # Contact Us (/contact)
 │   │   │   ├── design-system/   # Visual identity, light/dark themes, and UI component lab
 │   │   │   ├── developers/      # Developer Hub (/developers)
-│   │   │   ├── future/          # Future Markets (/future)
+│   │   │   ├── future/          # Future Markets (/future) + 10-Sector 9-Section Dossiers (/future/[slug])
 │   │   │   ├── government/      # Government & Policies (/government)
 │   │   │   ├── markets/         # Stock Market & IPOs (/markets)
 │   │   │   ├── news/            # Latest News (/news) + Dynamic Article Detail (/news/[slug])
 │   │   │   ├── newsletter/      # Newsletter Subscription (/newsletter)
-│   │   │   ├── research/        # Industry Research & Reports (/research)
+│   │   │   ├── research/        # Industry Research & Reports (/research) + Report Detail & PDF (/research/[slug])
 │   │   │   ├── search/          # Global Search Results (/search)
 │   │   │   ├── technology/      # Technology & AI (/technology)
 │   │   │   ├── upcoming/        # Upcoming Launches (/upcoming)
@@ -33,9 +33,10 @@
 │   │   │   └── page.tsx         # 141-frame smooth-scroll showcase + 11 public editorial/market sections
 │   │   ├── admin/               # Protected RBAC Admin Control Panel (`/admin`, isolated from public layout)
 │   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
-│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + full CMS composer (`/admin/articles/new`, `/admin/articles/[id]`, `/admin/articles/[id]/preview`)
+│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + CMS composer + Research & PDF Studio (`/admin/future`, `/admin/research`)
 │   │   ├── api/
-│   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market & Module APIs (`stats`, `records`, `notifications`, `auth/*`, `cms/*`, `markets/*`, `modules/government`, `modules/developers`, `modules/upcoming`)
+│   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market, Module & Research APIs (`research/studies`, `research/reports`, `research/upload-pdf`)
+│   │   │   ├── research/[slug]/pdf/route.ts # Verified PDF download resolver with signed Supabase Storage URLs
 │   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
 │   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
@@ -48,13 +49,14 @@
 │   │   ├── globals.css          # Tailwind CSS v4 entry, Light/Dark theme CSS variables, skeleton shimmer
 │   │   └── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
 │   ├── components/
-│   │   ├── admin/               # AdminShell (collapsible sidebar), AdminCharts, AdminModuleClient, AdminNotificationsMenu, ConfirmDialog, AdminLoginForm
+│   │   ├── admin/               # AdminShell, AdminCharts, AdminModuleClient, Phase8ModuleAdminClient, ResearchAdminClient, ConfirmDialog
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
 │   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
-│   │   ├── cms/                 # ArticleRichContent renderer shared by /news/[slug] and /admin preview
+│   │   ├── cms/                 # ArticleRichContent renderer shared by /news/[slug], /research/[slug] and /admin preview
 │   │   ├── design-system/       # Interactive DesignSystemLab visual tester
 │   │   ├── forms/               # BriefingPreferencesForm & ContactForm
 │   │   ├── layout/              # Responsive SiteHeader (with mobile drawer) and 4-column SiteFooter
+│   │   ├── research/            # ResearchChartsView accessible SVG bar/line renderer with Factual vs Forecast tags
 │   │   ├── search/              # SearchFilterBar with query & category filtering
 │   │   ├── sections/            # Reusable VerticalDeskPage section template
 │   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
@@ -63,6 +65,7 @@
 │   │   └── verticals/           # Interactive VerticalExplorer filter/search grid
 │   ├── config/
 │   │   ├── env.ts               # Validated public vs. server-only environment helpers
+│   │   ├── future-industries.ts # Canonical 10 Future Research categories + 9-section Factual/Forecast structure
 │   │   ├── site.ts              # Brand metadata and global navigation links
 │   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
 │   ├── lib/
@@ -71,6 +74,7 @@
 │   │   ├── cms/                 # Rich text AST (`rich-text.ts`), CMS validators (`validation.ts`), CRUD/publish service (`service.ts`), cache revalidation (`revalidation.ts`)
 │   │   ├── markets/             # Licensed market-data provider adapter (`provider.ts`) and quote/IPO validators (`validation.ts`)
 │   │   ├── modules/             # Verified Gov/DevHub/Launches validators (`validation.ts`) and shared CRUD/scheduling handler (`api-handler.ts`)
+│   │   ├── research/            # Research dossier/report validators, PDF checks (`validation.ts`) & shared CRUD API handler (`api-handler.ts`)
 │   │   ├── data/                # Public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
 │   │   └── utils/               # Lightweight `cn` class helper and `formatShortDate`

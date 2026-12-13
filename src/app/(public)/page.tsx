@@ -347,8 +347,10 @@ export default async function HomePage() {
                     <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
                       {study.sector}
                     </span>
-                    <Badge variant="positive">
-                      {study.projectedCagr}% CAGR ({study.horizonYears}Y)
+                    <Badge variant={study.projectedCagr !== null ? 'warning' : 'electric'}>
+                      {study.projectedCagr !== null
+                        ? `Forecast ${study.projectedCagr}% CAGR (${study.horizonYears}Y)`
+                        : `${study.horizonYears}Y Sector Horizon`}
                     </Badge>
                   </CardHeader>
                   <CardBody className="space-y-2">
@@ -361,8 +363,11 @@ export default async function HomePage() {
                     <span className="text-[var(--rp-text-muted)]">
                       {study.isSample ? 'SAMPLE STUDY' : 'RESEARCH'}
                     </span>
-                    <Link href="/research" className="text-[var(--rp-accent-ink)] hover:underline">
-                      Reports Catalog →
+                    <Link
+                      href={`/future/${study.researchCategory}`}
+                      className="text-[var(--rp-accent-ink)] hover:underline"
+                    >
+                      9-Section Dossier →
                     </Link>
                   </CardFooter>
                 </Card>

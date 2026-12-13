@@ -13,6 +13,7 @@
     "cms:test": "node scripts/test-cms-workflow.mjs",
     "modules:test": "node scripts/test-modules.mjs",
     "phase8:test": "node scripts/test-phase8-modules.mjs",
+    "phase9:test": "node scripts/test-phase9-research.mjs",
     "showcase": "node server.mjs"
   },
   "dependencies": {
