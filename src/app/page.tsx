@@ -1,204 +1,380 @@
+import Link from 'next/link';
+import { ArticleListGrid } from '@/components/cards/ArticleListGrid';
 import { MarketCard } from '@/components/cards/MarketCard';
 import { BriefingPreferencesForm } from '@/components/forms/BriefingPreferencesForm';
 import { ScrollSequenceShowcase } from '@/components/showcase/ScrollSequenceShowcase';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
+import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { VerticalExplorer } from '@/components/verticals/VerticalExplorer';
-import { SITE_CONFIG } from '@/config/site';
+import { getHomepageIntelligenceData } from '@/lib/data/queries';
 import { checkSupabaseHealth } from '@/lib/supabase/health';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const supabaseHealth = await checkSupabaseHealth();
-
-  const supabaseBadgeVariant =
-    supabaseHealth.status === 'connected'
-      ? 'positive'
-      : supabaseHealth.status === 'unconfigured'
-        ? 'warning'
-        : 'negative';
+  const [supabaseHealth, data] = await Promise.all([
+    checkSupabaseHealth(),
+    getHomepageIntelligenceData(),
+  ]);
 
   return (
     <div className="bg-[var(--rp-bg-canvas)] text-[var(--rp-text-primary)]">
-      {/* Preserved 141-Frame Smooth Scroll-Scrubbed Animation Hero */}
+      {/* Preserved 141-Frame Smooth Scroll Animation Hero */}
       <ScrollSequenceShowcase supabaseStatus={supabaseHealth.status} />
 
-      {/* Seven Core Coverage Verticals + Interactive Search/Filter */}
+      {/* 1. Breaking News */}
       <section
-        id="verticals"
-        className="scroll-mt-16 border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] py-16 sm:py-20"
+        id="breaking"
+        className="scroll-mt-16 border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-8"
       >
-        <Container className="space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              eyebrow="CORE COVERAGE ARCHITECTURE"
-              title="Seven Intelligence Verticals"
-              description="Canonical domain modules configured for India-first business, capital market, technology, policy, infrastructure, developer, and research coverage."
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="electric">{SITE_CONFIG.regionFocus}</Badge>
-              <Badge variant={supabaseBadgeVariant}>
-                Supabase: {supabaseHealth.status.toUpperCase()}
+        <Container className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge variant="negative">BREAKING NEWS</Badge>
+              <Badge variant={data.dataOrigin === 'supabase' ? 'positive' : 'warning'}>
+                {data.dataOrigin === 'supabase' ? 'LIVE DATABASE' : 'DEVELOPMENT SAMPLE'}
               </Badge>
             </div>
+            <Link
+              href="/news"
+              className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+            >
+              All Latest News →
+            </Link>
           </div>
 
-          <VerticalExplorer />
+          <div className="grid gap-3 md:grid-cols-2">
+            {data.breaking.map((item) => (
+              <Link
+                key={item.id}
+                href={`/news/${item.slug}`}
+                className="flex flex-col justify-between gap-2 rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] p-4 transition-colors hover:border-[var(--rp-accent)]"
+              >
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="text-[var(--rp-accent-ink)]">{item.categoryShortLabel}</span>
+                  <span className="text-[var(--rp-text-muted)]">
+                    {item.isSample ? 'SAMPLE' : 'LIVE'} · {item.readTimeMinutes}m
+                  </span>
+                </div>
+                <p className="font-editorial text-lg leading-snug font-semibold text-[var(--rp-text-primary)]">
+                  {item.title}
+                </p>
+              </Link>
+            ))}
+          </div>
+
+          <SampleContentBanner dataOrigin={data.dataOrigin} />
         </Container>
       </section>
 
-      {/* Editorial Market Slots & Briefing Dispatch Preferences */}
-      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-16 sm:py-20">
-        <Container className="space-y-12">
+      {/* 2. Today's Headlines */}
+      <section id="headlines" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+        <Container className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeading
-              eyebrow="PHASE 02 // EDITORIAL & MARKET INTERFACE"
-              title="Financial Trackers & Reader Preferences"
-              description="Structured market card slots awaiting Phase 03 data ingestion alongside live briefing preference validation and the visual design system."
+              eyebrow="TODAY'S HEADLINES"
+              title="Daily India & Global Business Dispatch"
+              description="Lead reporting across capital markets, technology, regulatory policy, and enterprise execution."
             />
-            <Button href="/design-system" variant="outline" size="sm">
-              Open Design System Lab →
+            <Button href="/news" variant="outline" size="sm">
+              Browse Full Newsroom →
+            </Button>
+          </div>
+
+          <ArticleListGrid articles={data.headlines} />
+        </Container>
+      </section>
+
+      {/* 3. Featured Stories */}
+      <section
+        id="featured"
+        className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16"
+      >
+        <Container className="space-y-8">
+          <SectionHeading
+            eyebrow="FEATURED STORIES"
+            title="In-Depth Briefings & Sector Analysis"
+            description="Longform intelligence reports backed by primary regulatory filings and market data."
+          />
+
+          <ArticleListGrid
+            articles={data.featured}
+            layout="featured"
+            columnsClass="grid gap-5 lg:grid-cols-3"
+          />
+        </Container>
+      </section>
+
+      {/* 4. Market Snapshot */}
+      <section id="markets" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+        <Container className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="MARKET SNAPSHOT"
+              title="Indian Benchmarks, Yields & Currency"
+              description="Structured telemetry slots backed by public.market_updates and primary-market IPO filings."
+            />
+            <Button href="/markets" variant="outline" size="sm">
+              Stock Market &amp; IPO Desk →
             </Button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MarketCard
-              symbol="NIFTY 50"
-              name="NSE Benchmark Equity Index"
-              exchange="NSE"
-              valueLabel="AWAITING FEED"
-              deltaLabel="PHASE 03"
-              direction="awaiting-feed"
-              updatedLabel="Feed Connector Pending"
-              statusTag="SLOT READY"
-            />
-            <MarketCard
-              symbol="BSE SENSEX"
-              name="30-Stock Capital Market Index"
-              exchange="BSE"
-              valueLabel="AWAITING FEED"
-              deltaLabel="PHASE 03"
-              direction="awaiting-feed"
-              updatedLabel="Feed Connector Pending"
-              statusTag="SLOT READY"
-            />
-            <MarketCard
-              symbol="INDIA 10Y"
-              name="Sovereign Benchmark Yield"
-              exchange="RBI"
-              valueLabel="AWAITING FEED"
-              deltaLabel="PHASE 03"
-              direction="awaiting-feed"
-              updatedLabel="Feed Connector Pending"
-              statusTag="SLOT READY"
-            />
-            <MarketCard
-              symbol="USD / INR"
-              name="Reference FX Spot Rate"
-              exchange="FBIL"
-              valueLabel="AWAITING FEED"
-              deltaLabel="PHASE 03"
-              direction="awaiting-feed"
-              updatedLabel="Feed Connector Pending"
-              statusTag="SLOT READY"
-            />
+            {data.markets.map((item) => (
+              <MarketCard
+                key={item.id}
+                symbol={item.symbol}
+                name={item.name}
+                exchange={item.exchange}
+                valueLabel={item.valueLabel}
+                deltaLabel={item.deltaLabel}
+                direction={item.direction}
+                updatedLabel={item.sourceName}
+                statusTag={item.isSample ? 'SAMPLE' : 'LIVE'}
+              />
+            ))}
           </div>
-
-          <BriefingPreferencesForm />
         </Container>
       </section>
 
-      {/* Foundation & Integration Readiness */}
-      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] py-16 sm:py-20">
-        <Container className="space-y-10">
+      {/* 5. Business Updates & 6. Technology Updates */}
+      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
+        <Container className="grid gap-12 lg:grid-cols-2">
+          <div id="business" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading eyebrow="01 // BUSINESS UPDATES" title="Business & Startups" />
+              <Link
+                href="/business"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                View Desk →
+              </Link>
+            </div>
+            <ArticleListGrid
+              articles={data.business}
+              columnsClass="grid gap-4 sm:grid-cols-1"
+            />
+          </div>
+
+          <div id="technology" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading eyebrow="03 // TECHNOLOGY UPDATES" title="Technology & AI" />
+              <Link
+                href="/technology"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                View Desk →
+              </Link>
+            </div>
+            <ArticleListGrid
+              articles={data.technology}
+              columnsClass="grid gap-4 sm:grid-cols-1"
+            />
+          </div>
+        </Container>
+      </section>
+
+      {/* 7. Government Updates & 8. Upcoming Launches */}
+      <section className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
+        <Container className="grid gap-12 lg:grid-cols-2">
+          <div id="government" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading
+                eyebrow="04 // GOVERNMENT UPDATES"
+                title="Schemes & Regulatory Policy"
+              />
+              <Link
+                href="/government"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                All Schemes →
+              </Link>
+            </div>
+
+            <div className="grid gap-4">
+              {data.government.schemes.map((scheme) => (
+                <Card key={scheme.id}>
+                  <CardHeader className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                      {scheme.ministry}
+                    </span>
+                    <Badge variant="warning">{scheme.isSample ? 'SAMPLE' : 'SCHEME'}</Badge>
+                  </CardHeader>
+                  <CardBody className="space-y-2">
+                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                      {scheme.title}
+                    </h3>
+                    <p className="text-sm text-[var(--rp-text-secondary)]">
+                      {scheme.benefitsSummary}
+                    </p>
+                  </CardBody>
+                  <CardFooter className="flex items-center justify-between font-mono text-xs">
+                    <span className="text-[var(--rp-text-muted)]">
+                      Outlay: ₹{scheme.outlayCrores.toLocaleString('en-IN')} Cr
+                    </span>
+                    <Link
+                      href="/government"
+                      className="text-[var(--rp-accent-ink)] hover:underline"
+                    >
+                      Details →
+                    </Link>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div id="upcoming" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading
+                eyebrow="05 // UPCOMING LAUNCHES"
+                title="Projects & Infrastructure Rollouts"
+              />
+              <Link
+                href="/upcoming"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                All Launches →
+              </Link>
+            </div>
+
+            <div className="grid gap-4">
+              {data.upcoming.launches.slice(0, 2).map((launch) => (
+                <Card key={launch.id}>
+                  <CardHeader className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                      {launch.launchType} · {launch.region}
+                    </span>
+                    <Badge variant="electric">{launch.expectedWindow}</Badge>
+                  </CardHeader>
+                  <CardBody className="space-y-2">
+                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                      {launch.title}
+                    </h3>
+                    <p className="text-sm text-[var(--rp-text-secondary)]">{launch.summary}</p>
+                  </CardBody>
+                  <CardFooter className="flex items-center justify-between font-mono text-xs">
+                    <span className="text-[var(--rp-text-muted)]">{launch.organization}</span>
+                    <Link href="/upcoming" className="text-[var(--rp-accent-ink)] hover:underline">
+                      Track →
+                    </Link>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* 9. Developer Updates & 10. Future Markets */}
+      <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
+        <Container className="grid gap-12 lg:grid-cols-2">
+          <div id="developers" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading
+                eyebrow="06 // DEVELOPER UPDATES"
+                title="Open Source & DPI Ecosystem"
+              />
+              <Link
+                href="/developers"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                Developer Hub →
+              </Link>
+            </div>
+
+            <div className="grid gap-4">
+              {data.developers.projects.slice(0, 2).map((project) => (
+                <Card key={project.id}>
+                  <CardHeader className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-[var(--rp-text-primary)]">
+                      {project.name}
+                    </span>
+                    <Badge variant="electric">{project.primaryLanguage}</Badge>
+                  </CardHeader>
+                  <CardBody className="space-y-2">
+                    <p className="text-sm text-[var(--rp-text-secondary)]">{project.summary}</p>
+                  </CardBody>
+                  <CardFooter className="flex items-center justify-between font-mono text-xs text-[var(--rp-text-muted)]">
+                    <span>
+                      {project.license} · {project.ecosystemTag}
+                    </span>
+                    <span>★ {project.starsSnapshot.toLocaleString('en-IN')}</span>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div id="future" className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <SectionHeading
+                eyebrow="07 // FUTURE MARKETS"
+                title="Sector Research & Long-Horizon Theses"
+              />
+              <Link
+                href="/future"
+                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+              >
+                Future Markets →
+              </Link>
+            </div>
+
+            <div className="grid gap-4">
+              {data.futureMarkets.studies.map((study) => (
+                <Card key={study.id}>
+                  <CardHeader className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                      {study.sector}
+                    </span>
+                    <Badge variant="positive">
+                      {study.projectedCagr}% CAGR ({study.horizonYears}Y)
+                    </Badge>
+                  </CardHeader>
+                  <CardBody className="space-y-2">
+                    <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                      {study.title}
+                    </h3>
+                    <p className="text-sm text-[var(--rp-text-secondary)]">{study.summary}</p>
+                  </CardBody>
+                  <CardFooter className="flex items-center justify-between font-mono text-xs">
+                    <span className="text-[var(--rp-text-muted)]">
+                      {study.isSample ? 'SAMPLE STUDY' : 'RESEARCH'}
+                    </span>
+                    <Link href="/research" className="text-[var(--rp-accent-ink)] hover:underline">
+                      Reports Catalog →
+                    </Link>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* 11. Newsletter Subscription */}
+      <section id="newsletter" className="border-t border-[var(--rp-border-subtle)] py-16 sm:py-20">
+        <Container className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeading
-              eyebrow="SYSTEM DIAGNOSTICS"
-              title="Architecture & Visual System Status"
-              description="Live checks across Next.js App Router, strict TypeScript, Light/Dark theme tokens, Supabase integration boundaries, and the 141-frame canvas engine."
+              eyebrow="NEWSLETTER SUBSCRIPTION"
+              title="Stay Informed. Stay Ahead."
+              description="Subscribe to curated daily briefings, market close summaries, and weekly deep sector research."
             />
-            <Button href="/#sequence" variant="secondary" size="sm">
-              Replay Scroll Sequence ↑
-            </Button>
+            <div className="flex items-center gap-3">
+              <Button href="/newsletter" variant="outline" size="sm">
+                Full Newsletter Page →
+              </Button>
+              <Button href="/#sequence" variant="secondary" size="sm">
+                Replay Scroll Sequence ↑
+              </Button>
+            </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[var(--rp-text-muted)]">
-                  SUPABASE INTEGRATION
-                </span>
-                <Badge variant={supabaseBadgeVariant}>{supabaseHealth.status}</Badge>
-              </CardHeader>
-              <CardBody className="space-y-3 text-sm text-[var(--rp-text-secondary)]">
-                <p>{supabaseHealth.message}</p>
-                <dl className="grid grid-cols-2 gap-3 border-t border-[var(--rp-border-subtle)] pt-3 font-mono text-xs">
-                  <div>
-                    <dt className="text-[var(--rp-text-muted)]">PUBLIC ENV</dt>
-                    <dd className="text-[var(--rp-text-primary)]">
-                      {supabaseHealth.publicConfigured ? 'Configured' : 'Awaiting Keys'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--rp-text-muted)]">ADMIN KEY</dt>
-                    <dd className="text-[var(--rp-text-primary)]">
-                      {supabaseHealth.adminConfigured ? 'Server-Only Ready' : 'Not Set'}
-                    </dd>
-                  </div>
-                </dl>
-                <a
-                  href="/api/db-status"
-                  className="inline-block font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-                >
-                  Inspect /api/db-status diagnostics →
-                </a>
-              </CardBody>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[var(--rp-text-muted)]">
-                  DESIGN SYSTEM &amp; THEMING
-                </span>
-                <Badge variant="positive">Active</Badge>
-              </CardHeader>
-              <CardBody className="space-y-3 text-sm text-[var(--rp-text-secondary)]">
-                <p>
-                  Deep Navy, Charcoal, White, Off-white, Electric Blue, and Neutral Grey tokens
-                  active across both Light and Dark reading themes.
-                </p>
-                <Button href="/design-system" variant="outline" size="sm">
-                  Inspect All UI Components →
-                </Button>
-              </CardBody>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[var(--rp-text-muted)]">
-                  141-FRAME CANVAS ENGINE
-                </span>
-                <Badge variant="electric">Active</Badge>
-              </CardHeader>
-              <CardBody className="space-y-3 text-sm text-[var(--rp-text-secondary)]">
-                <p>
-                  Prioritized bitmap caching, inertial scroll damping, sub-frame optical blending,
-                  and interactive chapter scrubbing preserved natively alongside{' '}
-                  <code className="font-mono text-[var(--rp-accent-ink)]">server.mjs</code>.
-                </p>
-                <a
-                  href="/index.html"
-                  className="inline-block font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
-                >
-                  Open standalone HTML showcase →
-                </a>
-              </CardBody>
-            </Card>
-          </div>
+          <BriefingPreferencesForm />
         </Container>
       </section>
     </div>

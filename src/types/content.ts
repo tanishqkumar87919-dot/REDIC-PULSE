@@ -1,0 +1,162 @@
+import type { MarketDirection } from '@/components/cards/MarketCard';
+import type { IpoStatus, LaunchStatus } from '@/types/database';
+import type { VerticalSlug } from '@/types/domain';
+
+export type DataOrigin = 'supabase' | 'sample';
+
+export interface PaginatedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  dataOrigin: DataOrigin;
+}
+
+export interface ArticleSourceItem {
+  name: string;
+  url: string;
+  type: string;
+  publishedLabel?: string;
+  isPrimary?: boolean;
+}
+
+export interface ArticleItem {
+  id: string;
+  slug: string;
+  categorySlug: VerticalSlug;
+  categoryName: string;
+  categoryShortLabel: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  contentMarkdown: string;
+  authorName: string;
+  authorTitle: string;
+  readTimeMinutes: number;
+  isFeatured: boolean;
+  isBreaking: boolean;
+  publishedAt: string;
+  tags: string[];
+  sources: ArticleSourceItem[];
+  isSample: boolean;
+}
+
+export interface MarketUpdateItem {
+  id: string;
+  symbol: string;
+  name: string;
+  exchange: string;
+  assetClass: string;
+  valueLabel: string;
+  deltaLabel: string;
+  direction: MarketDirection;
+  currency: string;
+  summary: string;
+  sourceName: string;
+  recordedAt: string;
+  isSample: boolean;
+}
+
+export interface IpoItem {
+  id: string;
+  slug: string;
+  companyName: string;
+  exchange: string;
+  sector: string;
+  ipoStatus: IpoStatus;
+  priceBandLabel: string;
+  lotSize: number;
+  issueSizeCrores: number;
+  subscriptionLabel: string;
+  openDate: string;
+  closeDate: string;
+  listingDate: string;
+  notes: string;
+  isSample: boolean;
+}
+
+export interface GovernmentSchemeItem {
+  id: string;
+  slug: string;
+  title: string;
+  ministry: string;
+  jurisdiction: string;
+  sectorFocus: string;
+  eligibilitySummary: string;
+  benefitsSummary: string;
+  outlayCrores: number;
+  officialUrl: string;
+  publishedAt: string;
+  isSample: boolean;
+}
+
+export interface UpcomingLaunchItem {
+  id: string;
+  slug: string;
+  title: string;
+  organization: string;
+  launchType: string;
+  region: string;
+  expectedWindow: string;
+  launchStatus: LaunchStatus;
+  summary: string;
+  referenceUrl: string;
+  publishedAt: string;
+  isSample: boolean;
+}
+
+export interface DeveloperProjectItem {
+  id: string;
+  slug: string;
+  name: string;
+  maintainer: string;
+  repoUrl: string;
+  homepageUrl?: string;
+  primaryLanguage: string;
+  license: string;
+  ecosystemTag: string;
+  starsSnapshot: number;
+  summary: string;
+  publishedAt: string;
+  isSample: boolean;
+}
+
+export interface IndustryResearchItem {
+  id: string;
+  slug: string;
+  title: string;
+  sector: string;
+  horizonYears: number;
+  projectedCagr: number;
+  summary: string;
+  methodology: string;
+  keyFindings: string[];
+  publishedAt: string;
+  isSample: boolean;
+}
+
+export interface ResearchReportItem {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  sectorLabel: string;
+  pageCount: number;
+  isSubscriberOnly: boolean;
+  downloadCount: number;
+  publishedAt: string;
+  isSample: boolean;
+}
+
+export interface SearchHit {
+  id: string;
+  kind: 'Article' | 'IPO' | 'Policy Scheme' | 'Launch' | 'OSS Project' | 'Research Report';
+  categorySlug: VerticalSlug;
+  categoryLabel: string;
+  title: string;
+  summary: string;
+  href: string;
+  dateLabel: string;
+  isSample: boolean;
+}

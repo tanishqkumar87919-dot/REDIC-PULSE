@@ -7,7 +7,6 @@ import { BrandLogo } from '@/components/brand/BrandLogo';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Container } from '@/components/ui/Container';
 import { SITE_CONFIG } from '@/config/site';
-import { INTELLIGENCE_VERTICALS } from '@/config/verticals';
 import { cn } from '@/lib/utils/cn';
 
 export function SiteHeader() {
@@ -31,7 +30,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--rp-border-subtle)] bg-[var(--rp-header-bg)] backdrop-blur-sm">
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <Container className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`}
@@ -40,15 +39,12 @@ export function SiteHeader() {
           <BrandLogo variant="horizontal" size="md" showTagline />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary Navigation">
           {SITE_CONFIG.navigation.map((item) => {
-            const baseHref = item.href.split('#')[0] || '/';
             const isActive =
-              item.href === '/design-system'
-                ? pathname === '/design-system'
-                : item.href.startsWith('/verticals/')
-                  ? pathname === item.href
-                  : pathname === '/' && item.href === '/#sequence';
+              item.href === '/'
+                ? pathname === '/'
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
@@ -56,12 +52,11 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)]',
+                  'rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp-accent)]',
                   isActive
                     ? 'bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
                     : 'text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]'
                 )}
-                data-base-route={baseHref}
               >
                 {item.label}
               </Link>
@@ -70,14 +65,31 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="Search REDIC PULSE"
+            className={cn(
+              'inline-flex h-8.5 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors',
+              pathname === '/search'
+                ? 'border-[var(--rp-accent)] bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
+                : 'border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] text-[var(--rp-text-secondary)] hover:border-[var(--rp-accent)] hover:text-[var(--rp-text-primary)]'
+            )}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+            <span className="hidden sm:inline">SEARCH</span>
+          </Link>
+
           <ThemeToggle />
 
-          <a
-            href="/api/health"
-            className="hidden rounded-md border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--rp-text-secondary)] transition-colors hover:border-[var(--rp-accent)] hover:text-[var(--rp-text-primary)] sm:inline-flex"
+          <Link
+            href="/newsletter"
+            className="hidden rounded-md border border-[var(--rp-accent)] bg-[var(--rp-accent)] px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--rp-accent-hover)] xl:inline-flex"
           >
-            /api/health
-          </a>
+            Subscribe
+          </Link>
 
           <button
             type="button"
@@ -110,53 +122,42 @@ export function SiteHeader() {
         </div>
       </Container>
 
-      {/* Responsive Mobile Navigation Drawer */}
+      {/* Responsive Mobile Navigation Drawer (All 15 Public Routes) */}
       {mobileOpen ? (
         <div
           id="mobile-nav-drawer"
-          className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] lg:hidden"
         >
-          <Container className="space-y-5 py-5">
-            <div className="space-y-1">
-              <p className="px-2 font-mono text-[10px] tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
-                Navigation
-              </p>
-              <div className="grid gap-1">
-                {SITE_CONFIG.navigation.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-md px-2.5 py-2 text-sm font-medium text-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+          <Container className="space-y-4 py-5">
+            <p className="px-2 font-mono text-[10px] tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
+              All Sections &amp; Intelligence Desks
+            </p>
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {SITE_CONFIG.allRoutes.map((route) => (
+                <Link
+                  key={route.href}
+                  href={route.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
+                    pathname === route.href
+                      ? 'bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
+                      : 'text-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]'
+                  )}
+                >
+                  {route.label}
+                </Link>
+              ))}
             </div>
 
-            <div className="space-y-2 border-t border-[var(--rp-border-subtle)] pt-4">
-              <p className="px-2 font-mono text-[10px] tracking-[0.14em] text-[var(--rp-text-muted)] uppercase">
-                7 Intelligence Verticals
-              </p>
-              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                {INTELLIGENCE_VERTICALS.map((vertical) => (
-                  <Link
-                    key={vertical.slug}
-                    href={`/verticals/${vertical.slug}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs text-[var(--rp-text-secondary)] hover:bg-[var(--rp-bg-subtle)] hover:text-[var(--rp-text-primary)]"
-                  >
-                    <span>{vertical.name}</span>
-                    <span className="font-mono text-[10px] text-[var(--rp-text-muted)]">
-                      {vertical.code}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-[var(--rp-border-subtle)] pt-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-3 text-xs">
+              <Link
+                href="/design-system"
+                onClick={() => setMobileOpen(false)}
+                className="font-mono text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]"
+              >
+                Design System
+              </Link>
               <a
                 href="/api/health"
                 className="font-mono text-[var(--rp-text-secondary)] hover:text-[var(--rp-accent-ink)]"

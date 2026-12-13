@@ -1,0 +1,777 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
+import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
+import {
+  SAMPLE_ARTICLES,
+  SAMPLE_DEVELOPER_PROJECTS,
+  SAMPLE_GOVERNMENT_SCHEMES,
+  SAMPLE_INDUSTRY_RESEARCH,
+  SAMPLE_IPOS,
+  SAMPLE_MARKET_UPDATES,
+  SAMPLE_RESEARCH_REPORTS,
+  SAMPLE_UPCOMING_LAUNCHES,
+} from '@/lib/data/sample-content';
+import type {
+  ArticleItem,
+  DataOrigin,
+  DeveloperProjectItem,
+  GovernmentSchemeItem,
+  IndustryResearchItem,
+  IpoItem,
+  MarketUpdateItem,
+  PaginatedResult,
+  ResearchReportItem,
+  SearchHit,
+  UpcomingLaunchItem,
+} from '@/types/content';
+import type { Database } from '@/types/database';
+import type { VerticalSlug } from '@/types/domain';
+
+function createPublicReadClient(): SupabaseClient<Database> | null {
+  if (!isSupabasePublicConfigured()) return null;
+  const { supabaseUrl, supabaseAnonKey } = getPublicEnv();
+  if (!supabaseUrl || !supabaseAnonKey) return null;
+
+  return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+function paginateArray<T>(
+  items: readonly T[],
+  page: number,
+  pageSize: number,
+  dataOrigin: DataOrigin
+): PaginatedResult<T> {
+  const safeSize = Math.max(1, pageSize);
+  const totalCount = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / safeSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const start = (safePage - 1) * safeSize;
+
+  return {
+    items: items.slice(start, start + safeSize),
+    totalCount,
+    page: safePage,
+    pageSize: safeSize,
+    totalPages,
+    dataOrigin,
+  };
+}
+
+interface RawArticleJoinRow {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  summary: string;
+  content_markdown: string;
+  read_time_minutes: number;
+  is_featured: boolean;
+  is_breaking: boolean;
+  published_at: string | null;
+  created_at: string;
+  categories: { slug: string; name: string; short_label: string } | null;
+  authors: { display_name: string; role_title: string } | null;
+  article_tags: Array<{ tags: { name: string } | null }> | null;
+  article_sources: Array<{
+    source_name: string;
+    source_url: string;
+    source_type: string;
+    published_label: string | null;
+    is_primary: boolean;
+  }> | null;
+}
+
+function mapSupabaseArticle(row: RawArticleJoinRow): ArticleItem {
+  const categorySlug = (row.categories?.slug as VerticalSlug) ?? 'business-startups';
+  const fallbackVertical = getVerticalBySlug(categorySlug);
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    categorySlug,
+    categoryName: row.categories?.name ?? fallbackVertical?.name ?? 'Business & Startups',
+    categoryShortLabel:
+      row.categories?.short_label ?? fallbackVertical?.shortLabel ?? 'Intelligence',
+    title: row.title,
+    subtitle: row.subtitle ?? '',
+    summary: row.summary,
+    contentMarkdown: row.content_markdown,
+    authorName: row.authors?.display_name ?? 'REDIC PULSE Desk',
+    authorTitle: row.authors?.role_title ?? 'Editorial Staff',
+    readTimeMinutes: row.read_time_minutes,
+    isFeatured: row.is_featured,
+    isBreaking: row.is_breaking,
+    publishedAt: row.published_at ?? row.created_at,
+    tags: (row.article_tags ?? [])
+      .map((entry) => entry.tags?.name)
+      .filter((name): name is string => Boolean(name)),
+    sources: (row.article_sources ?? []).map((src) => ({
+      name: src.source_name,
+      url: src.source_url,
+      type: src.source_type,
+      publishedLabel: src.published_label ?? undefined,
+      isPrimary: src.is_primary,
+    })),
+    isSample: false,
+  };
+}
+
+export async function getPaginatedArticles(options: {
+  categorySlug?: VerticalSlug;
+  query?: string;
+  breakingOnly?: boolean;
+  featuredOnly?: boolean;
+  page?: number;
+  pageSize?: number;
+} = {}): Promise<PaginatedResult<ArticleItem>> {
+  const { categorySlug, query, breakingOnly, featuredOnly, page = 1, pageSize = 6 } = options;
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      let categoryIdFilter: string | null = null;
+      if (categorySlug) {
+        const { data: catRow } = await supabase
+          .from('categories')
+          .select('id')
+          .eq('slug', categorySlug)
+          .maybeSingle();
+        if (catRow?.id) {
+          categoryIdFilter = catRow.id;
+        }
+      }
+
+      let dbQuery = supabase
+        .from('articles')
+        .select(
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, created_at, categories(slug, name, short_label), authors(display_name, role_title), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)',
+          { count: 'exact' }
+        )
+        .eq('status', 'published')
+        .order('published_at', { ascending: false, nullsFirst: false });
+
+      if (categoryIdFilter) {
+        dbQuery = dbQuery.eq('category_id', categoryIdFilter);
+      }
+      if (breakingOnly) {
+        dbQuery = dbQuery.eq('is_breaking', true);
+      }
+      if (featuredOnly) {
+        dbQuery = dbQuery.eq('is_featured', true);
+      }
+      if (query && query.trim().length > 0) {
+        const q = query.trim();
+        dbQuery = dbQuery.or(`title.ilike.%${q}%,summary.ilike.%${q}%`);
+      }
+
+      const safeSize = Math.max(1, pageSize);
+      const safePage = Math.max(1, page);
+      const from = (safePage - 1) * safeSize;
+      const to = from + safeSize - 1;
+
+      const { data, count, error } = await dbQuery.range(from, to);
+
+      if (!error && data && (data.length > 0 || (count ?? 0) > 0)) {
+        const mapped = (data as unknown as RawArticleJoinRow[]).map(mapSupabaseArticle);
+        const totalCount = count ?? mapped.length;
+        return {
+          items: mapped,
+          totalCount,
+          page: safePage,
+          pageSize: safeSize,
+          totalPages: Math.max(1, Math.ceil(totalCount / safeSize)),
+          dataOrigin: 'supabase',
+        };
+      }
+    } catch {
+      // Fallback cleanly to development sample dataset below
+    }
+  }
+
+  const normalizedQuery = query?.trim().toLowerCase() ?? '';
+  const filtered = SAMPLE_ARTICLES.filter((article) => {
+    if (categorySlug && article.categorySlug !== categorySlug) return false;
+    if (breakingOnly && !article.isBreaking) return false;
+    if (featuredOnly && !article.isFeatured) return false;
+    if (normalizedQuery) {
+      const haystack = [
+        article.title,
+        article.subtitle,
+        article.summary,
+        article.categoryName,
+        ...article.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    }
+    return true;
+  });
+
+  return paginateArray(filtered, page, pageSize, 'sample');
+}
+
+export async function getArticleBySlug(slug: string): Promise<{
+  article: ArticleItem | null;
+  related: ArticleItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('articles')
+        .select(
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, created_at, categories(slug, name, short_label), authors(display_name, role_title), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)'
+        )
+        .eq('slug', slug)
+        .eq('status', 'published')
+        .maybeSingle();
+
+      if (!error && data) {
+        const article = mapSupabaseArticle(data as unknown as RawArticleJoinRow);
+        const relatedPage = await getPaginatedArticles({
+          categorySlug: article.categorySlug,
+          page: 1,
+          pageSize: 4,
+        });
+        return {
+          article,
+          related: relatedPage.items.filter((item) => item.slug !== article.slug).slice(0, 3),
+          dataOrigin: 'supabase',
+        };
+      }
+    } catch {
+      // Fallback cleanly to sample lookup
+    }
+  }
+
+  const sampleArticle = SAMPLE_ARTICLES.find((item) => item.slug === slug) ?? null;
+  if (!sampleArticle) {
+    return { article: null, related: [], dataOrigin: 'sample' };
+  }
+
+  const related = SAMPLE_ARTICLES.filter(
+    (item) => item.slug !== sampleArticle.slug && item.categorySlug === sampleArticle.categorySlug
+  );
+  const supplemental =
+    related.length >= 3
+      ? related
+      : [
+          ...related,
+          ...SAMPLE_ARTICLES.filter(
+            (item) => item.slug !== sampleArticle.slug && item.categorySlug !== sampleArticle.categorySlug
+          ),
+        ];
+
+  return {
+    article: sampleArticle,
+    related: supplemental.slice(0, 3),
+    dataOrigin: 'sample',
+  };
+}
+
+export async function getMarketUpdates(): Promise<{
+  items: MarketUpdateItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('market_updates')
+        .select('*')
+        .eq('status', 'published')
+        .order('recorded_at', { ascending: false })
+        .limit(8);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            symbol: row.symbol,
+            name: row.name,
+            exchange: row.exchange,
+            assetClass: row.asset_class,
+            valueLabel: Number(row.current_value).toLocaleString('en-IN', {
+              maximumFractionDigits: 2,
+            }),
+            deltaLabel: `${Number(row.change_percent) >= 0 ? '+' : ''}${Number(row.change_percent).toFixed(2)}%`,
+            direction: row.direction,
+            currency: row.currency,
+            summary: row.summary ?? '',
+            sourceName: row.source_name,
+            recordedAt: row.recorded_at,
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fall back to sample market updates
+    }
+  }
+
+  return { items: [...SAMPLE_MARKET_UPDATES], dataOrigin: 'sample' };
+}
+
+export async function getIpoInformation(): Promise<{
+  items: IpoItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('ipo_information')
+        .select('*')
+        .eq('status', 'published')
+        .order('open_date', { ascending: false, nullsFirst: false })
+        .limit(12);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            companyName: row.company_name,
+            exchange: row.exchange,
+            sector: row.sector,
+            ipoStatus: row.ipo_status,
+            priceBandLabel:
+              row.price_band_min != null && row.price_band_max != null
+                ? `₹${row.price_band_min} – ₹${row.price_band_max}`
+                : 'TBD',
+            lotSize: row.lot_size ?? 0,
+            issueSizeCrores: Number(row.issue_size_crores ?? 0),
+            subscriptionLabel:
+              row.subscription_times != null ? `${row.subscription_times}x` : 'Awaiting',
+            openDate: row.open_date ?? 'TBD',
+            closeDate: row.close_date ?? 'TBD',
+            listingDate: row.listing_date ?? 'TBD',
+            notes: row.notes ?? '',
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return { items: [...SAMPLE_IPOS], dataOrigin: 'sample' };
+}
+
+export async function getGovernmentSchemes(): Promise<{
+  items: GovernmentSchemeItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('government_schemes')
+        .select('*')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .limit(12);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            title: row.title,
+            ministry: row.ministry,
+            jurisdiction: row.jurisdiction,
+            sectorFocus: row.sector_focus,
+            eligibilitySummary: row.eligibility_summary,
+            benefitsSummary: row.benefits_summary,
+            outlayCrores: Number(row.outlay_crores ?? 0),
+            officialUrl: row.official_url ?? 'https://www.india.gov.in',
+            publishedAt: row.published_at ?? row.created_at,
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return { items: [...SAMPLE_GOVERNMENT_SCHEMES], dataOrigin: 'sample' };
+}
+
+export async function getUpcomingLaunches(): Promise<{
+  items: UpcomingLaunchItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('upcoming_launches')
+        .select('*')
+        .eq('status', 'published')
+        .order('expected_date', { ascending: true, nullsFirst: false })
+        .limit(12);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            title: row.title,
+            organization: row.organization,
+            launchType: row.launch_type,
+            region: row.region,
+            expectedWindow: row.expected_window ?? row.expected_date ?? 'TBD',
+            launchStatus: row.launch_status,
+            summary: row.summary,
+            referenceUrl: row.reference_url ?? '#',
+            publishedAt: row.published_at ?? row.created_at,
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return { items: [...SAMPLE_UPCOMING_LAUNCHES], dataOrigin: 'sample' };
+}
+
+export async function getDeveloperProjects(): Promise<{
+  items: DeveloperProjectItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('developer_projects')
+        .select('*')
+        .eq('status', 'published')
+        .order('stars_snapshot', { ascending: false })
+        .limit(12);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            name: row.name,
+            maintainer: row.maintainer,
+            repoUrl: row.repo_url,
+            homepageUrl: row.homepage_url ?? undefined,
+            primaryLanguage: row.primary_language,
+            license: row.license,
+            ecosystemTag: row.ecosystem_tag,
+            starsSnapshot: row.stars_snapshot,
+            summary: row.summary,
+            publishedAt: row.published_at ?? row.created_at,
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return { items: [...SAMPLE_DEVELOPER_PROJECTS], dataOrigin: 'sample' };
+}
+
+export async function getIndustryResearch(): Promise<{
+  items: IndustryResearchItem[];
+  dataOrigin: DataOrigin;
+}> {
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('industry_research')
+        .select('*')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .limit(12);
+
+      if (!error && data && data.length > 0) {
+        return {
+          dataOrigin: 'supabase',
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            title: row.title,
+            sector: row.sector,
+            horizonYears: row.horizon_years,
+            projectedCagr: Number(row.projected_cagr ?? 0),
+            summary: row.summary,
+            methodology: row.methodology ?? '',
+            keyFindings: Array.isArray(row.key_findings)
+              ? row.key_findings.filter((x): x is string => typeof x === 'string')
+              : [],
+            publishedAt: row.published_at ?? row.created_at,
+            isSample: false,
+          })),
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return { items: [...SAMPLE_INDUSTRY_RESEARCH], dataOrigin: 'sample' };
+}
+
+export async function getResearchReports(options: {
+  page?: number;
+  pageSize?: number;
+} = {}): Promise<PaginatedResult<ResearchReportItem>> {
+  const { page = 1, pageSize = 6 } = options;
+  const supabase = createPublicReadClient();
+
+  if (supabase) {
+    try {
+      const from = (Math.max(1, page) - 1) * pageSize;
+      const to = from + pageSize - 1;
+      const { data, count, error } = await supabase
+        .from('research_reports')
+        .select('*', { count: 'exact' })
+        .eq('status', 'published')
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .range(from, to);
+
+      if (!error && data && data.length > 0) {
+        const totalCount = count ?? data.length;
+        return {
+          items: data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            title: row.title,
+            summary: row.summary,
+            sectorLabel: 'Research Report',
+            pageCount: row.page_count ?? 0,
+            isSubscriberOnly: row.is_subscriber_only,
+            downloadCount: row.download_count,
+            publishedAt: row.published_at ?? row.created_at,
+            isSample: false,
+          })),
+          totalCount,
+          page: Math.max(1, page),
+          pageSize,
+          totalPages: Math.max(1, Math.ceil(totalCount / pageSize)),
+          dataOrigin: 'supabase',
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return paginateArray(SAMPLE_RESEARCH_REPORTS, page, pageSize, 'sample');
+}
+
+export async function searchPlatform(options: {
+  query?: string;
+  categorySlug?: VerticalSlug;
+  page?: number;
+  pageSize?: number;
+} = {}): Promise<PaginatedResult<SearchHit>> {
+  const { query = '', categorySlug, page = 1, pageSize = 8 } = options;
+  const normalized = query.trim().toLowerCase();
+
+  const [articlesRes, iposRes, schemesRes, launchesRes, projectsRes, reportsRes] =
+    await Promise.all([
+      getPaginatedArticles({ categorySlug, query, page: 1, pageSize: 25 }),
+      getIpoInformation(),
+      getGovernmentSchemes(),
+      getUpcomingLaunches(),
+      getDeveloperProjects(),
+      getResearchReports({ page: 1, pageSize: 25 }),
+    ]);
+
+  const hits: SearchHit[] = [];
+
+  for (const a of articlesRes.items) {
+    hits.push({
+      id: a.id,
+      kind: 'Article',
+      categorySlug: a.categorySlug,
+      categoryLabel: a.categoryShortLabel,
+      title: a.title,
+      summary: a.summary,
+      href: `/news/${a.slug}`,
+      dateLabel: a.publishedAt.slice(0, 10),
+      isSample: a.isSample,
+    });
+  }
+
+  const pushIfMatched = (hit: SearchHit) => {
+    if (categorySlug && hit.categorySlug !== categorySlug) return;
+    if (
+      normalized &&
+      !`${hit.title} ${hit.summary} ${hit.kind} ${hit.categoryLabel}`
+        .toLowerCase()
+        .includes(normalized)
+    ) {
+      return;
+    }
+    hits.push(hit);
+  };
+
+  for (const ipo of iposRes.items) {
+    pushIfMatched({
+      id: ipo.id,
+      kind: 'IPO',
+      categorySlug: 'stock-markets',
+      categoryLabel: 'Markets',
+      title: ipo.companyName,
+      summary: `${ipo.sector} · ${ipo.priceBandLabel} · ${ipo.notes}`,
+      href: '/markets#ipos',
+      dateLabel: ipo.openDate,
+      isSample: ipo.isSample,
+    });
+  }
+
+  for (const scheme of schemesRes.items) {
+    pushIfMatched({
+      id: scheme.id,
+      kind: 'Policy Scheme',
+      categorySlug: 'government-policies',
+      categoryLabel: 'Policy',
+      title: scheme.title,
+      summary: `${scheme.ministry} · ${scheme.benefitsSummary}`,
+      href: '/government#schemes',
+      dateLabel: scheme.publishedAt.slice(0, 10),
+      isSample: scheme.isSample,
+    });
+  }
+
+  for (const launch of launchesRes.items) {
+    pushIfMatched({
+      id: launch.id,
+      kind: 'Launch',
+      categorySlug: 'upcoming-launches',
+      categoryLabel: 'Launches',
+      title: launch.title,
+      summary: `${launch.organization} (${launch.expectedWindow}) · ${launch.summary}`,
+      href: '/upcoming#launches',
+      dateLabel: launch.expectedWindow,
+      isSample: launch.isSample,
+    });
+  }
+
+  for (const project of projectsRes.items) {
+    pushIfMatched({
+      id: project.id,
+      kind: 'OSS Project',
+      categorySlug: 'developer-ecosystem',
+      categoryLabel: 'Developers',
+      title: project.name,
+      summary: `${project.primaryLanguage} · ${project.license} · ${project.summary}`,
+      href: '/developers#projects',
+      dateLabel: project.publishedAt.slice(0, 10),
+      isSample: project.isSample,
+    });
+  }
+
+  for (const report of reportsRes.items) {
+    pushIfMatched({
+      id: report.id,
+      kind: 'Research Report',
+      categorySlug: 'future-markets',
+      categoryLabel: 'Research',
+      title: report.title,
+      summary: `${report.sectorLabel} (${report.pageCount} pp.) · ${report.summary}`,
+      href: '/research#reports',
+      dateLabel: report.publishedAt.slice(0, 10),
+      isSample: report.isSample,
+    });
+  }
+
+  const origin: DataOrigin =
+    articlesRes.dataOrigin === 'supabase' ? 'supabase' : 'sample';
+
+  return paginateArray(hits, page, pageSize, origin);
+}
+
+export async function getHomepageIntelligenceData() {
+  const [
+    allArticles,
+    breakingArticles,
+    featuredArticles,
+    marketUpdates,
+    businessArticles,
+    techArticles,
+    govtArticles,
+    schemes,
+    launches,
+    launchArticles,
+    devProjects,
+    devArticles,
+    researchStudies,
+    researchArticles,
+  ] = await Promise.all([
+    getPaginatedArticles({ page: 1, pageSize: 6 }),
+    getPaginatedArticles({ breakingOnly: true, page: 1, pageSize: 4 }),
+    getPaginatedArticles({ featuredOnly: true, page: 1, pageSize: 3 }),
+    getMarketUpdates(),
+    getPaginatedArticles({ categorySlug: 'business-startups', page: 1, pageSize: 2 }),
+    getPaginatedArticles({ categorySlug: 'technology-ai', page: 1, pageSize: 2 }),
+    getPaginatedArticles({ categorySlug: 'government-policies', page: 1, pageSize: 2 }),
+    getGovernmentSchemes(),
+    getUpcomingLaunches(),
+    getPaginatedArticles({ categorySlug: 'upcoming-launches', page: 1, pageSize: 2 }),
+    getDeveloperProjects(),
+    getPaginatedArticles({ categorySlug: 'developer-ecosystem', page: 1, pageSize: 2 }),
+    getIndustryResearch(),
+    getPaginatedArticles({ categorySlug: 'future-markets', page: 1, pageSize: 2 }),
+  ]);
+
+  const dataOrigin: DataOrigin =
+    allArticles.dataOrigin === 'supabase' || marketUpdates.dataOrigin === 'supabase'
+      ? 'supabase'
+      : 'sample';
+
+  return {
+    dataOrigin,
+    verticalCount: INTELLIGENCE_VERTICALS.length,
+    breaking: breakingArticles.items,
+    headlines: allArticles.items,
+    featured: featuredArticles.items,
+    markets: marketUpdates.items,
+    business: businessArticles.items,
+    technology: techArticles.items,
+    government: {
+      articles: govtArticles.items,
+      schemes: schemes.items.slice(0, 2),
+    },
+    upcoming: {
+      launches: launches.items.slice(0, 3),
+      articles: launchArticles.items,
+    },
+    developers: {
+      projects: devProjects.items.slice(0, 3),
+      articles: devArticles.items,
+    },
+    futureMarkets: {
+      studies: researchStudies.items.slice(0, 2),
+      articles: researchArticles.items,
+    },
+  };
+}

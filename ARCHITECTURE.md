@@ -16,26 +16,42 @@
 │   ├── app/                     # Next.js 16 App Router routes, layouts, error boundaries
 │   │   ├── api/
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
+│   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
 │   │   │   ├── db-status/route.ts # Live database connectivity, RLS & Storage diagnostics
 │   │   │   └── health/route.ts  # Health & Supabase config/connectivity diagnostics
-│   │   ├── design-system/       # Phase 02 visual identity, light/dark themes, and UI component lab
-│   │   ├── verticals/[slug]/    # Dynamic module pages for all 7 intelligence verticals
+│   │   ├── about/               # About Us (/about)
+│   │   ├── business/            # Business & Startups (/business)
+│   │   ├── contact/             # Contact Us (/contact)
+│   │   ├── design-system/       # Visual identity, light/dark themes, and UI component lab
+│   │   ├── developers/          # Developer Hub (/developers)
+│   │   ├── future/              # Future Markets (/future)
+│   │   ├── government/          # Government & Policies (/government)
+│   │   ├── markets/             # Stock Market & IPOs (/markets)
+│   │   ├── news/                # Latest News (/news) + Dynamic Article Detail (/news/[slug])
+│   │   ├── newsletter/          # Newsletter Subscription (/newsletter)
+│   │   ├── research/            # Industry Research & Reports (/research)
+│   │   ├── search/              # Global Search Results (/search)
+│   │   ├── technology/          # Technology & AI (/technology)
+│   │   ├── upcoming/            # Upcoming Launches (/upcoming)
+│   │   ├── verticals/[slug]/    # Dynamic vertical detail route
 │   │   ├── error.tsx            # Route-level error boundary
 │   │   ├── global-error.tsx     # Root fatal error boundary
 │   │   ├── loading.tsx          # Streaming route skeleton state
 │   │   ├── not-found.tsx        # 404 fallback
 │   │   ├── globals.css          # Tailwind CSS v4 entry, Light/Dark theme CSS variables, skeleton shimmer
 │   │   ├── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
-│   │   └── page.tsx             # 141-frame smooth-scroll showcase + verticals explorer + market slots + readiness
+│   │   └── page.tsx             # 141-frame smooth-scroll showcase + 11 public editorial/market sections
 │   ├── components/
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
-│   │   ├── cards/               # NewsCard, ArticleCard, MarketCard + Skeleton variants
+│   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
 │   │   ├── design-system/       # Interactive DesignSystemLab visual tester
-│   │   ├── forms/               # BriefingPreferencesForm wired to /api/briefing-preferences
+│   │   ├── forms/               # BriefingPreferencesForm & ContactForm
 │   │   ├── layout/              # Responsive SiteHeader (with mobile drawer) and 4-column SiteFooter
+│   │   ├── search/              # SearchFilterBar with query & category filtering
+│   │   ├── sections/            # Reusable VerticalDeskPage section template
 │   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
 │   │   ├── theme/               # ThemeProvider and accessible Light/Dark ThemeToggle
-│   │   ├── ui/                  # Button, Card, Badge, Container, SectionHeading, FormField, Input, Select, Textarea, Checkbox, Skeleton, Spinner
+│   │   ├── ui/                  # Button, Card, Badge, Pagination, SampleContentBanner, Inputs, Skeleton, Spinner
 │   │   └── verticals/           # Interactive VerticalExplorer filter/search grid
 │   ├── config/
 │   │   ├── env.ts               # Validated public vs. server-only environment helpers
@@ -43,6 +59,7 @@
 │   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
 │   ├── lib/
 │   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
+│   │   ├── data/                # Database-first query repository (`queries.ts`) & labeled sample dataset (`sample-content.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
 │   │   └── utils/               # Lightweight `cn` class helper
 │   ├── types/

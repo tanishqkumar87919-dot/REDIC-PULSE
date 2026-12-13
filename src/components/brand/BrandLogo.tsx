@@ -81,7 +81,12 @@ export function BrandLogo({
           {SITE_CONFIG.name}
         </span>
         {showTagline ? (
-          <span className={cn('mt-1 font-mono text-[10px] tracking-[0.11em]', textMuted)}>
+          <span
+            className={cn(
+              'mt-1 hidden font-mono text-[10px] tracking-[0.11em] sm:inline',
+              textMuted
+            )}
+          >
             {SITE_CONFIG.tagline}
           </span>
         ) : null}

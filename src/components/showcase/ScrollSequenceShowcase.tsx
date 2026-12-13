@@ -421,7 +421,8 @@ export function ScrollSequenceShowcase({
         state.needsRedraw = true;
       },
       scrollToVerticals: () => {
-        const target = document.getElementById('verticals');
+        const target =
+          document.getElementById('breaking') ?? document.getElementById('verticals');
         if (target) {
           smoothScrollToY(target.offsetTop, 900);
         }
@@ -920,7 +921,7 @@ export function ScrollSequenceShowcase({
                 onClick={() => controlsRef.current?.scrollToVerticals()}
                 className="cursor-pointer border-0 bg-transparent p-0 text-left font-display text-lg font-medium text-white transition-colors hover:text-sky-300"
               >
-                Explore All 7 Intelligence Verticals ↓
+                Continue to Breaking News &amp; Headlines ↓
               </button>
             </div>
           </div>

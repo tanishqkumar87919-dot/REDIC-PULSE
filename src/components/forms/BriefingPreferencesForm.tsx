@@ -221,8 +221,8 @@ export function BriefingPreferencesForm() {
               id="briefing-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              label="Acknowledge Phase 02 editorial dispatch configuration"
-              description="Validates preferences through /api/briefing-preferences without storing sensitive keys."
+              label="Acknowledge REDIC PULSE editorial dispatch configuration"
+              description="Validates preferences via /api/briefing-preferences and stores pending subscriptions when Supabase is configured."
             />
             {fieldErrors.consent ? (
               <p role="alert" className="font-mono text-xs text-[var(--rp-negative)]">
