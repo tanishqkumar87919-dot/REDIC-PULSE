@@ -1,3 +1,4 @@
+import { ScrollSequenceShowcase } from '@/components/showcase/ScrollSequenceShowcase';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -33,52 +34,29 @@ export default async function HomePage() {
         : 'rose';
 
   return (
-    <div className="bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_55%)]">
-      {/* Platform Masthead */}
-      <section className="border-b border-slate-800/80 py-14 sm:py-20">
-        <Container className="space-y-8">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge variant="cyan">{SITE_CONFIG.regionFocus}</Badge>
-            <Badge variant="neutral">{SITE_CONFIG.phase}</Badge>
-            <Badge variant={supabaseBadgeVariant}>
-              Supabase: {supabaseHealth.status.toUpperCase()}
-            </Badge>
-          </div>
-
-          <div className="max-w-4xl space-y-4">
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-6xl">
-              {SITE_CONFIG.name}{' '}
-              <span className="block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-200 bg-clip-text text-transparent">
-                {SITE_CONFIG.tagline}
-              </span>
-            </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              {SITE_CONFIG.description}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Button href="#verticals" variant="primary" size="lg">
-              Explore 7 Intelligence Verticals
-            </Button>
-            <Button href="/api/health" external variant="secondary" size="lg">
-              Inspect /api/health
-            </Button>
-            <Button href="/index.html" external variant="ghost" size="lg">
-              Open Preserved Spatial Showcase →
-            </Button>
-          </div>
-        </Container>
-      </section>
+    <div className="bg-[#050a12]">
+      {/* Preserved 141-Frame Smooth Scroll-Scrubbed Animation Hero */}
+      <ScrollSequenceShowcase supabaseStatus={supabaseHealth.status} />
 
       {/* Seven Core Coverage Verticals */}
-      <section id="verticals" className="border-b border-slate-800/80 py-14 sm:py-18">
+      <section
+        id="verticals"
+        className="scroll-mt-16 border-t border-slate-800/80 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.10),transparent_55%)] py-16 sm:py-20"
+      >
         <Container className="space-y-10">
-          <SectionHeading
-            eyebrow="CORE COVERAGE ARCHITECTURE"
-            title="Seven Intelligence Verticals"
-            description="Canonical domain modules configured for India-first business, capital market, technology, policy, infrastructure, developer, and research coverage."
-          />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="CORE COVERAGE ARCHITECTURE"
+              title="Seven Intelligence Verticals"
+              description="Canonical domain modules configured for India-first business, capital market, technology, policy, infrastructure, developer, and research coverage."
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="cyan">{SITE_CONFIG.regionFocus}</Badge>
+              <Badge variant={supabaseBadgeVariant}>
+                Supabase: {supabaseHealth.status.toUpperCase()}
+              </Badge>
+            </div>
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {INTELLIGENCE_VERTICALS.map((vertical) => (
@@ -116,13 +94,18 @@ export default async function HomePage() {
       </section>
 
       {/* Foundation & Integration Readiness */}
-      <section className="py-14 sm:py-18">
+      <section className="border-t border-slate-800/80 py-16 sm:py-20">
         <Container className="space-y-10">
-          <SectionHeading
-            eyebrow="PHASE 01 // ENGINEERING FOUNDATION"
-            title="System Readiness & Architecture Boundaries"
-            description="Real runtime verification across Next.js App Router, strict TypeScript, Tailwind CSS v4, Supabase SSR/Storage, and API error handling."
-          />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="PHASE 01 // ENGINEERING FOUNDATION"
+              title="System Readiness & Architecture Boundaries"
+              description="Real runtime verification across Next.js App Router, strict TypeScript, Tailwind CSS v4, Supabase SSR/Storage, API error handling, and the 141-frame canvas animation."
+            />
+            <Button href="/#sequence" variant="secondary" size="sm">
+              Replay Scroll Sequence ↑
+            </Button>
+          </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             <Card>
@@ -168,18 +151,21 @@ export default async function HomePage() {
 
             <Card>
               <CardHeader className="flex items-center justify-between">
-                <span className="font-mono text-xs text-slate-400">EXISTING CODE PRESERVED</span>
-                <Badge variant="cyan">Intact</Badge>
+                <span className="font-mono text-xs text-slate-400">141-FRAME CANVAS ENGINE</span>
+                <Badge variant="cyan">Active</Badge>
               </CardHeader>
               <CardBody className="space-y-3 text-sm text-slate-300">
                 <p>
-                  All 141 spatial PNG frames and the standalone smooth-scroll showcase remain
-                  untouched under <code className="font-mono text-sky-300">public/</code> and{' '}
+                  Prioritized bitmap caching, inertial scroll damping, sub-frame optical blending,
+                  and interactive chapter scrubbing preserved natively in Next.js and{' '}
                   <code className="font-mono text-sky-300">server.mjs</code>.
                 </p>
-                <p className="font-mono text-xs text-slate-500">
-                  Run standalone showcase: <span className="text-slate-300">npm run showcase</span>
-                </p>
+                <a
+                  href="/index.html"
+                  className="inline-block font-mono text-xs text-sky-300 hover:text-sky-200"
+                >
+                  Open standalone HTML showcase →
+                </a>
               </CardBody>
             </Card>
           </div>

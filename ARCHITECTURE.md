@@ -24,6 +24,7 @@
 │   │   └── page.tsx             # Platform foundation overview & readiness dashboard
 │   ├── components/
 │   │   ├── layout/              # Shared header and footer navigation chrome
+│   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
 │   │   └── ui/                  # Reusable typed UI primitives (Button, Card, Badge, Container, SectionHeading)
 │   ├── config/
 │   │   ├── env.ts               # Validated public vs. server-only environment helpers

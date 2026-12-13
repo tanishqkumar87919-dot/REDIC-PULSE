@@ -1,0 +1,401 @@
+.rp-scroll-stage {
+  position: relative;
+  height: 620vh;
+  background: #050a12;
+}
+
+.rp-sticky-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #050a12;
+}
+
+.rp-sequence-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: contents;
+}
+
+.rp-canvas-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(5, 10, 18, 0.72) 0%, transparent 18%),
+    linear-gradient(to top, rgba(5, 10, 18, 0.92) 0%, rgba(5, 10, 18, 0.38) 25%, transparent 52%),
+    linear-gradient(to right, rgba(5, 10, 18, 0.8) 0%, rgba(5, 10, 18, 0.28) 38%, transparent 66%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(5, 10, 18, 0.76) 100%);
+}
+
+/* Preloader Curtain inside Stage */
+.rp-preloader {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #0b192c 0%, #050a12 72%);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
+}
+
+.rp-preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rp-preloader-inner {
+  width: min(320px, calc(100vw - 3rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.rp-preloader-cube {
+  width: 52px;
+  height: 52px;
+  color: #56ccf2;
+  animation: rpCubeFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes rpCubeFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.04);
+    opacity: 1;
+  }
+}
+
+.rp-preloader-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(125, 211, 252, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.rp-preloader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #56ccf2, #a5e4ff);
+  transition: width 0.18s ease-out;
+}
+
+/* Subtle Architectural Registration Marks */
+.rp-blueprint-reticle {
+  position: absolute;
+  inset: clamp(1rem, 2.5vw, 2rem);
+  pointer-events: none;
+  opacity: 0.28;
+}
+
+.rp-reticle-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: rgba(156, 224, 255, 0.45);
+  border-style: solid;
+  border-width: 0;
+}
+
+.rp-reticle-corner.tl {
+  top: 4.5rem;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.rp-reticle-corner.tr {
+  top: 4.5rem;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.rp-reticle-corner.bl {
+  bottom: 4.9rem;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.rp-reticle-corner.br {
+  bottom: 4.9rem;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* Synchronized Story Beats */
+.rp-beat-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rp-story-beat {
+  position: absolute;
+  left: clamp(1.25rem, 4.2vw, 4rem);
+  bottom: clamp(5.8rem, 13vh, 7.6rem);
+  max-width: min(35rem, calc(100vw - 2.5rem));
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.rp-story-beat.is-interactive {
+  pointer-events: auto;
+}
+
+.rp-sequence-end-cue {
+  position: absolute;
+  left: clamp(1.25rem, 4.2vw, 4rem);
+  bottom: clamp(5.8rem, 12vh, 7.2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.rp-sequence-end-cue.is-interactive {
+  pointer-events: auto;
+}
+
+.rp-scroll-cue-line {
+  position: relative;
+  width: 28px;
+  height: 1px;
+  background: rgba(156, 224, 255, 0.35);
+  overflow: hidden;
+}
+
+.rp-scroll-cue-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #a5e4ff;
+  transform: translateX(-100%);
+  animation: rpCueSweep 2s ease-in-out infinite;
+}
+
+@keyframes rpCueSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Floating Bottom Scrubber HUD */
+.rp-timeline-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 1.15rem;
+  z-index: 35;
+  transform: translate3d(-50%, 0, 0);
+  width: min(1160px, calc(100vw - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.58rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(7, 14, 26, 0.76);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-timeline-hud.is-hidden {
+  opacity: 0;
+  transform: translate3d(-50%, 24px, 0);
+  pointer-events: none;
+}
+
+.rp-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.rp-hud-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  background: rgba(86, 204, 242, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.rp-hud-icon-btn:hover {
+  background: rgba(86, 204, 242, 0.28);
+  transform: scale(1.04);
+}
+
+.rp-hud-chapters {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rp-chapter-btn {
+  padding: 0.35rem 0.65rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #9bb0c9;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.rp-chapter-btn:hover {
+  color: #f1f6fc;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rp-chapter-btn.is-active {
+  color: #ffffff;
+  background: rgba(86, 204, 242, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(165, 228, 255, 0.3);
+}
+
+.rp-hud-scrubber-wrap {
+  flex: 1;
+  min-width: 120px;
+  padding-block: 0.45rem;
+}
+
+.rp-scrubber-track {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(156, 224, 255, 0.16);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rp-scrubber-track::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
+
+.rp-scrubber-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #56ccf2, #a5e4ff, #f3c88b);
+}
+
+.rp-scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(86, 204, 242, 0.32), 0 2px 8px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.rp-scrubber-track:hover .rp-scrubber-thumb,
+.rp-scrubber-track.is-dragging .rp-scrubber-thumb {
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.rp-scrubber-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 2.6rem;
+  transform: translateX(-50%);
+  padding: 0.24rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(5, 10, 18, 0.92);
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #a5e4ff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.rp-scrubber-track.is-hovering .rp-scrubber-tooltip,
+.rp-scrubber-track.is-dragging .rp-scrubber-tooltip {
+  opacity: 1;
+}
+
+.rp-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .rp-scroll-stage {
+    height: 520vh;
+  }
+  .rp-timeline-hud {
+    border-radius: 18px;
+    padding: 0.65rem 0.8rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .rp-hud-chapters {
+    display: none;
+  }
+  .rp-hud-scrubber-wrap {
+    order: 3;
+    flex-basis: 100%;
+    padding-block: 0.25rem;
+  }
+  .rp-hud-left {
+    flex: 1;
+  }
+  .rp-scrubber-tooltip {
+    display: none;
+  }
+  .rp-story-beat {
+    bottom: 7.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-preloader-cube,
+  .rp-scroll-cue-line::after {
+    animation: none;
+  }
+}
