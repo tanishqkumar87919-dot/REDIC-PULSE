@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import { BulkActionBar } from '@/components/admin/BulkActionBar';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -94,6 +95,7 @@ export function Phase8ModuleAdminClient({
   const canPublish = canPublishContent(actorRole);
 
   const [rows, setRows] = useState<GenericModuleRow[]>(initialRows);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [formOpen, setFormOpen] = useState(false);
@@ -892,11 +894,35 @@ export function Phase8ModuleAdminClient({
         </Select>
       </div>
 
+      <BulkActionBar
+        section={mode}
+        selectedIds={selectedIds}
+        canPublish={canPublish}
+        onClear={() => setSelectedIds([])}
+        onCompleted={async (fb) => {
+          setFeedback(fb);
+          if (fb.type === 'success') await reloadRows();
+        }}
+      />
+
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--rp-border-subtle)] font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible entries"
+                    checked={
+                      visibleRows.length > 0 &&
+                      visibleRows.every((r) => selectedIds.includes(r.id))
+                    }
+                    onChange={(e) =>
+                      setSelectedIds(e.target.checked ? visibleRows.map((r) => r.id) : [])
+                    }
+                  />
+                </th>
                 <th className="px-4 py-3">Entry</th>
                 <th className="px-4 py-3">Verified</th>
                 <th className="px-4 py-3">Status</th>
@@ -906,7 +932,7 @@ export function Phase8ModuleAdminClient({
             <tbody className="divide-y divide-[var(--rp-border-subtle)]">
               {visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-[var(--rp-text-muted)]">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-[var(--rp-text-muted)]">
                     No records found in PostgreSQL for this module yet.
                   </td>
                 </tr>
@@ -922,6 +948,20 @@ export function Phase8ModuleAdminClient({
 
                   return (
                     <tr key={row.id}>
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${displayTitle}`}
+                          checked={selectedIds.includes(row.id)}
+                          onChange={() =>
+                            setSelectedIds((prev) =>
+                              prev.includes(row.id)
+                                ? prev.filter((item) => item !== row.id)
+                                : [...prev, row.id]
+                            )
+                          }
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-[var(--rp-text-primary)]">{displayTitle}</p>
                         <p className="text-xs text-[var(--rp-text-muted)]">{subtitle}</p>

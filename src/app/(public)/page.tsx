@@ -9,15 +9,19 @@ import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { getHomepageIntelligenceData } from '@/lib/data/queries';
+import {
+  getHomepageIntelligenceData,
+  getPublicWebsiteVisibilitySettings,
+} from '@/lib/data/queries';
 import { checkSupabaseHealth } from '@/lib/supabase/health';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [supabaseHealth, data] = await Promise.all([
+  const [supabaseHealth, data, visibility] = await Promise.all([
     checkSupabaseHealth(),
     getHomepageIntelligenceData(),
+    getPublicWebsiteVisibilitySettings(),
   ]);
 
   return (
@@ -26,10 +30,11 @@ export default async function HomePage() {
       <ScrollSequenceShowcase supabaseStatus={supabaseHealth.status} />
 
       {/* 1. Breaking News */}
-      <section
-        id="breaking"
-        className="scroll-mt-16 border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-8"
-      >
+      {visibility.breakingTickerEnabled ? (
+        <section
+          id="breaking"
+          className="scroll-mt-16 border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-8"
+        >
         <Container className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -68,7 +73,8 @@ export default async function HomePage() {
 
           <SampleContentBanner dataOrigin={data.dataOrigin} />
         </Container>
-      </section>
+        </section>
+      ) : null}
 
       {/* 2. Today's Headlines */}
       <section id="headlines" className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">

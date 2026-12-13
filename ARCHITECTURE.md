@@ -41,11 +41,13 @@
 │   │   ├── auth/callback/       # Server PKCE / OTP email verification & recovery callback (/auth/callback)
 │   │   ├── admin/               # Protected RBAC Admin Control Panel (`/admin`, isolated from public layout)
 │   │   │   ├── login/           # Staff Supabase Auth sign-in gate (`/admin/login`)
-│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + CMS composer + Research & PDF Studio (`/admin/future`, `/admin/research`)
+│   │   │   └── (panel)/         # Auth/RBAC-guarded 16 sections + Approval Queue + Global Search + Media/SEO/Settings consoles
+│   │   ├── sitemap.ts           # Dynamic XML Sitemap (`/sitemap.xml`) reflecting published content & hidden_sections
+│   │   ├── robots.ts            # Search engine crawler policy (`/robots.txt`)
 │   │   ├── api/
 │   │   │   ├── auth/            # Supabase Auth handlers (`login`, `register`, `resend-verification`, `forgot-password`, `reset-password`, `logout`, `session`)
 │   │   │   ├── user/            # Authenticated member APIs (`profile`, `follows`, `bookmarks`, `notifications`, `history`)
-│   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market, Module & Research APIs (`research/studies`, `research/reports`, `research/upload-pdf`)
+│   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market, Module, Research, Bulk (`bulk`), Search (`search`) & Media (`cms/media/[id]`) APIs
 │   │   │   ├── research/[slug]/pdf/route.ts # Verified PDF download resolver with signed Supabase Storage URLs
 │   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
 │   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
@@ -59,7 +61,7 @@
 │   │   ├── globals.css          # Tailwind CSS v4 entry, Light/Dark theme CSS variables, skeleton shimmer
 │   │   └── layout.tsx           # Root document shell, Newsreader/Inter/JetBrains Mono fonts, ThemeProvider
 │   ├── components/
-│   │   ├── admin/               # AdminShell, AdminCharts, AdminModuleClient, Phase8ModuleAdminClient, ResearchAdminClient, ConfirmDialog
+│   │   ├── admin/               # AdminShell, AdminCharts, AdminGlobalSearchPanel, BulkActionBar, AdminModuleClient, MediaAdminClient, SeoAdminClient, SettingsAdminClient, Phase8ModuleAdminClient, ResearchAdminClient, ConfirmDialog
 │   │   ├── auth/                # Authentication UI (`PublicAuthClient`)
 │   │   ├── brand/               # BrandLogo lockups (horizontal, stacked, mark)
 │   │   ├── cards/               # NewsCard, ArticleCard, MarketCard, ArticleListGrid + Skeletons
@@ -81,6 +83,7 @@
 │   │   ├── site.ts              # Brand metadata and global navigation links
 │   │   └── verticals.ts         # Canonical definitions for all 7 coverage verticals
 │   ├── lib/
+│   │   ├── admin/               # Bulk operation specifications, RBAC checks & section table matrix (`bulk.ts`)
 │   │   ├── api/                 # Error hierarchy (`AppError`), HTTP client (`apiRequest`), JSON response builders
 │   │   ├── auth/                # 5-role RBAC matrix (`rbac.ts`), staff guard (`admin-guard.ts`), member guard & data (`user-guard.ts`, `user-data.ts`), route classifiers (`proxy-routes.ts`), validators (`validation.ts`)
 │   │   ├── cms/                 # Rich text AST (`rich-text.ts`), CMS validators (`validation.ts`), CRUD/publish service (`service.ts`), cache revalidation (`revalidation.ts`)

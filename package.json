@@ -15,6 +15,7 @@
     "phase8:test": "node scripts/test-phase8-modules.mjs",
     "phase9:test": "node scripts/test-phase9-research.mjs",
     "phase10:test": "node scripts/test-phase10-auth.mjs",
+    "phase11:test": "node scripts/test-phase11-admin.mjs",
     "showcase": "node server.mjs"
   },
   "dependencies": {

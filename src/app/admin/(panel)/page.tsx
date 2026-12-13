@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import { AdminCharts } from '@/components/admin/AdminCharts';
+import { AdminGlobalSearchPanel } from '@/components/admin/AdminGlobalSearchPanel';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { requireAdminSession } from '@/lib/auth/admin-guard';
 import { ADMIN_NAV_ITEMS, canAccessAdminSection } from '@/lib/auth/rbac';
-import { getAdminOverviewStats } from '@/lib/data/admin-queries';
+import {
+  getAdminApprovalQueue,
+  getAdminOverviewStats,
+} from '@/lib/data/admin-queries';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +20,10 @@ export default async function AdminOverviewPage({
 }) {
   const actor = await requireAdminSession('overview');
   const sp = await searchParams;
-  const stats = await getAdminOverviewStats();
+  const [stats, approvalQueue] = await Promise.all([
+    getAdminOverviewStats(),
+    getAdminApprovalQueue(actor.role),
+  ]);
 
   const kpis = [
     { label: 'Total Published Articles', value: stats.publishedArticles, badge: 'LIVE' as const },
@@ -81,6 +88,47 @@ export default async function AdminOverviewPage({
           </Card>
         ))}
       </div>
+
+      {/* Global Cross-Module Search */}
+      <AdminGlobalSearchPanel />
+
+      {/* Content Approval & Scheduled Publishing Queue */}
+      <Card>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs text-[var(--rp-text-muted)] uppercase">
+            Content Approval &amp; Scheduled Queue ({approvalQueue.length})
+          </span>
+          <Badge variant={approvalQueue.length > 0 ? 'warning' : 'positive'}>
+            {approvalQueue.length > 0 ? 'ACTION PENDING' : 'QUEUE CLEAR'}
+          </Badge>
+        </CardHeader>
+        <CardBody className="divide-y divide-[var(--rp-border-subtle)] p-0">
+          {approvalQueue.length === 0 ? (
+            <p className="px-4 py-6 text-xs text-[var(--rp-text-muted)]">
+              No pending review or scheduled items across authorized modules.
+            </p>
+          ) : (
+            approvalQueue.map((item) => (
+              <Link
+                key={`${item.section}-${item.id}`}
+                href={item.href}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition-colors hover:bg-[var(--rp-bg-canvas)]/60"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-[var(--rp-text-primary)]">
+                    {item.title}
+                  </p>
+                  <p className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                    {item.moduleLabel}
+                    {item.scheduledAt ? ` · Scheduled ${item.scheduledAt.slice(0, 16).replace('T', ' ')}` : ''}
+                  </p>
+                </div>
+                <Badge variant="electric">{item.status}</Badge>
+              </Link>
+            ))
+          )}
+        </CardBody>
+      </Card>
 
       {/* Charts */}
       <AdminCharts stats={stats} />

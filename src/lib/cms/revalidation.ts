@@ -26,8 +26,8 @@ export function buildPublicMediaObjectUrl(
 }
 
 /**
- * Clears Next.js Full Route / Data Cache across public entrypoints whenever
- * an article is published, scheduled, edited, unpublished, or deleted.
+ * Clears Next.js cache across public listings, category vertical hubs, detail pages,
+ * search, and sitemap.xml whenever articles are published, edited, scheduled, or removed.
  */
 export function revalidatePublicArticlePaths(options: {
   categorySlug?: string | null;
@@ -40,6 +40,7 @@ export function revalidatePublicArticlePaths(options: {
     '/news',
     '/search',
     '/research',
+    '/sitemap.xml',
   ]);
 
   if (options.categorySlug && CATEGORY_ROUTE_MAP[options.categorySlug]) {
@@ -59,13 +60,13 @@ export function revalidatePublicArticlePaths(options: {
     try {
       revalidatePath(path);
     } catch {
-      // Safe no-op outside request context (e.g. unit test runner)
+      // Safe no-op outside Next runtime
     }
   }
 }
 
 export function revalidateModulePaths(extraPaths: readonly string[]): void {
-  const targets = new Set<string>(['/', '/search', ...extraPaths]);
+  const targets = new Set<string>(['/', '/search', '/sitemap.xml', ...extraPaths]);
   for (const route of targets) {
     try {
       revalidatePath(route);
@@ -73,4 +74,23 @@ export function revalidateModulePaths(extraPaths: readonly string[]): void {
       // Safe no-op
     }
   }
+}
+
+export function revalidateVisibilityPaths(): void {
+  try {
+    revalidatePath('/', 'layout');
+  } catch {
+    // Safe no-op
+  }
+  revalidateModulePaths([
+    '/news',
+    '/business',
+    '/markets',
+    '/technology',
+    '/government',
+    '/upcoming',
+    '/developers',
+    '/future',
+    '/research',
+  ]);
 }

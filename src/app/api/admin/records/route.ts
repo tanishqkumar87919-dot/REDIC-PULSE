@@ -10,7 +10,12 @@ import {
   type AdminSectionKey,
   type PlatformRoleSlug,
 } from '@/lib/auth/rbac';
-import { revalidatePublicArticlePaths } from '@/lib/cms/revalidation';
+import {
+  revalidateModulePaths,
+  revalidatePublicArticlePaths,
+  revalidateVisibilityPaths,
+} from '@/lib/cms/revalidation';
+import { slugifyText } from '@/lib/cms/validation';
 import { getAdminSectionRows } from '@/lib/data/admin-queries';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Json, PublishStatus, SubscriptionStatus } from '@/types/database';
@@ -40,6 +45,22 @@ const SECTION_TABLE_MAP: Partial<Record<AdminSectionKey, string>> = {
   users: 'users',
   settings: 'website_settings',
 };
+
+function revalidateTableTarget(tableName: string): void {
+  if (tableName === 'articles') {
+    revalidatePublicArticlePaths({});
+  } else if (tableName === 'website_settings') {
+    revalidateVisibilityPaths();
+  } else if (tableName === 'government_schemes') {
+    revalidateModulePaths(['/government']);
+  } else if (tableName === 'developer_projects') {
+    revalidateModulePaths(['/developers']);
+  } else if (tableName === 'upcoming_launches') {
+    revalidateModulePaths(['/upcoming']);
+  } else if (tableName === 'industry_research' || tableName === 'research_reports') {
+    revalidateModulePaths(['/future', '/research']);
+  }
+}
 
 export async function GET(request: Request) {
   try {
@@ -105,6 +126,7 @@ export async function POST(request: Request) {
         summary: `Updated website setting "${key}".`,
       });
 
+      revalidateVisibilityPaths();
       return apiSuccess({ saved: true, id: key }, 201);
     }
 
@@ -123,8 +145,12 @@ export async function POST(request: Request) {
       }
 
       const requestedStatus: PublishStatus = body.status ?? 'draft';
-      if (requestedStatus === 'published' && !canPublishContent(actor.role)) {
-        throw new ForbiddenError('Only editors and admins may publish directly.');
+      if (
+        requestedStatus !== 'draft' &&
+        requestedStatus !== 'in_review' &&
+        !canPublishContent(actor.role)
+      ) {
+        throw new ForbiddenError('Only editors and admins may publish, schedule, or archive content.');
       }
 
       const categorySlug =
@@ -190,6 +216,7 @@ export async function PATCH(request: Request) {
       scheduledAt?: string;
       seoTitle?: string;
       seoDescription?: string;
+      slug?: string;
       roleSlug?: string;
       isActive?: boolean;
     } | null;
@@ -207,11 +234,48 @@ export async function PATCH(request: Request) {
         throw new ForbiddenError('Only editors and admins may update SEO metadata.');
       }
 
+      const { data: rawExistingArticle } = await supabase
+        .from('articles')
+        .select('id, slug, categories(slug)')
+        .eq('id', body.id)
+        .maybeSingle();
+
+      const existingArticle = rawExistingArticle as unknown as {
+        id: string;
+        slug: string;
+        categories?: { slug?: string } | Array<{ slug?: string }> | null;
+      } | null;
+
+      if (!existingArticle) {
+        throw new BadRequestError('Article record not found for SEO update.');
+      }
+
+      const nextSlug = body.slug?.trim()
+        ? slugifyText(body.slug.trim())
+        : existingArticle.slug;
+
+      if (!nextSlug) {
+        throw new BadRequestError('Canonical URL slug cannot be empty.');
+      }
+
+      if (nextSlug !== existingArticle.slug) {
+        const { data: conflict } = await supabase
+          .from('articles')
+          .select('id')
+          .eq('slug', nextSlug)
+          .neq('id', body.id)
+          .maybeSingle();
+        if (conflict) {
+          throw new BadRequestError(`URL slug "${nextSlug}" is already assigned to another article.`);
+        }
+      }
+
       const { error } = await supabase
         .from('articles')
         .update({
-          seo_title: body.seoTitle?.trim() || null,
-          seo_description: body.seoDescription?.trim() || null,
+          slug: nextSlug,
+          seo_title: body.seoTitle?.trim().slice(0, 140) || null,
+          seo_description: body.seoDescription?.trim().slice(0, 300) || null,
         })
         .eq('id', body.id);
 
@@ -222,10 +286,18 @@ export async function PATCH(request: Request) {
         action: 'UPDATE_SEO',
         target_table: 'articles',
         target_id: body.id,
-        summary: `Updated SEO metadata for article ${body.id}.`,
+        summary: `Updated SEO metadata and slug (${nextSlug}) for article ${body.id}.`,
       });
 
-      return apiSuccess({ updated: true, id: body.id });
+      const catJoined = existingArticle.categories;
+      const catSlug = Array.isArray(catJoined) ? catJoined[0]?.slug : catJoined?.slug;
+      revalidatePublicArticlePaths({
+        categorySlug: catSlug,
+        slug: nextSlug,
+        previousSlug: existingArticle.slug,
+      });
+
+      return apiSuccess({ updated: true, id: body.id, slug: nextSlug });
     }
 
     if (section === 'users') {
@@ -415,9 +487,7 @@ export async function PATCH(request: Request) {
 
     if (error) throw new UpstreamError(`Failed to update ${tableName}.`, error);
 
-    if (tableName === 'articles') {
-      revalidatePublicArticlePaths({});
-    }
+    revalidateTableTarget(tableName);
 
     await supabase.from('admin_activity_logs').insert({
       actor_user_id: actor.id,
@@ -464,9 +534,7 @@ export async function DELETE(request: Request) {
 
     if (error) throw new UpstreamError(`Failed to delete from ${tableName}.`, error);
 
-    if (tableName === 'articles') {
-      revalidatePublicArticlePaths({});
-    }
+    revalidateTableTarget(tableName);
 
     await supabase.from('admin_activity_logs').insert({
       actor_user_id: actor.id,

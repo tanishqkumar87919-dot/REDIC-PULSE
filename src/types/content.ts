@@ -234,7 +234,14 @@ export interface ResearchReportItem {
 
 export interface SearchHit {
   id: string;
-  kind: 'Article' | 'IPO' | 'Policy Scheme' | 'Launch' | 'OSS Project' | 'Research Report';
+  kind:
+    | 'Article'
+    | 'IPO'
+    | 'Policy Scheme'
+    | 'Launch'
+    | 'OSS Project'
+    | 'Future Dossier'
+    | 'Research Report';
   categorySlug: VerticalSlug;
   categoryLabel: string;
   title: string;
@@ -242,4 +249,13 @@ export interface SearchHit {
   href: string;
   dateLabel: string;
   isSample: boolean;
+}
+
+export interface PublicWebsiteVisibilitySettings {
+  siteName: string;
+  tagline: string;
+  maintenanceMode: boolean;
+  breakingTickerEnabled: boolean;
+  hiddenSections: string[];
+  siteAnnouncement: string;
 }

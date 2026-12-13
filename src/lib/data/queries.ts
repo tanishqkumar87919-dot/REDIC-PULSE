@@ -37,6 +37,7 @@ import type {
   IpoItem,
   MarketUpdateItem,
   PaginatedResult,
+  PublicWebsiteVisibilitySettings,
   ResearchChartSeries,
   ResearchReferenceItem,
   ResearchReportItem,
@@ -1091,13 +1092,14 @@ export async function searchPlatform(options: {
   const { query = '', categorySlug, page = 1, pageSize = 8 } = options;
   const normalized = query.trim().toLowerCase();
 
-  const [articlesRes, iposRes, schemesRes, launchesRes, projectsRes, reportsRes] =
+  const [articlesRes, iposRes, schemesRes, launchesRes, projectsRes, studiesRes, reportsRes] =
     await Promise.all([
       getPaginatedArticles({ categorySlug, query, page: 1, pageSize: 25 }),
       getIpoInformation(),
       getGovernmentSchemes(),
       getUpcomingLaunches(),
       getDeveloperProjects(),
+      getIndustryResearch(),
       getResearchReports({ page: 1, pageSize: 25 }),
     ]);
 
@@ -1186,6 +1188,20 @@ export async function searchPlatform(options: {
     });
   }
 
+  for (const study of studiesRes.items) {
+    pushIfMatched({
+      id: study.id,
+      kind: 'Future Dossier',
+      categorySlug: 'future-markets',
+      categoryLabel: study.sector,
+      title: study.title,
+      summary: `${study.sector} · ${study.summary}`,
+      href: `/future/${study.researchCategory}`,
+      dateLabel: study.publishedAt.slice(0, 10),
+      isSample: study.isSample,
+    });
+  }
+
   for (const report of reportsRes.items) {
     const pagesLabel = report.pageCount !== null ? ` (${report.pageCount} pp.)` : '';
     pushIfMatched({
@@ -1205,6 +1221,59 @@ export async function searchPlatform(options: {
     articlesRes.dataOrigin === 'supabase' ? 'supabase' : 'sample';
 
   return paginateArray(hits, page, pageSize, origin);
+}
+
+export async function getPublicWebsiteVisibilitySettings(): Promise<PublicWebsiteVisibilitySettings> {
+  const defaults: PublicWebsiteVisibilitySettings = {
+    siteName: 'REDIC PULSE',
+    tagline: 'Stay Informed. Stay Ahead.',
+    maintenanceMode: false,
+    breakingTickerEnabled: true,
+    hiddenSections: [],
+    siteAnnouncement: '',
+  };
+
+  const supabase = createPublicReadClient();
+  if (!supabase) return defaults;
+
+  try {
+    const { data, error } = await supabase
+      .from('website_settings')
+      .select('key, value')
+      .eq('is_public', true)
+      .in('key', [
+        'site_name',
+        'tagline',
+        'maintenance_mode',
+        'breaking_ticker_enabled',
+        'hidden_sections',
+        'site_announcement',
+      ]);
+
+    if (error || !data) return defaults;
+
+    for (const row of data) {
+      if (row.key === 'site_name' && typeof row.value === 'string' && row.value.trim()) {
+        defaults.siteName = row.value.trim();
+      } else if (row.key === 'tagline' && typeof row.value === 'string' && row.value.trim()) {
+        defaults.tagline = row.value.trim();
+      } else if (row.key === 'maintenance_mode' && typeof row.value === 'boolean') {
+        defaults.maintenanceMode = row.value;
+      } else if (row.key === 'breaking_ticker_enabled' && typeof row.value === 'boolean') {
+        defaults.breakingTickerEnabled = row.value;
+      } else if (row.key === 'site_announcement' && typeof row.value === 'string') {
+        defaults.siteAnnouncement = row.value.trim();
+      } else if (row.key === 'hidden_sections' && Array.isArray(row.value)) {
+        defaults.hiddenSections = row.value.filter(
+          (item): item is string => typeof item === 'string' && item.startsWith('/')
+        );
+      }
+    }
+  } catch {
+    // Fallback to safe defaults
+  }
+
+  return defaults;
 }
 
 export async function getHomepageIntelligenceData() {

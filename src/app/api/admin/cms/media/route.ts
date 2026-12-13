@@ -14,17 +14,27 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await requireAdminApiSession('media');
+    const url = new URL(request.url);
+    const bucketFilter = url.searchParams.get('bucket')?.trim() || STORAGE_BUCKETS.publicMedia;
     const supabase = await createSupabaseServerClient();
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('media_library')
-      .select('id, bucket_id, storage_path, mime_type, byte_size, alt_text, caption, created_at')
-      .eq('bucket_id', STORAGE_BUCKETS.publicMedia)
+      .select('id, bucket_id, storage_path, mime_type, byte_size, alt_text, caption, is_public, created_at')
       .order('created_at', { ascending: false })
-      .limit(60);
+      .limit(120);
+
+    if (bucketFilter !== 'all') {
+      query = query.eq(
+        'bucket_id',
+        bucketFilter as 'public-media' | 'research-reports' | 'user-avatars'
+      );
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       throw new UpstreamError('Failed to load media library.', error);
@@ -34,11 +44,16 @@ export async function GET() {
       id: row.id,
       bucketId: row.bucket_id,
       storagePath: row.storage_path,
-      publicUrl: buildPublicMediaObjectUrl(row.bucket_id, row.storage_path) ?? '',
+      publicUrl:
+        row.bucket_id === STORAGE_BUCKETS.publicMedia ||
+        row.bucket_id === STORAGE_BUCKETS.userAvatars
+          ? buildPublicMediaObjectUrl(row.bucket_id, row.storage_path) ?? ''
+          : '',
       mimeType: row.mime_type,
       byteSize: row.byte_size,
       altText: row.alt_text,
       caption: row.caption ?? '',
+      isPublic: row.is_public,
       createdAt: row.created_at,
     }));
 

@@ -10,9 +10,14 @@ import { Container } from '@/components/ui/Container';
 import { SITE_CONFIG } from '@/config/site';
 import { cn } from '@/lib/utils/cn';
 
-export function SiteHeader() {
+export function SiteHeader({
+  hiddenSections = [],
+}: {
+  hiddenSections?: readonly string[];
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const hiddenSet = new Set(hiddenSections);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -41,11 +46,13 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary Navigation">
-          {SITE_CONFIG.navigation.map((item) => {
-            const isActive =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          {SITE_CONFIG.navigation
+            .filter((item) => !hiddenSet.has(item.href))
+            .map((item) => {
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
@@ -129,21 +136,23 @@ export function SiteHeader() {
               All Sections &amp; Intelligence Desks
             </p>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {SITE_CONFIG.allRoutes.map((route) => (
-                <Link
-                  key={route.href}
-                  href={route.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
-                    pathname === route.href
-                      ? 'bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
-                      : 'text-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]'
-                  )}
-                >
-                  {route.label}
-                </Link>
-              ))}
+              {SITE_CONFIG.allRoutes
+                .filter((route) => !hiddenSet.has(route.href))
+                .map((route) => (
+                  <Link
+                    key={route.href}
+                    href={route.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
+                      pathname === route.href
+                        ? 'bg-[var(--rp-accent-soft)] text-[var(--rp-accent-ink)]'
+                        : 'text-[var(--rp-text-primary)] hover:bg-[var(--rp-bg-subtle)]'
+                    )}
+                  >
+                    {route.label}
+                  </Link>
+                ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rp-border-subtle)] pt-3 text-xs">

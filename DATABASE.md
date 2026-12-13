@@ -27,6 +27,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
 | `0008` | `202612130008_phase08_modules_lifecycle.sql` | Adds Government scheme fields (`scheme_category`, `description`, `application_procedure`), Developer Hub `entry_type`/`release_or_event_label`, Launches `source_name`, `scheduled_at`, and `is_verified` RLS guard |
 | `0009` | `202612130009_future_research_intelligence.sql` | Extends `industry_research` and `research_reports` with 10 industry categories, 9-section dossier fields, structured factual/forecast stats, charts, citations, scheduling, and verified RLS |
 | `0010` | `202612130010_auth_roles_preferences_history.sql` | Seeds canonical 5-role RBAC (`super_admin`, `admin`, `editor`, `author`, `registered_user`), privilege-escalation trigger, email verification sync, `user_category_follows`, and `reading_history` |
+| `0011` | `202612130011_admin_security_and_visibility.sql` | Tightens `research-reports` bucket RLS to `is_editorial_staff()` (enforcing signed download checks) and seeds website visibility controls in `website_settings` |
 | Seed | `supabase/seed.sql` | Idempotent seed for the 5 RBAC roles, 7 intelligence categories, and initial `website_settings` |
 
 ---

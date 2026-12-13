@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import { BulkActionBar } from '@/components/admin/BulkActionBar';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import {
   ChartsBuilder,
@@ -117,6 +118,7 @@ export function ResearchAdminClient({
   const canPublish = canPublishContent(actorRole);
 
   const [rows, setRows] = useState<GenericResearchRow[]>(initialRows);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -861,11 +863,35 @@ export function ResearchAdminClient({
         </Select>
       </div>
 
+      <BulkActionBar
+        section={isStudies ? 'future' : 'research'}
+        selectedIds={selectedIds}
+        canPublish={canPublish}
+        onClear={() => setSelectedIds([])}
+        onCompleted={async (fb) => {
+          setFeedback(fb);
+          if (fb.type === 'success') await reloadRows();
+        }}
+      />
+
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--rp-border-subtle)] bg-[var(--rp-bg-canvas)] font-mono text-[11px] text-[var(--rp-text-muted)]">
               <tr>
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible research records"
+                    checked={
+                      visibleRows.length > 0 &&
+                      visibleRows.every((r) => selectedIds.includes(r.id))
+                    }
+                    onChange={(e) =>
+                      setSelectedIds(e.target.checked ? visibleRows.map((r) => r.id) : [])
+                    }
+                  />
+                </th>
                 <th className="px-4 py-3">Title &amp; Category</th>
                 <th className="px-4 py-3">Evidence</th>
                 <th className="px-4 py-3">Verified</th>
@@ -877,7 +903,7 @@ export function ResearchAdminClient({
               {visibleRows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-4 py-8 text-center text-sm text-[var(--rp-text-muted)]"
                   >
                     No PostgreSQL research entries match this filter yet.
@@ -890,6 +916,20 @@ export function ResearchAdminClient({
                   const refsCount = parseJsonArray(row.references_list).length;
                   return (
                     <tr key={row.id}>
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${row.title}`}
+                          checked={selectedIds.includes(row.id)}
+                          onChange={() =>
+                            setSelectedIds((prev) =>
+                              prev.includes(row.id)
+                                ? prev.filter((item) => item !== row.id)
+                                : [...prev, row.id]
+                            )
+                          }
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-[var(--rp-text-primary)]">{row.title}</p>
                         <p className="text-xs text-[var(--rp-text-muted)]">

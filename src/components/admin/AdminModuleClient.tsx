@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import { BulkActionBar } from '@/components/admin/BulkActionBar';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import type { BulkSectionKey } from '@/lib/admin/bulk';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -64,6 +66,7 @@ export function AdminModuleClient({
   actorRole: PlatformRoleSlug;
 }) {
   const [rows, setRows] = useState<AdminTableRow[]>(initialRows);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -462,11 +465,43 @@ export function AdminModuleClient({
       </div>
 
       {/* Responsive Table */}
+      {PUBLISH_SECTIONS.has(section) || section === 'newsletter' ? (
+        <BulkActionBar
+          section={section as BulkSectionKey}
+          selectedIds={selectedIds}
+          canPublish={canPublish}
+          onClear={() => setSelectedIds([])}
+          onCompleted={async (fb) => {
+            setActionFeedback(fb);
+            if (fb.type === 'success') await reloadRows();
+          }}
+        />
+      ) : null}
+
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--rp-border-subtle)] font-mono text-[11px] text-[var(--rp-text-muted)] uppercase">
+                {PUBLISH_SECTIONS.has(section) || section === 'newsletter' ? (
+                  <th className="w-10 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible rows"
+                      checked={
+                        visibleRows.length > 0 &&
+                        visibleRows.every((r) => selectedIds.includes(r.id))
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedIds(visibleRows.map((r) => r.id));
+                        } else {
+                          setSelectedIds([]);
+                        }
+                      }}
+                    />
+                  </th>
+                ) : null}
                 <th className="px-4 py-3">Record</th>
                 <th className="px-4 py-3">Scope</th>
                 <th className="px-4 py-3">Status</th>
@@ -477,13 +512,32 @@ export function AdminModuleClient({
             <tbody className="divide-y divide-[var(--rp-border-subtle)]">
               {visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-[var(--rp-text-muted)]">
+                  <td
+                    colSpan={PUBLISH_SECTIONS.has(section) || section === 'newsletter' ? 6 : 5}
+                    className="px-4 py-10 text-center text-sm text-[var(--rp-text-muted)]"
+                  >
                     No database rows found for this section yet.
                   </td>
                 </tr>
               ) : (
                 visibleRows.map((row) => (
                   <tr key={row.id} className="hover:bg-[var(--rp-bg-canvas)]/60">
+                    {PUBLISH_SECTIONS.has(section) || section === 'newsletter' ? (
+                      <td className="px-4 py-3.5">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${row.title}`}
+                          checked={selectedIds.includes(row.id)}
+                          onChange={() =>
+                            setSelectedIds((prev) =>
+                              prev.includes(row.id)
+                                ? prev.filter((item) => item !== row.id)
+                                : [...prev, row.id]
+                            )
+                          }
+                        />
+                      </td>
+                    ) : null}
                     <td className="px-4 py-3.5">
                       <p className="font-medium text-[var(--rp-text-primary)]">{row.title}</p>
                       <p className="text-xs text-[var(--rp-text-muted)]">{row.subtitle}</p>

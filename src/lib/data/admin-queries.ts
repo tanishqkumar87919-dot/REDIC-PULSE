@@ -1,5 +1,9 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import type { AdminSectionKey } from '@/lib/auth/rbac';
+import {
+  canAccessAdminSection,
+  type AdminSectionKey,
+  type PlatformRoleSlug,
+} from '@/lib/auth/rbac';
 import type { PublishStatus } from '@/types/database';
 
 interface RawActivityLogJoinRow {
@@ -479,4 +483,189 @@ export async function getAdminSectionRows(
   }
 
   return [];
+}
+
+export interface ApprovalQueueEntry {
+  id: string;
+  section: AdminSectionKey;
+  moduleLabel: string;
+  title: string;
+  status: 'in_review' | 'scheduled';
+  scheduledAt: string | null;
+  updatedAt: string;
+  href: string;
+}
+
+export async function getAdminApprovalQueue(
+  actorRole: PlatformRoleSlug
+): Promise<ApprovalQueueEntry[]> {
+  const supabase = await createSupabaseServerClient();
+  const queue: ApprovalQueueEntry[] = [];
+
+  const [articlesRes, govRes, launchRes, devRes, studyRes, repRes] = await Promise.all([
+    canAccessAdminSection(actorRole, 'news')
+      ? supabase
+          .from('articles')
+          .select('id, title, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(12)
+      : Promise.resolve({ data: [] }),
+    canAccessAdminSection(actorRole, 'government')
+      ? supabase
+          .from('government_schemes')
+          .select('id, title, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: [] }),
+    canAccessAdminSection(actorRole, 'upcoming')
+      ? supabase
+          .from('upcoming_launches')
+          .select('id, title, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: [] }),
+    canAccessAdminSection(actorRole, 'developers')
+      ? supabase
+          .from('developer_projects')
+          .select('id, name, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: [] }),
+    canAccessAdminSection(actorRole, 'future')
+      ? supabase
+          .from('industry_research')
+          .select('id, title, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: [] }),
+    canAccessAdminSection(actorRole, 'research')
+      ? supabase
+          .from('research_reports')
+          .select('id, title, status, scheduled_at, updated_at')
+          .in('status', ['in_review', 'scheduled'])
+          .order('updated_at', { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  for (const r of (articlesRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'news',
+      moduleLabel: 'Article',
+      title: r.title,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: `/admin/articles/${r.id}`,
+    });
+  }
+
+  for (const r of (govRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'government',
+      moduleLabel: 'Government',
+      title: r.title,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: '/admin/government',
+    });
+  }
+
+  for (const r of (launchRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'upcoming',
+      moduleLabel: 'Launch',
+      title: r.title,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: '/admin/upcoming',
+    });
+  }
+
+  for (const r of (devRes.data ?? []) as Array<{
+    id: string;
+    name: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'developers',
+      moduleLabel: 'Developer Hub',
+      title: r.name,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: '/admin/developers',
+    });
+  }
+
+  for (const r of (studyRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'future',
+      moduleLabel: 'Future Study',
+      title: r.title,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: '/admin/future',
+    });
+  }
+
+  for (const r of (repRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    status: 'in_review' | 'scheduled';
+    scheduled_at: string | null;
+    updated_at: string;
+  }>) {
+    queue.push({
+      id: r.id,
+      section: 'research',
+      moduleLabel: 'Research Report',
+      title: r.title,
+      status: r.status,
+      scheduledAt: r.scheduled_at,
+      updatedAt: r.updated_at,
+      href: '/admin/research',
+    });
+  }
+
+  return queue.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 20);
 }
