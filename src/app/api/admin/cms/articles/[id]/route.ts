@@ -97,6 +97,7 @@ export async function PATCH(
         published_at: validated.publishedAt,
         seo_title: validated.seoTitle,
         seo_description: validated.seoDescription,
+        metadata: validated.metadata,
       })
       .eq('id', id);
 

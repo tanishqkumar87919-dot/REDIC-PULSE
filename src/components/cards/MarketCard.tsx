@@ -13,7 +13,9 @@ export interface MarketCardProps {
   deltaLabel: string;
   direction: MarketDirection;
   updatedLabel: string;
+  recordedAtLabel?: string;
   statusTag?: string;
+  dataStatus?: 'live' | 'delayed' | 'unavailable';
   loading?: boolean;
   className?: string;
 }
@@ -48,7 +50,9 @@ export function MarketCard({
   deltaLabel,
   direction,
   updatedLabel,
+  recordedAtLabel,
   statusTag,
+  dataStatus,
   loading = false,
   className,
 }: MarketCardProps) {
@@ -61,7 +65,7 @@ export function MarketCard({
       ? 'positive'
       : direction === 'down'
         ? 'negative'
-        : direction === 'awaiting-feed'
+        : direction === 'awaiting-feed' || dataStatus === 'unavailable'
           ? 'warning'
           : 'neutral';
 
@@ -71,6 +75,8 @@ export function MarketCard({
       : direction === 'down'
         ? 'text-[var(--rp-negative)]'
         : 'text-[var(--rp-text-muted)]';
+
+  const isUnavailable = dataStatus === 'unavailable' || valueLabel === 'Unavailable';
 
   return (
     <Card className={cn('font-sans', className)}>
@@ -84,7 +90,14 @@ export function MarketCard({
       <CardBody className="space-y-2.5">
         <p className="text-xs font-medium text-[var(--rp-text-muted)]">{name}</p>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="font-mono text-2xl font-semibold tracking-tight text-[var(--rp-text-primary)] tabular-nums">
+          <span
+            className={cn(
+              'font-mono tracking-tight tabular-nums',
+              isUnavailable
+                ? 'text-lg font-medium text-[var(--rp-text-muted)]'
+                : 'text-2xl font-semibold text-[var(--rp-text-primary)]'
+            )}
+          >
             {valueLabel}
           </span>
           <Badge variant={badgeVariant} className={deltaColor}>
@@ -93,9 +106,16 @@ export function MarketCard({
         </div>
       </CardBody>
 
-      <CardFooter className="flex items-center justify-between gap-2 font-mono text-[10px] text-[var(--rp-text-muted)]">
-        <span>{updatedLabel}</span>
-        {statusTag ? <span className="uppercase">{statusTag}</span> : null}
+      <CardFooter className="flex flex-col items-start gap-1 font-mono text-[10px] text-[var(--rp-text-muted)]">
+        <div className="flex w-full items-center justify-between gap-2">
+          <span className="truncate">{updatedLabel}</span>
+          {statusTag ? <span className="shrink-0 uppercase">{statusTag}</span> : null}
+        </div>
+        {recordedAtLabel ? (
+          <span className="text-[10px] text-[var(--rp-text-muted)]">
+            Timestamp: {recordedAtLabel}
+          </span>
+        ) : null}
       </CardFooter>
     </Card>
   );

@@ -1,7 +1,8 @@
 import { BadRequestError, ForbiddenError } from '@/lib/api/errors';
 import { canPublishContent, type PlatformRoleSlug } from '@/lib/auth/rbac';
 import { estimateReadTimeMinutes, isSafeMediaSrc } from '@/lib/cms/rich-text';
-import type { PublishStatus } from '@/types/database';
+import { BUSINESS_BEATS, TECHNOLOGY_BEATS } from '@/config/module-beats';
+import type { Json, PublishStatus } from '@/types/database';
 
 export const VALID_PUBLISH_STATUSES: readonly PublishStatus[] = [
   'draft',
@@ -42,6 +43,11 @@ export interface ArticleMutationInput {
   isFeatured?: boolean;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  moduleBeat?: string | null;
+  moduleMeta?: {
+    companyOrOrg?: string | null;
+    highlightLabel?: string | null;
+  } | null;
   tags?: string[];
   sources?: ArticleSourceInput[];
 }
@@ -63,6 +69,7 @@ export interface ValidatedArticlePayload {
   isFeatured: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
+  metadata: Json;
   tags: Array<{ name: string; slug: string }>;
   sources: Array<{
     source_name: string;
@@ -259,6 +266,16 @@ export function validateArticleMutationInput(
     existingPublishedAt: options.existingPublishedAt,
   });
 
+  const cleanBeat = input.moduleBeat?.trim() || null;
+  const knownBeat = [...BUSINESS_BEATS, ...TECHNOLOGY_BEATS].find((b) => b.slug === cleanBeat);
+  const companyOrOrg = input.moduleMeta?.companyOrOrg?.trim() || null;
+  const highlightLabel = input.moduleMeta?.highlightLabel?.trim() || null;
+
+  const mergedTagInputs = [...(input.tags ?? [])];
+  if (knownBeat) {
+    mergedTagInputs.push(knownBeat.label);
+  }
+
   return {
     title,
     slug,
@@ -276,7 +293,18 @@ export function validateArticleMutationInput(
     isFeatured: Boolean(input.isFeatured),
     seoTitle: input.seoTitle?.trim() || null,
     seoDescription: input.seoDescription?.trim() || null,
-    tags: normalizeTags(input.tags),
+    metadata: {
+      ...(cleanBeat ? { moduleBeat: cleanBeat } : {}),
+      ...(companyOrOrg || highlightLabel
+        ? {
+            moduleMeta: {
+              ...(companyOrOrg ? { companyOrOrg } : {}),
+              ...(highlightLabel ? { highlightLabel } : {}),
+            },
+          }
+        : {}),
+    },
+    tags: normalizeTags(mergedTagInputs),
     sources: normalizeSources(input.sources),
   };
 }

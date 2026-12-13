@@ -23,6 +23,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
 | `0004` | `202612130004_engagement_governance_settings.sql` | `newsletter_subscribers`, `bookmarks`, `notifications`, `admin_activity_logs`, `website_settings` |
 | `0005` | `202612130005_indexes_rls_and_storage.sql` | B-tree/GIN/partial unique indexes, `ENABLE ROW LEVEL SECURITY`, all RLS policies, and Storage buckets/policies |
 | `0006` | `202612130006_cms_scheduled_publishing.sql` | Adds `'scheduled'` to `publish_status`, `articles.scheduled_at` + partial index, strengthened privacy RLS, and staff author write policy |
+| `0007` | `202612130007_modules_and_market_provider.sql` | Allows nullable `market_updates.current_value`, adds `data_status`/`delay_minutes`/`provider_name`/`is_daily_summary`, and tightens market/IPO RLS |
 | Seed | `supabase/seed.sql` | Idempotent seed for the 4 default RBAC roles, 7 intelligence categories, and initial `website_settings` |
 
 ---

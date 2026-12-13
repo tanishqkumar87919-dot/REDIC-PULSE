@@ -1,8 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
+import { matchesArticleBeat } from '@/config/module-beats';
 import { buildPublicMediaObjectUrl } from '@/lib/cms/revalidation';
 import { promoteDueScheduledArticles } from '@/lib/cms/service';
+import {
+  CANONICAL_MARKET_INSTRUMENTS,
+  fetchLicensedProviderQuotes,
+  formatMarketNumericValue,
+  licensedQuoteToMarketItem,
+} from '@/lib/markets/provider';
 import {
   SAMPLE_ARTICLES,
   SAMPLE_DEVELOPER_PROJECTS,
@@ -75,6 +82,13 @@ interface RawArticleJoinRow {
   scheduled_at: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  metadata: {
+    moduleBeat?: string;
+    moduleMeta?: {
+      companyOrOrg?: string;
+      highlightLabel?: string;
+    };
+  } | null;
   created_at: string;
   categories: { slug: string; name: string; short_label: string } | null;
   authors: { display_name: string; role_title: string } | null;
@@ -125,6 +139,13 @@ function mapSupabaseArticle(row: RawArticleJoinRow): ArticleItem {
     scheduledAt: row.scheduled_at,
     seoTitle: row.seo_title ?? undefined,
     seoDescription: row.seo_description ?? undefined,
+    moduleBeat: row.metadata?.moduleBeat ?? undefined,
+    moduleMeta: row.metadata?.moduleMeta
+      ? {
+          companyOrOrg: row.metadata.moduleMeta.companyOrOrg,
+          highlightLabel: row.metadata.moduleMeta.highlightLabel,
+        }
+      : undefined,
     tags: (row.article_tags ?? [])
       .map((entry) => entry.tags?.name)
       .filter((name): name is string => Boolean(name)),
@@ -141,13 +162,22 @@ function mapSupabaseArticle(row: RawArticleJoinRow): ArticleItem {
 
 export async function getPaginatedArticles(options: {
   categorySlug?: VerticalSlug;
+  moduleBeat?: string;
   query?: string;
   breakingOnly?: boolean;
   featuredOnly?: boolean;
   page?: number;
   pageSize?: number;
 } = {}): Promise<PaginatedResult<ArticleItem>> {
-  const { categorySlug, query, breakingOnly, featuredOnly, page = 1, pageSize = 6 } = options;
+  const {
+    categorySlug,
+    moduleBeat,
+    query,
+    breakingOnly,
+    featuredOnly,
+    page = 1,
+    pageSize = 6,
+  } = options;
   const supabase = createPublicReadClient();
 
   if (supabase) {
@@ -169,7 +199,7 @@ export async function getPaginatedArticles(options: {
       let dbQuery = supabase
         .from('articles')
         .select(
-          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)',
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, metadata, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)',
           { count: 'exact' }
         )
         .eq('status', 'published')
@@ -194,7 +224,10 @@ export async function getPaginatedArticles(options: {
       const from = (safePage - 1) * safeSize;
       const to = from + safeSize - 1;
 
-      const { data, count, error } = await dbQuery.range(from, to);
+      const hasBeatFilter = Boolean(moduleBeat && moduleBeat !== 'all');
+      const { data, count, error } = hasBeatFilter
+        ? await dbQuery.limit(100)
+        : await dbQuery.range(from, to);
 
       if (!error && data) {
         const nowMs = Date.now();
@@ -203,10 +236,15 @@ export async function getPaginatedArticles(options: {
         );
 
         if (rawRows.length > 0 || (count ?? 0) > 0) {
-          const mapped = rawRows.map(mapSupabaseArticle);
-          const totalCount = count ?? mapped.length;
+          const allMapped = rawRows.map(mapSupabaseArticle);
+          if (hasBeatFilter) {
+            const beatMatched = allMapped.filter((art) => matchesArticleBeat(art, moduleBeat));
+            return paginateArray(beatMatched, safePage, safeSize, 'supabase');
+          }
+
+          const totalCount = count ?? allMapped.length;
           return {
-            items: mapped,
+            items: allMapped,
             totalCount,
             page: safePage,
             pageSize: safeSize,
@@ -242,6 +280,9 @@ export async function getPaginatedArticles(options: {
     if (categorySlug && article.categorySlug !== categorySlug) return false;
     if (breakingOnly && !article.isBreaking) return false;
     if (featuredOnly && !article.isFeatured) return false;
+    if (moduleBeat && moduleBeat !== 'all' && !matchesArticleBeat(article, moduleBeat)) {
+      return false;
+    }
     if (normalizedQuery) {
       const haystack = [
         article.title,
@@ -274,7 +315,7 @@ export async function getArticleBySlug(slug: string): Promise<{
       const { data, error } = await supabase
         .from('articles')
         .select(
-          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)'
+          'id, slug, title, subtitle, summary, content_markdown, read_time_minutes, is_featured, is_breaking, published_at, scheduled_at, seo_title, seo_description, metadata, created_at, categories(slug, name, short_label), authors(display_name, role_title), media_library(bucket_id, storage_path, alt_text, caption), article_tags(tags(name)), article_sources(source_name, source_url, source_type, published_label, is_primary)'
         )
         .eq('slug', slug)
         .eq('status', 'published')
@@ -328,9 +369,21 @@ export async function getArticleBySlug(slug: string): Promise<{
 
 export async function getMarketUpdates(): Promise<{
   items: MarketUpdateItem[];
+  dailySummaries: MarketUpdateItem[];
+  configuredProviderName: string | null;
+  checkedAtIso: string;
   dataOrigin: DataOrigin;
 }> {
+  const {
+    quotes: providerQuotes,
+    configuredProviderName,
+    checkedAtIso,
+  } = await fetchLicensedProviderQuotes();
+
   const supabase = createPublicReadClient();
+  const dbLatestBySymbol = new Map<string, MarketUpdateItem>();
+  const dailySummaries: MarketUpdateItem[] = [];
+  let hasSupabaseData = false;
 
   if (supabase) {
     try {
@@ -339,36 +392,101 @@ export async function getMarketUpdates(): Promise<{
         .select('*')
         .eq('status', 'published')
         .order('recorded_at', { ascending: false })
-        .limit(8);
+        .limit(40);
 
       if (!error && data && data.length > 0) {
-        return {
-          dataOrigin: 'supabase',
-          items: data.map((row) => ({
+        const nowMs = Date.now();
+        const visibleRows = data.filter(
+          (row) => !row.published_at || Date.parse(row.published_at) <= nowMs
+        );
+        hasSupabaseData = visibleRows.length > 0;
+
+        for (const row of visibleRows) {
+          const hasValue =
+            row.data_status !== 'unavailable' &&
+            row.current_value !== null &&
+            Number.isFinite(Number(row.current_value));
+
+          const mapped: MarketUpdateItem = {
             id: row.id,
             symbol: row.symbol,
             name: row.name,
             exchange: row.exchange,
             assetClass: row.asset_class,
-            valueLabel: Number(row.current_value).toLocaleString('en-IN', {
-              maximumFractionDigits: 2,
-            }),
-            deltaLabel: `${Number(row.change_percent) >= 0 ? '+' : ''}${Number(row.change_percent).toFixed(2)}%`,
-            direction: row.direction,
+            valueLabel: hasValue
+              ? formatMarketNumericValue(Number(row.current_value), row.currency, row.asset_class)
+              : 'Unavailable',
+            deltaLabel: !hasValue
+              ? 'UNAVAILABLE'
+              : `${Number(row.change_percent) >= 0 ? '+' : ''}${Number(row.change_percent).toFixed(2)}%`,
+            direction: hasValue ? row.direction : 'awaiting-feed',
             currency: row.currency,
             summary: row.summary ?? '',
             sourceName: row.source_name,
+            providerName: row.provider_name || row.source_name,
+            dataStatus: hasValue ? row.data_status : 'unavailable',
+            delayMinutes: hasValue ? row.delay_minutes : 0,
+            isDailySummary: Boolean(row.is_daily_summary),
             recordedAt: row.recorded_at,
+            hasVerifiedValue: hasValue,
             isSample: false,
-          })),
-        };
+          };
+
+          if (row.is_daily_summary) {
+            dailySummaries.push(mapped);
+          } else if (!dbLatestBySymbol.has(row.symbol.toUpperCase())) {
+            dbLatestBySymbol.set(row.symbol.toUpperCase(), mapped);
+          }
+        }
       }
     } catch {
-      // Fall back to sample market updates
+      // Fall through gracefully to provider / explicit unavailable slots
     }
   }
 
-  return { items: [...SAMPLE_MARKET_UPDATES], dataOrigin: 'sample' };
+  // Build canonical 6 instruments (NIFTY 50, SENSEX, BANK NIFTY, GOLD, SILVER, USD/INR)
+  // Preferring verified Supabase row -> live licensed provider -> explicit "Unavailable" (NEVER invented!)
+  const items: MarketUpdateItem[] = CANONICAL_MARKET_INSTRUMENTS.map((inst) => {
+    const fromDb = dbLatestBySymbol.get(inst.symbol.toUpperCase());
+    if (fromDb) return fromDb;
+
+    const fromProvider = providerQuotes.find((q) => q.symbol === inst.symbol);
+    if (fromProvider) {
+      return licensedQuoteToMarketItem(fromProvider, 'provider', false);
+    }
+
+    return (
+      SAMPLE_MARKET_UPDATES.find((s) => s.symbol === inst.symbol) ?? {
+        id: `unavailable-${inst.symbol}`,
+        symbol: inst.symbol,
+        name: inst.name,
+        exchange: inst.exchange,
+        assetClass: inst.assetClass,
+        valueLabel: 'Unavailable',
+        deltaLabel: 'UNAVAILABLE',
+        direction: 'awaiting-feed',
+        currency: inst.currency,
+        summary: '',
+        sourceName: 'Licensed Provider Unconfigured',
+        providerName: 'Unconfigured',
+        dataStatus: 'unavailable',
+        delayMinutes: 0,
+        isDailySummary: false,
+        recordedAt: checkedAtIso,
+        hasVerifiedValue: false,
+        isSample: !hasSupabaseData,
+      }
+    );
+  });
+
+  const anyLiveProviderValue = providerQuotes.some((q) => q.currentValue !== null);
+  return {
+    items,
+    dailySummaries,
+    configuredProviderName,
+    checkedAtIso,
+    dataOrigin: hasSupabaseData || anyLiveProviderValue ? 'supabase' : 'sample',
+  };
 }
 
 export async function getIpoInformation(): Promise<{

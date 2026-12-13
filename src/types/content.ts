@@ -1,5 +1,5 @@
 import type { MarketDirection } from '@/components/cards/MarketCard';
-import type { IpoStatus, LaunchStatus } from '@/types/database';
+import type { IpoStatus, LaunchStatus, MarketDataStatus } from '@/types/database';
 import type { VerticalSlug } from '@/types/domain';
 
 export type DataOrigin = 'supabase' | 'sample';
@@ -43,6 +43,11 @@ export interface ArticleItem {
   scheduledAt?: string | null;
   seoTitle?: string;
   seoDescription?: string;
+  moduleBeat?: string;
+  moduleMeta?: {
+    companyOrOrg?: string;
+    highlightLabel?: string;
+  };
   tags: string[];
   sources: ArticleSourceItem[];
   isSample: boolean;
@@ -60,7 +65,12 @@ export interface MarketUpdateItem {
   currency: string;
   summary: string;
   sourceName: string;
+  providerName: string;
+  dataStatus: MarketDataStatus;
+  delayMinutes: number;
+  isDailySummary: boolean;
   recordedAt: string;
+  hasVerifiedValue: boolean;
   isSample: boolean;
 }
 

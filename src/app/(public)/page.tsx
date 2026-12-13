@@ -122,7 +122,7 @@ export default async function HomePage() {
             </Button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.markets.map((item) => (
               <MarketCard
                 key={item.id}
@@ -132,8 +132,23 @@ export default async function HomePage() {
                 valueLabel={item.valueLabel}
                 deltaLabel={item.deltaLabel}
                 direction={item.direction}
+                dataStatus={item.dataStatus}
                 updatedLabel={item.sourceName}
-                statusTag={item.isSample ? 'SAMPLE' : 'LIVE'}
+                recordedAtLabel={
+                  Number.isNaN(Date.parse(item.recordedAt))
+                    ? item.recordedAt
+                    : new Date(item.recordedAt).toLocaleString('en-IN', {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })
+                }
+                statusTag={
+                  item.dataStatus === 'live'
+                    ? 'LIVE FEED'
+                    : item.dataStatus === 'delayed'
+                      ? `DELAYED ${item.delayMinutes}m`
+                      : 'UNAVAILABLE'
+                }
               />
             ))}
           </div>

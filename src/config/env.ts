@@ -106,3 +106,32 @@ export function getSupabaseConfigStatus(): SupabaseConfigStatus {
     missingServerKeys,
   };
 }
+
+export interface MarketDataProviderEnv {
+  twelveDataApiKey: string | null;
+  alphaVantageApiKey: string | null;
+  configuredProviderName: 'Twelve Data' | 'Alpha Vantage' | null;
+}
+
+/**
+ * Reads server-only licensed market-data provider credentials.
+ * Never returns API keys to client components.
+ */
+export function getMarketDataProviderEnv(): MarketDataProviderEnv {
+  if (typeof window !== 'undefined') {
+    throw new Error('Security violation: market provider credentials accessed in browser context.');
+  }
+
+  const twelveDataApiKey = normalizeEnvValue(process.env.TWELVE_DATA_API_KEY);
+  const alphaVantageApiKey = normalizeEnvValue(process.env.ALPHA_VANTAGE_API_KEY);
+
+  return {
+    twelveDataApiKey,
+    alphaVantageApiKey,
+    configuredProviderName: twelveDataApiKey
+      ? 'Twelve Data'
+      : alphaVantageApiKey
+        ? 'Alpha Vantage'
+        : null,
+  };
+}

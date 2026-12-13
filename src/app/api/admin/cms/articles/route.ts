@@ -153,6 +153,7 @@ export async function POST(request: Request) {
         published_at: validated.publishedAt,
         seo_title: validated.seoTitle,
         seo_description: validated.seoDescription,
+        metadata: validated.metadata,
         created_by: actor.id,
       })
       .select('id')

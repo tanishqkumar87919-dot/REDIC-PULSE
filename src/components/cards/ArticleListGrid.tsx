@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArticleCard } from '@/components/cards/ArticleCard';
 import { NewsCard } from '@/components/cards/NewsCard';
+import { findBeatBySlug } from '@/config/module-beats';
 import { formatShortDate } from '@/lib/utils/date';
 import type { ArticleItem } from '@/types/content';
 
@@ -70,12 +71,24 @@ export function ArticleListGrid({
           );
         }
 
+        const beatLabel =
+          article.moduleMeta?.highlightLabel ||
+          findBeatBySlug(article.categorySlug, article.moduleBeat)?.shortLabel;
+
         return (
           <NewsCard
             key={article.id}
             id={article.slug}
             verticalLabel={article.categoryShortLabel}
-            statusLabel={article.isBreaking ? 'BREAKING' : article.isSample ? 'SAMPLE' : undefined}
+            statusLabel={
+              article.isBreaking
+                ? 'BREAKING'
+                : beatLabel
+                  ? beatLabel.toUpperCase()
+                  : article.isSample
+                    ? 'SAMPLE'
+                    : undefined
+            }
             title={article.title}
             summary={article.summary}
             sourceLabel={article.authorName}

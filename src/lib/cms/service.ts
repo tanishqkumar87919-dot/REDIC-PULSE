@@ -74,6 +74,9 @@ export interface CmsArticleRecord {
   isFeatured: boolean;
   seoTitle: string;
   seoDescription: string;
+  moduleBeat: string;
+  companyOrOrg: string;
+  highlightLabel: string;
   tags: string[];
   sources: Array<{
     id?: string;
@@ -105,6 +108,13 @@ interface RawCmsArticleRow {
   is_featured: boolean;
   seo_title: string | null;
   seo_description: string | null;
+  metadata: {
+    moduleBeat?: string;
+    moduleMeta?: {
+      companyOrOrg?: string;
+      highlightLabel?: string;
+    };
+  } | null;
   created_at: string;
   updated_at: string;
   categories?: { slug?: string; name?: string; short_label?: string } | null;
@@ -159,6 +169,9 @@ function mapRawCmsArticle(row: RawCmsArticleRow): CmsArticleRecord {
     isFeatured: row.is_featured,
     seoTitle: row.seo_title ?? '',
     seoDescription: row.seo_description ?? '',
+    moduleBeat: row.metadata?.moduleBeat ?? '',
+    companyOrOrg: row.metadata?.moduleMeta?.companyOrOrg ?? '',
+    highlightLabel: row.metadata?.moduleMeta?.highlightLabel ?? '',
     tags: (row.article_tags ?? [])
       .map((entry) => entry.tags?.name)
       .filter((name): name is string => Boolean(name)),
@@ -239,7 +252,7 @@ export async function getAdminArticleById(id: string): Promise<CmsArticleRecord 
   const { data, error } = await supabase
     .from('articles')
     .select(
-      'id, slug, title, subtitle, summary, content_markdown, category_id, author_id, cover_media_id, status, scheduled_at, published_at, read_time_minutes, is_breaking, is_featured, seo_title, seo_description, created_at, updated_at, categories(slug, name, short_label), authors(id, display_name, role_title), media_library(id, bucket_id, storage_path, alt_text, caption), article_tags(tags(name, slug)), article_sources(id, source_name, source_url, source_type, published_label, is_primary)'
+      'id, slug, title, subtitle, summary, content_markdown, category_id, author_id, cover_media_id, status, scheduled_at, published_at, read_time_minutes, is_breaking, is_featured, seo_title, seo_description, metadata, created_at, updated_at, categories(slug, name, short_label), authors(id, display_name, role_title), media_library(id, bucket_id, storage_path, alt_text, caption), article_tags(tags(name, slug)), article_sources(id, source_name, source_url, source_type, published_label, is_primary)'
     )
     .eq('id', id)
     .maybeSingle();

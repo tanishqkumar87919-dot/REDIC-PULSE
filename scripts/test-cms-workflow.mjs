@@ -42,6 +42,7 @@ async function main() {
 
   try {
     compileModule('src/lib/api/errors.ts', 'lib/api/errors.mjs');
+    compileModule('src/config/module-beats.ts', 'config/module-beats.mjs');
     compileModule('src/lib/auth/rbac.ts', 'lib/auth/rbac.mjs');
     const richTextPath = compileModule('src/lib/cms/rich-text.ts', 'lib/cms/rich-text.mjs');
     const validationPath = compileModule('src/lib/cms/validation.ts', 'lib/cms/validation.mjs');

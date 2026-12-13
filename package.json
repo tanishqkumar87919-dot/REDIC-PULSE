@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "db:validate": "node scripts/validate-migrations.mjs",
     "cms:test": "node scripts/test-cms-workflow.mjs",
+    "modules:test": "node scripts/test-modules.mjs",
     "showcase": "node server.mjs"
   },
   "dependencies": {

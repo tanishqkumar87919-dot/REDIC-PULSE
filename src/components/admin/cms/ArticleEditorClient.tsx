@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { apiRequest } from '@/lib/api/client';
 import { canPublishContent, type PlatformRoleSlug } from '@/lib/auth/rbac';
+import { getModuleBeatsForVertical } from '@/config/module-beats';
 import type {
   CmsArticleRecord,
   CmsAuthorOption,
@@ -103,6 +104,13 @@ export function ArticleEditorClient({
   );
   const [seoTitle, setSeoTitle] = useState(initialArticle?.seoTitle ?? '');
   const [seoDescription, setSeoDescription] = useState(initialArticle?.seoDescription ?? '');
+  const [moduleBeat, setModuleBeat] = useState(initialArticle?.moduleBeat ?? '');
+  const [companyOrOrg, setCompanyOrOrg] = useState(initialArticle?.companyOrOrg ?? '');
+  const [highlightLabel, setHighlightLabel] = useState(initialArticle?.highlightLabel ?? '');
+
+  const selectedCategorySlug =
+    taxonomy.categories.find((c) => c.id === categoryId)?.slug ?? defaultCategorySlug ?? '';
+  const availableBeats = getModuleBeatsForVertical(selectedCategorySlug);
 
   // Tags state
   const [tags, setTags] = useState<string[]>(initialArticle?.tags ?? []);
@@ -267,6 +275,11 @@ export function ArticleEditorClient({
         isFeatured,
         seoTitle: seoTitle || null,
         seoDescription: seoDescription || null,
+        moduleBeat: moduleBeat || null,
+        moduleMeta:
+          companyOrOrg || highlightLabel
+            ? { companyOrOrg: companyOrOrg || null, highlightLabel: highlightLabel || null }
+            : null,
         tags,
         sources: cleanSources,
       };
@@ -791,6 +804,51 @@ export function ArticleEditorClient({
                   ))}
                 </Select>
               </FormField>
+
+              {availableBeats.length > 0 ? (
+                <div className="space-y-3 rounded-md border border-[var(--rp-accent)]/30 bg-[var(--rp-accent-soft)]/40 p-3">
+                  <FormField
+                    id="cms-module-beat"
+                    label={
+                      selectedCategorySlug === 'business-startups'
+                        ? 'Business & Startups Beat'
+                        : 'Technology Domain Beat'
+                    }
+                  >
+                    <Select
+                      id="cms-module-beat"
+                      value={moduleBeat}
+                      onChange={(e) => setModuleBeat(e.target.value)}
+                    >
+                      <option value="">General Vertical Coverage</option>
+                      {availableBeats.map((b) => (
+                        <option key={b.slug} value={b.slug}>
+                          {b.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+
+                  <Input
+                    value={companyOrOrg}
+                    onChange={(e) => setCompanyOrOrg(e.target.value)}
+                    placeholder={
+                      selectedCategorySlug === 'business-startups'
+                        ? 'Company / Startup Name (e.g., Sarvam AI)'
+                        : 'Lab / Platform / Ecosystem (e.g., IndiaAI / RISC-V)'
+                    }
+                  />
+                  <Input
+                    value={highlightLabel}
+                    onChange={(e) => setHighlightLabel(e.target.value)}
+                    placeholder={
+                      selectedCategorySlug === 'business-startups'
+                        ? 'Deal / Milestone (e.g., $42M Series B)'
+                        : 'Tech Highlight (e.g., Zero-Trust / Edge Silicon)'
+                    }
+                  />
+                </div>
+              ) : null}
 
               <FormField id="cms-author" label="Assigned Author">
                 <div className="space-y-2">

@@ -16,9 +16,18 @@ export const dynamic = 'force-dynamic';
 const vertical = getVerticalBySlug('stock-markets')!;
 
 export const metadata: Metadata = {
-  title: 'Stock Market & IPOs',
+  title: 'Stock Market, Commodities & IPOs',
   description: vertical.summary,
 };
+
+function formatTelemetryTimestamp(value: string): string {
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) return value;
+  return new Date(parsed).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}
 
 export default async function MarketsPage({
   searchParams,
@@ -40,15 +49,38 @@ export default async function MarketsPage({
     }),
   ]);
 
+  const verifiedCount = marketData.items.filter((m) => m.hasVerifiedValue).length;
+
   const topModule = (
     <div className="space-y-12">
+      {/* Licensed Data Provenance & Timestamp Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant={verifiedCount > 0 ? 'electric' : 'warning'}>
+            {verifiedCount > 0 ? `${verifiedCount}/6 VERIFIED FEEDS` : 'LICENSED FEED UNAVAILABLE'}
+          </Badge>
+          <span className="text-[var(--rp-text-secondary)]">
+            Provider:{' '}
+            <strong className="text-[var(--rp-text-primary)]">
+              {marketData.configuredProviderName ??
+                'Twelve Data / Alpha Vantage (awaiting API configuration)'}
+            </strong>{' '}
+            · REDIC PULSE never displays invented market prices.
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+          Checked: {formatTelemetryTimestamp(marketData.checkedAtIso)}
+        </span>
+      </div>
+
+      {/* Benchmarks, Bullion (Gold & Silver) & USD/INR */}
       <section className="space-y-5">
         <SectionHeading
-          eyebrow="LIVE / SAMPLE TELEMETRY"
-          title="Benchmark Indices, Yields & FX"
-          description="Structured figures mapped from public.market_updates."
+          eyebrow="BENCHMARKS · BULLION · CURRENCY"
+          title="NIFTY 50, SENSEX, BANK NIFTY, Gold, Silver & USD/INR"
+          description="Live/delayed telemetry with explicit feed timestamps and availability status."
         />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {marketData.items.map((item) => (
             <MarketCard
               key={item.id}
@@ -58,17 +90,72 @@ export default async function MarketsPage({
               valueLabel={item.valueLabel}
               deltaLabel={item.deltaLabel}
               direction={item.direction}
+              dataStatus={item.dataStatus}
               updatedLabel={item.sourceName}
-              statusTag={item.isSample ? 'SAMPLE' : 'LIVE'}
+              recordedAtLabel={formatTelemetryTimestamp(item.recordedAt)}
+              statusTag={
+                item.dataStatus === 'live'
+                  ? 'LIVE FEED'
+                  : item.dataStatus === 'delayed'
+                    ? `DELAYED ${item.delayMinutes}m`
+                    : 'UNAVAILABLE'
+              }
             />
           ))}
         </div>
       </section>
 
+      {/* Daily Market Summaries */}
+      <section id="summaries" className="space-y-5">
+        <SectionHeading
+          eyebrow="SESSION RECAP // public.market_updates"
+          title="Daily Market Summaries"
+          description="End-of-day breadth, institutional flow notes, commodity moves, and currency settlement summaries."
+        />
+
+        {marketData.dailySummaries.length === 0 ? (
+          <Card>
+            <CardBody className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[var(--rp-text-secondary)]">
+              <span>
+                No published daily market summary entries in Supabase yet. Admins can publish daily
+                session recaps directly from <strong>Admin → Market Management</strong>.
+              </span>
+              <Badge variant="neutral">AWAITING SUMMARY</Badge>
+            </CardBody>
+          </Card>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {marketData.dailySummaries.map((recap) => (
+              <Card key={recap.id}>
+                <CardHeader className="flex items-center justify-between gap-2">
+                  <Badge variant="electric">{recap.symbol}</Badge>
+                  <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                    {formatTelemetryTimestamp(recap.recordedAt)}
+                  </span>
+                </CardHeader>
+                <CardBody className="space-y-2">
+                  <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
+                    {recap.name}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[var(--rp-text-secondary)]">
+                    {recap.summary}
+                  </p>
+                </CardBody>
+                <CardFooter className="flex items-center justify-between font-mono text-[11px] text-[var(--rp-text-muted)]">
+                  <span>{recap.sourceName}</span>
+                  <span>{recap.dataStatus.toUpperCase()}</span>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* IPO Announcements */}
       <section id="ipos" className="space-y-5">
         <SectionHeading
           eyebrow="PRIMARY MARKETS // public.ipo_information"
-          title="IPO Tracker & Issue Pipeline"
+          title="IPO Announcements & Issue Pipeline"
           description="DRHP/RHP pricing bands, lot sizes, issue sizes, and subscription multiples."
         />
         <div className="grid gap-5 md:grid-cols-3">
@@ -115,7 +202,9 @@ export default async function MarketsPage({
                 </dl>
               </CardBody>
               <CardFooter className="flex items-center justify-between font-mono text-[11px] text-[var(--rp-text-muted)]">
-                <span>Window: {ipo.openDate} → {ipo.closeDate}</span>
+                <span>
+                  Window: {ipo.openDate} → {ipo.closeDate}
+                </span>
                 <span>{ipo.isSample ? 'SAMPLE' : 'LIVE'}</span>
               </CardFooter>
             </Card>
