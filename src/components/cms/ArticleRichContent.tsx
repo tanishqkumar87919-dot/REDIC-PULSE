@@ -166,6 +166,7 @@ export function ArticleRichContent({ markdown }: { markdown: string }) {
                 src={block.url}
                 alt={block.alt || 'Article figure'}
                 loading="lazy"
+                decoding="async"
                 className="max-h-[520px] w-full object-cover"
               />
               {block.caption ? (

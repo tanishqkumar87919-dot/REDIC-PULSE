@@ -3,6 +3,7 @@ export type ApiErrorCode =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
+  | 'RATE_LIMITED'
   | 'CONFIGURATION_ERROR'
   | 'UPSTREAM_ERROR'
   | 'TIMEOUT_ERROR'

@@ -8,14 +8,17 @@ import {
   getUserReadingHistory,
   listFollowableVerticals,
 } from '@/lib/auth/user-data';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Member Profile & Preferences · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Member Profile & Preferences',
   description:
     'Manage your REDIC PULSE profile, followed verticals, newsletter digest preferences, personalized feed, and reading history.',
-};
+  path: '/profile',
+  noIndex: true,
+});
 
 export default async function ProfilePage() {
   const member = await requireAuthenticatedUserPage('/profile');

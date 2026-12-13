@@ -10,15 +10,17 @@ import {
   getMarketUpdates,
   getPaginatedArticles,
 } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('stock-markets')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Stock Market, Commodities & IPOs',
   description: vertical.summary,
-};
+  path: '/markets',
+});
 
 function formatTelemetryTimestamp(value: string): string {
   const parsed = Date.parse(value);

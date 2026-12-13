@@ -3,15 +3,17 @@ import { VerticalDeskPage } from '@/components/sections/VerticalDeskPage';
 import { BUSINESS_BEATS } from '@/config/module-beats';
 import { getVerticalBySlug } from '@/config/verticals';
 import { getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('business-startups')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: vertical.name,
   description: vertical.summary,
-};
+  path: '/business',
+});
 
 export default async function BusinessPage({
   searchParams,

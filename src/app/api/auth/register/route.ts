@@ -2,10 +2,17 @@ import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { BadRequestError, ConfigurationError, UpstreamError } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
 import { validateEmailInput, validateStrongPassword } from '@/lib/auth/validation';
+import { enforceRateLimit, RATE_LIMIT_RULES } from '@/lib/security/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
   try {
+    enforceRateLimit(
+      request,
+      RATE_LIMIT_RULES.authRegister,
+      'Too many registration requests from this network. Please retry later.'
+    );
+
     if (!isSupabasePublicConfigured()) {
       throw new ConfigurationError(
         'Supabase Auth is not configured. Populate NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'

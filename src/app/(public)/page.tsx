@@ -164,12 +164,12 @@ export default async function HomePage() {
       {/* 5. Business Updates & 6. Technology Updates */}
       <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
         <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="business" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="business" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading eyebrow="01 // BUSINESS UPDATES" title="Business & Startups" />
               <Link
                 href="/business"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 View Desk →
               </Link>
@@ -180,12 +180,12 @@ export default async function HomePage() {
             />
           </div>
 
-          <div id="technology" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="technology" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading eyebrow="03 // TECHNOLOGY UPDATES" title="Technology & AI" />
               <Link
                 href="/technology"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 View Desk →
               </Link>
@@ -201,15 +201,15 @@ export default async function HomePage() {
       {/* 7. Government Updates & 8. Upcoming Launches */}
       <section className="border-t border-[var(--rp-border-subtle)] py-14 sm:py-16">
         <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="government" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="government" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 eyebrow="04 // GOVERNMENT UPDATES"
                 title="Schemes & Regulatory Policy"
               />
               <Link
                 href="/government"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 All Schemes →
               </Link>
@@ -217,12 +217,14 @@ export default async function HomePage() {
 
             <div className="grid gap-4">
               {data.government.schemes.map((scheme) => (
-                <Card key={scheme.id}>
-                  <CardHeader className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                <Card key={scheme.id} className="min-w-0 overflow-hidden">
+                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
                       {scheme.ministry}
                     </span>
-                    <Badge variant="warning">{scheme.isSample ? 'SAMPLE' : 'SCHEME'}</Badge>
+                    <Badge variant="warning" className="shrink-0">
+                      {scheme.isSample ? 'SAMPLE' : 'SCHEME'}
+                    </Badge>
                   </CardHeader>
                   <CardBody className="space-y-2">
                     <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
@@ -232,13 +234,13 @@ export default async function HomePage() {
                       {scheme.benefitsSummary}
                     </p>
                   </CardBody>
-                  <CardFooter className="flex items-center justify-between font-mono text-xs">
+                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs">
                     <span className="text-[var(--rp-text-muted)]">
                       Outlay: ₹{scheme.outlayCrores.toLocaleString('en-IN')} Cr
                     </span>
                     <Link
                       href="/government"
-                      className="text-[var(--rp-accent-ink)] hover:underline"
+                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
                     >
                       Details →
                     </Link>
@@ -248,15 +250,15 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div id="upcoming" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="upcoming" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 eyebrow="05 // UPCOMING LAUNCHES"
                 title="Projects & Infrastructure Rollouts"
               />
               <Link
                 href="/upcoming"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 All Launches →
               </Link>
@@ -264,12 +266,14 @@ export default async function HomePage() {
 
             <div className="grid gap-4">
               {data.upcoming.launches.slice(0, 2).map((launch) => (
-                <Card key={launch.id}>
-                  <CardHeader className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                <Card key={launch.id} className="min-w-0 overflow-hidden">
+                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
                       {launch.launchStatus.replace('_', ' ').toUpperCase()} · {launch.region}
                     </span>
-                    <Badge variant="electric">{launch.expectedWindow}</Badge>
+                    <Badge variant="electric" className="shrink-0">
+                      {launch.expectedWindow}
+                    </Badge>
                   </CardHeader>
                   <CardBody className="space-y-2">
                     <h3 className="font-editorial text-lg font-semibold text-[var(--rp-text-primary)]">
@@ -277,11 +281,14 @@ export default async function HomePage() {
                     </h3>
                     <p className="text-sm text-[var(--rp-text-secondary)]">{launch.summary}</p>
                   </CardBody>
-                  <CardFooter className="flex items-center justify-between font-mono text-xs">
-                    <span className="truncate text-[var(--rp-text-muted)]">
+                  <CardFooter className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs">
+                    <span className="min-w-0 flex-1 truncate text-[var(--rp-text-muted)]">
                       Source: {launch.sourceName}
                     </span>
-                    <Link href="/upcoming" className="text-[var(--rp-accent-ink)] hover:underline">
+                    <Link
+                      href="/upcoming"
+                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
+                    >
                       Track →
                     </Link>
                   </CardFooter>
@@ -295,15 +302,15 @@ export default async function HomePage() {
       {/* 9. Developer Updates & 10. Future Markets */}
       <section className="border-t border-[var(--rp-border-subtle)] bg-[var(--rp-bg-surface)] py-14 sm:py-16">
         <Container className="grid gap-12 lg:grid-cols-2">
-          <div id="developers" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="developers" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 eyebrow="06 // DEVELOPER UPDATES"
                 title="Open Source & DPI Ecosystem"
               />
               <Link
                 href="/developers"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 Developer Hub →
               </Link>
@@ -311,36 +318,38 @@ export default async function HomePage() {
 
             <div className="grid gap-4">
               {data.developers.projects.slice(0, 2).map((project) => (
-                <Card key={project.id}>
-                  <CardHeader className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[var(--rp-text-primary)]">
+                <Card key={project.id} className="min-w-0 overflow-hidden">
+                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-mono text-xs font-semibold text-[var(--rp-text-primary)]">
                       {project.name}
                     </span>
-                    <Badge variant="electric">{project.primaryLanguage}</Badge>
+                    <Badge variant="electric" className="shrink-0">
+                      {project.primaryLanguage}
+                    </Badge>
                   </CardHeader>
                   <CardBody className="space-y-2">
                     <p className="text-sm text-[var(--rp-text-secondary)]">{project.summary}</p>
                   </CardBody>
-                  <CardFooter className="flex items-center justify-between font-mono text-xs text-[var(--rp-text-muted)]">
-                    <span>
+                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--rp-text-muted)]">
+                    <span className="min-w-0 break-words">
                       {project.license} · {project.ecosystemTag}
                     </span>
-                    <span>★ {project.starsSnapshot.toLocaleString('en-IN')}</span>
+                    <span className="shrink-0">★ {project.starsSnapshot.toLocaleString('en-IN')}</span>
                   </CardFooter>
                 </Card>
               ))}
             </div>
           </div>
 
-          <div id="future" className="space-y-6">
-            <div className="flex items-end justify-between gap-3">
+          <div id="future" className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionHeading
                 eyebrow="07 // FUTURE MARKETS"
                 title="Sector Research & Long-Horizon Theses"
               />
               <Link
                 href="/future"
-                className="font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
+                className="shrink-0 font-mono text-xs text-[var(--rp-accent-ink)] hover:underline"
               >
                 Future Markets →
               </Link>
@@ -348,12 +357,15 @@ export default async function HomePage() {
 
             <div className="grid gap-4">
               {data.futureMarkets.studies.map((study) => (
-                <Card key={study.id}>
-                  <CardHeader className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[var(--rp-text-muted)]">
+                <Card key={study.id} className="min-w-0 overflow-hidden">
+                  <CardHeader className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-mono text-[11px] text-[var(--rp-text-muted)]">
                       {study.sector}
                     </span>
-                    <Badge variant={study.projectedCagr !== null ? 'warning' : 'electric'}>
+                    <Badge
+                      variant={study.projectedCagr !== null ? 'warning' : 'electric'}
+                      className="shrink-0"
+                    >
                       {study.projectedCagr !== null
                         ? `Forecast ${study.projectedCagr}% CAGR (${study.horizonYears}Y)`
                         : `${study.horizonYears}Y Sector Horizon`}
@@ -365,13 +377,13 @@ export default async function HomePage() {
                     </h3>
                     <p className="text-sm text-[var(--rp-text-secondary)]">{study.summary}</p>
                   </CardBody>
-                  <CardFooter className="flex items-center justify-between font-mono text-xs">
+                  <CardFooter className="flex min-w-0 flex-wrap items-center justify-between gap-2 font-mono text-xs">
                     <span className="text-[var(--rp-text-muted)]">
                       {study.isSample ? 'SAMPLE STUDY' : 'RESEARCH'}
                     </span>
                     <Link
                       href={`/future/${study.researchCategory}`}
-                      className="text-[var(--rp-accent-ink)] hover:underline"
+                      className="shrink-0 text-[var(--rp-accent-ink)] hover:underline"
                     >
                       9-Section Dossier →
                     </Link>

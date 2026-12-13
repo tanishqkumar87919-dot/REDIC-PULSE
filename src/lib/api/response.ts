@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { ApiErrorResponse, ApiSuccessResponse } from '@/types/api';
-import { normalizeAppError, toApiErrorPayload } from '@/lib/api/errors';
+import { RateLimitError, normalizeAppError, toApiErrorPayload } from '@/lib/api/errors';
 
 export function apiSuccess<T>(
   data: T,
@@ -32,6 +32,7 @@ export function apiError(
   }
 
   const { statusCode, payload } = toApiErrorPayload(normalized, requestId);
+  const headers = normalized instanceof RateLimitError ? normalized.headers : undefined;
 
   return NextResponse.json<ApiErrorResponse>(
     {
@@ -39,6 +40,6 @@ export function apiError(
       error: payload,
       timestamp: new Date().toISOString(),
     },
-    { status: statusCode }
+    { status: statusCode, headers }
   );
 }

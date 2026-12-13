@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleRichContent } from '@/components/cms/ArticleRichContent';
 import { ResearchChartsView } from '@/components/research/ResearchChartsView';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { ReadingHistoryBeacon } from '@/components/user/ReadingHistoryBeacon';
 import { SaveBookmarkButton } from '@/components/user/SaveBookmarkButton';
 import { Badge } from '@/components/ui/Badge';
@@ -13,6 +14,11 @@ import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getResearchReportBySlug } from '@/lib/data/queries';
+import {
+  buildBreadcrumbJsonLd,
+  buildPublicPageMetadata,
+  buildResearchReportJsonLd,
+} from '@/lib/seo/structured-data';
 import { formatShortDate } from '@/lib/utils/date';
 
 export const dynamic = 'force-dynamic';
@@ -27,10 +33,13 @@ export async function generateMetadata({
   if (!report) {
     return { title: 'Research Report Not Found' };
   }
-  return {
+  return buildPublicPageMetadata({
     title: `${report.title} · Research`,
     description: report.summary,
-  };
+    path: `/research/${report.slug}`,
+    type: 'article',
+    publishedTime: report.publishedAt,
+  });
 }
 
 export default async function ResearchReportDetailPage({
@@ -50,6 +59,17 @@ export default async function ResearchReportDetailPage({
 
   return (
     <Container className="space-y-10 py-12 sm:py-16">
+      <JsonLdScript
+        data={[
+          buildResearchReportJsonLd(report),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Industry Research', path: '/research' },
+            { name: `${report.sectorLabel} Dossier`, path: `/future/${report.researchCategory}` },
+            { name: report.title, path: `/research/${report.slug}` },
+          ]),
+        ]}
+      />
       <ReadingHistoryBeacon
         targetType="report"
         targetId={report.id}

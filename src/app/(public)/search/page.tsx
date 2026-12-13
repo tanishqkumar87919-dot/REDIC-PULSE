@@ -9,14 +9,16 @@ import { Pagination } from '@/components/ui/Pagination';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { getVerticalBySlug } from '@/config/verticals';
 import { searchPlatform } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Search Intelligence',
   description:
     'Search across REDIC PULSE news articles, IPO filings, government schemes, upcoming launches, open-source projects, and industry research.',
-};
+  path: '/search',
+});
 
 export default async function SearchPage({
   searchParams,

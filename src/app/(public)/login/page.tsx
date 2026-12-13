@@ -6,14 +6,17 @@ import { Container } from '@/components/ui/Container';
 import { isSupabasePublicConfigured } from '@/config/env';
 import { getAuthenticatedUserSession } from '@/lib/auth/user-guard';
 import { normalizeSafeRedirectTarget } from '@/lib/auth/validation';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Sign In · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Sign In',
   description:
     'Sign in to your REDIC PULSE intelligence account for personalized feeds, bookmarks, alerts, and reading history.',
-};
+  path: '/login',
+  noIndex: true,
+});
 
 const ERROR_MESSAGES: Record<string, string> = {
   verification_failed:

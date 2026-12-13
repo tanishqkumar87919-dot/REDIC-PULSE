@@ -3,6 +3,7 @@ import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { INTELLIGENCE_VERTICALS } from '@/config/verticals';
 import { BadRequestError, UpstreamError } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
+import { enforceRateLimit, RATE_LIMIT_RULES } from '@/lib/security/rate-limit';
 import type { Database, DigestCadence } from '@/types/database';
 
 interface BriefingPreferenceBody {
@@ -22,6 +23,11 @@ const CADENCE_MAP: Record<string, DigestCadence> = {
 
 export async function POST(request: Request) {
   try {
+    enforceRateLimit(
+      request,
+      RATE_LIMIT_RULES.newsletterForm,
+      'Too many briefing subscription attempts. Please wait a few minutes before retrying.'
+    );
     let raw: BriefingPreferenceBody;
     try {
       raw = (await request.json()) as BriefingPreferenceBody;

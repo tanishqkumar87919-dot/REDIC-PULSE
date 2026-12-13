@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import {
@@ -313,7 +314,7 @@ export async function getPaginatedArticles(options: {
   return paginateArray(filtered, page, pageSize, 'sample');
 }
 
-export async function getArticleBySlug(slug: string): Promise<{
+export const getArticleBySlug = cache(async function getArticleBySlug(slug: string): Promise<{
   article: ArticleItem | null;
   related: ArticleItem[];
   dataOrigin: DataOrigin;
@@ -377,7 +378,7 @@ export async function getArticleBySlug(slug: string): Promise<{
     related: supplemental.slice(0, 3),
     dataOrigin: 'sample',
   };
-}
+});
 
 export async function getMarketUpdates(): Promise<{
   items: MarketUpdateItem[];
@@ -916,11 +917,12 @@ export async function getIndustryResearch(options: {
   return { items: [...filtered], dataOrigin: 'sample' };
 }
 
-export async function getIndustryStudyByCategoryOrSlug(slug: string): Promise<{
-  study: IndustryResearchItem | null;
-  categoryMeta: (typeof FUTURE_RESEARCH_CATEGORIES)[number] | undefined;
-  dataOrigin: DataOrigin;
-}> {
+export const getIndustryStudyByCategoryOrSlug = cache(
+  async function getIndustryStudyByCategoryOrSlug(slug: string): Promise<{
+    study: IndustryResearchItem | null;
+    categoryMeta: (typeof FUTURE_RESEARCH_CATEGORIES)[number] | undefined;
+    dataOrigin: DataOrigin;
+  }> {
   const normalized = slug.trim();
   const categoryMeta = getFutureIndustryBySlug(normalized);
   const supabase = createPublicReadClient();
@@ -1001,7 +1003,7 @@ export async function getIndustryStudyByCategoryOrSlug(slug: string): Promise<{
   }
 
   return { study: null, categoryMeta: undefined, dataOrigin: 'sample' };
-}
+});
 
 export async function getResearchReports(options: {
   researchCategory?: string;
@@ -1055,7 +1057,8 @@ export async function getResearchReports(options: {
   return paginateArray(filtered, page, pageSize, 'sample');
 }
 
-export async function getResearchReportBySlug(slug: string): Promise<ResearchReportItem | null> {
+export const getResearchReportBySlug = cache(
+  async function getResearchReportBySlug(slug: string): Promise<ResearchReportItem | null> {
   const normalized = slug.trim();
   const supabase = createPublicReadClient();
 
@@ -1081,7 +1084,7 @@ export async function getResearchReportBySlug(slug: string): Promise<ResearchRep
   }
 
   return SAMPLE_RESEARCH_REPORTS.find((r) => r.slug === normalized) ?? null;
-}
+});
 
 export async function searchPlatform(options: {
   query?: string;
@@ -1223,7 +1226,8 @@ export async function searchPlatform(options: {
   return paginateArray(hits, page, pageSize, origin);
 }
 
-export async function getPublicWebsiteVisibilitySettings(): Promise<PublicWebsiteVisibilitySettings> {
+export const getPublicWebsiteVisibilitySettings = cache(
+  async function getPublicWebsiteVisibilitySettings(): Promise<PublicWebsiteVisibilitySettings> {
   const defaults: PublicWebsiteVisibilitySettings = {
     siteName: 'REDIC PULSE',
     tagline: 'Stay Informed. Stay Ahead.',
@@ -1274,7 +1278,7 @@ export async function getPublicWebsiteVisibilitySettings(): Promise<PublicWebsit
   }
 
   return defaults;
-}
+});
 
 export async function getHomepageIntelligenceData() {
   const [

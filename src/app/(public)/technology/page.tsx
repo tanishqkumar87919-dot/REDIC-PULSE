@@ -3,15 +3,17 @@ import { VerticalDeskPage } from '@/components/sections/VerticalDeskPage';
 import { TECHNOLOGY_BEATS } from '@/config/module-beats';
 import { getVerticalBySlug } from '@/config/verticals';
 import { getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('technology-ai')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Technology & AI',
   description: vertical.summary,
-};
+  path: '/technology',
+});
 
 export default async function TechnologyPage({
   searchParams,

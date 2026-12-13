@@ -12,15 +12,17 @@ import {
   getFutureIndustryBySlug,
 } from '@/config/future-industries';
 import { getIndustryResearch, getResearchReports } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { formatShortDate } from '@/lib/utils/date';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Industry Research & Verified Reports',
   description:
     'Cited sector reports, verified PDF publications, primary data series, and structured forecasts across 10 core Indian industries.',
-};
+  path: '/research',
+});
 
 export default async function ResearchPage({
   searchParams,

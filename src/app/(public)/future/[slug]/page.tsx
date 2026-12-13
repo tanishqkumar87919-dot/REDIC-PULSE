@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ResearchChartsView } from '@/components/research/ResearchChartsView';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -16,6 +17,11 @@ import {
   getIndustryStudyByCategoryOrSlug,
   getResearchReports,
 } from '@/lib/data/queries';
+import {
+  buildBreadcrumbJsonLd,
+  buildIndustryDossierJsonLd,
+  buildPublicPageMetadata,
+} from '@/lib/seo/structured-data';
 import { formatShortDate } from '@/lib/utils/date';
 
 export const dynamic = 'force-dynamic';
@@ -34,10 +40,15 @@ export async function generateMetadata({
   if (!study && !categoryMeta) {
     return { title: 'Industry Dossier Not Found' };
   }
-  return {
-    title: `${study?.title ?? categoryMeta?.name} · Future Markets`,
-    description: study?.summary ?? categoryMeta?.summary,
-  };
+  const title = `${study?.title ?? categoryMeta?.name} · Future Markets`;
+  const description = study?.summary ?? categoryMeta?.summary ?? '';
+  return buildPublicPageMetadata({
+    title,
+    description,
+    path: `/future/${categoryMeta?.slug ?? study?.slug ?? slug}`,
+    type: 'article',
+    publishedTime: study?.publishedAt,
+  });
 }
 
 export default async function FutureIndustryDetailPage({
@@ -61,6 +72,16 @@ export default async function FutureIndustryDetailPage({
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
+      <JsonLdScript
+        data={[
+          buildIndustryDossierJsonLd(study, sectorSlug),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Future Markets', path: '/future' },
+            { name: categoryMeta?.name ?? study.sector, path: `/future/${sectorSlug}` },
+          ]),
+        ]}
+      />
       {/* Breadcrumb + Sector Switcher */}
       <div className="space-y-4">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-xs text-[var(--rp-text-muted)]">

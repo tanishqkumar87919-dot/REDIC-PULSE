@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleListGrid } from '@/components/cards/ArticleListGrid';
 import { ArticleRichContent } from '@/components/cms/ArticleRichContent';
+import { JsonLdScript } from '@/components/seo/JsonLdScript';
 import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
 import { ReadingHistoryBeacon } from '@/components/user/ReadingHistoryBeacon';
 import { SaveBookmarkButton } from '@/components/user/SaveBookmarkButton';
@@ -14,6 +15,11 @@ import { Container } from '@/components/ui/Container';
 import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getArticleBySlug } from '@/lib/data/queries';
+import {
+  buildBreadcrumbJsonLd,
+  buildNewsArticleJsonLd,
+  buildPublicPageMetadata,
+} from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,10 +45,15 @@ export async function generateMetadata({
     return { title: 'Article Not Found' };
   }
 
-  return {
+  return buildPublicPageMetadata({
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.summary,
-  };
+    path: `/news/${article.slug}`,
+    type: 'article',
+    publishedTime: article.publishedAt,
+    authors: [article.authorName],
+    imageUrl: article.coverImageUrl,
+  });
 }
 
 export default async function NewsDetailPage({
@@ -65,6 +76,17 @@ export default async function NewsDetailPage({
 
   return (
     <Container className="space-y-12 py-12 sm:py-16">
+      <JsonLdScript
+        data={[
+          buildNewsArticleJsonLd(article),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Latest News', path: '/news' },
+            { name: article.categoryName, path: categoryRoute },
+            { name: article.title, path: `/news/${article.slug}` },
+          ]),
+        ]}
+      />
       <ReadingHistoryBeacon
         targetType="article"
         targetId={article.id}
@@ -136,6 +158,8 @@ export default async function NewsDetailPage({
             <img
               src={article.coverImageUrl}
               alt={article.coverImageAlt || article.title}
+              decoding="async"
+              fetchPriority="high"
               className="max-h-[520px] w-full object-cover"
             />
             {article.coverImageCaption ? (

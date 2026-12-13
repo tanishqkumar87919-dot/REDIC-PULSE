@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { INTELLIGENCE_VERTICALS, getVerticalBySlug } from '@/config/verticals';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { checkSupabaseHealth } from '@/lib/supabase/health';
 
 export const dynamic = 'force-dynamic';
@@ -25,10 +26,11 @@ export async function generateMetadata({
     return { title: 'Vertical Not Found' };
   }
 
-  return {
+  return buildPublicPageMetadata({
     title: vertical.name,
     description: vertical.summary,
-  };
+    path: `/verticals/${vertical.slug}`,
+  });
 }
 
 const VERTICAL_TABLE_MAP: Record<string, string> = {

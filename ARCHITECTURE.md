@@ -1,7 +1,7 @@
-# REDIC PULSE — System Architecture (Phase 01)
+# REDIC PULSE — System Architecture (Production Preparation)
 
 > **Tagline:** Stay Informed. Stay Ahead.  
-> **Scope:** Indian News & Business Intelligence Platform Foundation
+> **Scope:** Indian News & Business Intelligence Platform Architecture
 
 ## 1. Directory Structure
 
@@ -49,9 +49,9 @@
 │   │   │   ├── user/            # Authenticated member APIs (`profile`, `follows`, `bookmarks`, `notifications`, `history`)
 │   │   │   ├── admin/           # RBAC-guarded admin, CMS, Market, Module, Research, Bulk (`bulk`), Search (`search`) & Media (`cms/media/[id]`) APIs
 │   │   │   ├── research/[slug]/pdf/route.ts # Verified PDF download resolver with signed Supabase Storage URLs
-│   │   │   ├── cron/publish-scheduled/route.ts # Scheduled article publisher secured by `CRON_SECRET`
-│   │   │   ├── briefing-preferences/route.ts # Server validation + newsletter_subscribers persistence
-│   │   │   ├── contact/route.ts # Newsroom & enterprise contact form API validation
+│   │   │   ├── cron/publish-scheduled/route.ts # Scheduled publishing (`GET` Vercel Cron + `POST` webhook) secured by `CRON_SECRET`
+│   │   │   ├── briefing-preferences/route.ts # Rate-limited validation + `newsletter_subscribers` persistence
+│   │   │   ├── contact/route.ts # Rate-limited newsroom & enterprise contact API validation
 │   │   │   ├── db-status/route.ts # Live database connectivity, RLS & Storage diagnostics
 │   │   │   └── health/route.ts  # Health & Supabase config/connectivity diagnostics
 │   │   ├── error.tsx            # Route-level error boundary
@@ -72,6 +72,7 @@
 │   │   ├── research/            # ResearchChartsView accessible SVG bar/line renderer with Factual vs Forecast tags
 │   │   ├── search/              # SearchFilterBar with query & category filtering
 │   │   ├── sections/            # Reusable VerticalDeskPage section template
+│   │   ├── seo/                 # Safe `JsonLdScript` JSON-LD emitter component
 │   │   ├── showcase/            # Reusable 141-frame smooth-scroll canvas showcase component
 │   │   ├── theme/               # ThemeProvider and accessible Light/Dark ThemeToggle
 │   │   ├── ui/                  # Button, Card, Badge, Pagination, SampleContentBanner, Inputs, Skeleton, Spinner
@@ -90,18 +91,22 @@
 │   │   ├── markets/             # Licensed market-data provider adapter (`provider.ts`) and quote/IPO validators (`validation.ts`)
 │   │   ├── modules/             # Verified Gov/DevHub/Launches validators (`validation.ts`) and shared CRUD/scheduling handler (`api-handler.ts`)
 │   │   ├── research/            # Research dossier/report validators, PDF checks (`validation.ts`) & shared CRUD API handler (`api-handler.ts`)
-│   │   ├── data/                # Public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
+│   │   ├── data/                # React `cache()`-memoized public queries (`queries.ts`), admin DB queries (`admin-queries.ts`), sample dataset (`sample-content.ts`)
+│   │   ├── security/            # Sliding-window HTTP rate limiter (`rate-limit.ts`) for auth, login, forms & PDF downloads
+│   │   ├── seo/                 # Canonical metadata, OpenGraph & XSS-escaped JSON-LD builders (`structured-data.ts`)
 │   │   ├── supabase/            # Browser, SSR server, server-only admin, Proxy session refresh, Storage & health
 │   │   └── utils/               # Lightweight `cn` class helper and `formatShortDate`
 │   ├── types/
-│   │   ├── api.ts               # Standardized API response & health check payloads
+│   │   ├── api.ts               # Standardized API response & health check payloads (`RATE_LIMITED` included)
+│   │   ├── content.ts           # Editorial, market telemetry, research & visibility interfaces
 │   │   ├── database.ts          # Typed PostgreSQL / Supabase table contracts
 │   │   └── domain.ts            # Core platform domain types
-│   └── proxy.ts                 # Next.js 16 request proxy refreshing Supabase Auth cookies
+│   └── proxy.ts                 # Next.js 16 request proxy refreshing Supabase Auth cookies & enforcing route gates
 ├── .env.example                 # Safe documented environment template (no secrets)
-├── next.config.ts               # Strict Next.js configuration & Supabase Storage image remotePatterns
+├── next.config.ts               # Security headers, AVIF/WebP image formats, `/frames/*` immutable cache & Supabase Storage patterns
 ├── postcss.config.mjs           # Tailwind CSS v4 PostCSS plugin configuration
-└── tsconfig.json                # Strict TypeScript config with `@/*` path mapping
+├── tsconfig.json                # Strict TypeScript config with `@/*` path mapping
+└── vercel.json                  # Vercel framework config, daily scheduled publish cron (`0 2 * * *`), and edge HTTP headers
 ```
 
 ## 2. Core Intelligence Verticals (`src/config/verticals.ts`)
@@ -123,12 +128,13 @@
 - **Server Client (`server.ts`)**: async `createServerClient<Database>` wired to Next.js `cookies()` for Server Components and Route Handlers.
 - **Admin Client (`admin.ts`)**: non-persisted `createClient<Database>` strictly for trusted backend jobs.
 - **Session Refresh Proxy (`proxy.ts` + `src/proxy.ts`)**: Next.js 16 `proxy` convention refreshing Supabase Auth cookies on incoming requests while bypassing static/frame assets and safely passing through if Supabase keys are not yet configured.
-- **Storage (`storage.ts`)**: typed helpers for `briefing-media` and `avatars` buckets (`getPublicStorageUrl`, `createSignedStorageUrl`, `createSignedUploadTarget`).
-- **Database Schema Contract (`src/types/database.ts` & `DATABASE.md`)**: 20 canonical domain tables (`users`, `user_roles`, `categories`, `media_library`, `authors`, `tags`, `articles`, `article_sources`, `market_updates`, `ipo_information`, `government_schemes`, `upcoming_launches`, `developer_projects`, `industry_research`, `research_reports`, `newsletter_subscribers`, `bookmarks`, `notifications`, `admin_activity_logs`, `website_settings`) plus `article_tags`, full RLS policies, and Storage buckets (`public-media`, `research-reports`, `user-avatars`) defined in `supabase/migrations/`.
+- **Storage (`storage.ts`)**: typed helpers for `public-media`, `research-reports`, and `user-avatars` buckets (`getPublicStorageUrl`, `createSignedStorageUrl`, `createSignedUploadTarget`).
+- **Database Schema Contract (`src/types/database.ts` & `DATABASE.md`)**: 22 core domain tables plus `article_tags` (**23 RLS-enabled tables** across Migrations `0001`–`0011`) and 3 Storage buckets.
 
-## 5. API & Error Handling Layer (`src/lib/api/`)
-- **`errors.ts`**: `AppError` base class with typed codes (`BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFIGURATION_ERROR`, `UPSTREAM_ERROR`, `TIMEOUT_ERROR`, `INTERNAL_ERROR`). Non-operational errors are scrubbed before leaving the server.
-- **`response.ts`**: `apiSuccess` and `apiError` produce consistent `{ ok, data | error, timestamp }` JSON envelopes.
+## 5. API & Error Handling Layer (`src/lib/api/` & `src/lib/security/`)
+- **`errors.ts`**: `AppError` base class with typed codes (`BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `CONFIGURATION_ERROR`, `UPSTREAM_ERROR`, `TIMEOUT_ERROR`, `INTERNAL_ERROR`). Non-operational errors are scrubbed before leaving the server.
+- **`rate-limit.ts`**: Per-client sliding-window limiter (`429 RATE_LIMITED`, `Retry-After`, `X-RateLimit-*` headers) applied across login, admin login, registration, password reset/verification resend, contact, briefing preferences, and research PDF downloads.
+- **`response.ts`**: `apiSuccess` and `apiError` produce consistent `{ ok, data | error, timestamp }` JSON envelopes (forwarding `Retry-After` headers for `RateLimitError`).
 - **`client.ts`**: `apiRequest` enforces JSON parsing, `AbortController` timeouts, and normalized error propagation.
 
 ## 6. Deployment & Local Scripts

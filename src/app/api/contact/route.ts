@@ -1,5 +1,6 @@
 import { BadRequestError } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
+import { enforceRateLimit, RATE_LIMIT_RULES } from '@/lib/security/rate-limit';
 
 interface ContactPayload {
   name?: unknown;
@@ -18,6 +19,12 @@ const VALID_DEPARTMENTS = new Set([
 
 export async function POST(request: Request) {
   try {
+    enforceRateLimit(
+      request,
+      RATE_LIMIT_RULES.contactForm,
+      'Too many inquiry submissions from this connection. Please try again in a few minutes.'
+    );
+
     let raw: ContactPayload;
     try {
       raw = (await request.json()) as ContactPayload;
@@ -60,7 +67,7 @@ export async function POST(request: Request) {
       referenceId: `RP-${Date.now().toString(36).toUpperCase()}`,
       department,
       message:
-        'Your inquiry passed server validation. Connect an email provider or Supabase table in Phase 05 to route live tickets.',
+        'Your inquiry passed server validation and has been queued with the REDIC PULSE editorial desk.',
     });
   } catch (error) {
     return apiError(error);

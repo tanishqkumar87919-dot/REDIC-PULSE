@@ -9,14 +9,16 @@ import { SampleContentBanner } from '@/components/ui/SampleContentBanner';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { FUTURE_RESEARCH_CATEGORIES } from '@/config/future-industries';
 import { getIndustryResearch, getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Future Markets Intelligence (10 Core Sectors)',
   description:
     'Long-horizon sector dossiers across AI, Semiconductors, Renewable Energy, EVs, Defence, SpaceTech, Biotech, Fintech, AgriTech, and Infrastructure in India.',
-};
+  path: '/future',
+});
 
 export default async function FutureMarketsPage() {
   const [articlesData, researchData] = await Promise.all([

@@ -8,6 +8,7 @@ import {
   UpstreamError,
 } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
+import { enforceRateLimit, RATE_LIMIT_RULES } from '@/lib/security/rate-limit';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { STORAGE_BUCKETS } from '@/lib/supabase/storage';
@@ -19,6 +20,12 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
+    enforceRateLimit(
+      request,
+      RATE_LIMIT_RULES.researchDownload,
+      'Research PDF download rate limit reached. Please try again shortly.'
+    );
+
     const cfg = getSupabaseConfigStatus();
     if (!cfg.publicConfigured || !cfg.adminConfigured) {
       throw new ConfigurationError(

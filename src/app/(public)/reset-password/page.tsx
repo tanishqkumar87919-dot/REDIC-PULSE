@@ -3,13 +3,16 @@ import { PublicAuthClient } from '@/components/auth/PublicAuthClient';
 import { Badge } from '@/components/ui/Badge';
 import { Container } from '@/components/ui/Container';
 import { isSupabasePublicConfigured } from '@/config/env';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Set New Password · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Set New Password',
   description: 'Complete password recovery for your REDIC PULSE account.',
-};
+  path: '/reset-password',
+  noIndex: true,
+});
 
 export default function ResetPasswordPage() {
   return (

@@ -1,15 +1,15 @@
-# REDIC PULSE — Supabase PostgreSQL Database Architecture (Phase 03)
+# REDIC PULSE — Supabase PostgreSQL Database Architecture (Production Ready Schema)
 
 This document explains every table, relationship, index, Row Level Security (RLS) policy, migration file, and Supabase Storage bucket in the **REDIC PULSE** database architecture.
 
 ## Architecture Principles
-- **Zero Duplicate Tables**: One canonical set of 20 domain tables plus the `article_tags` M:N join table — no overlapping `profiles`/`users` or `briefings`/`articles` duplicates.
+- **Zero Duplicate Tables**: One canonical set of 22 domain tables plus the `article_tags` M:N join table (**23 RLS-enabled tables total**) — no overlapping `profiles`/`users` or `briefings`/`articles` duplicates.
 - **Consistent Cross-Module Schema**:
   - Every editorial and vertical module links to `public.categories(id)` (the 7 core verticals).
   - Media references point strictly to `public.media_library(id)`.
   - Lifecycle visibility uses the shared `public.publish_status` enum (`draft`, `in_review`, `scheduled`, `published`, `archived`).
   - All mutable tables share the `public.set_updated_at()` trigger.
-- **Least-Privilege RLS Everywhere**: RLS is enabled on all 21 tables and `storage.objects`, backed by `SECURITY DEFINER` RBAC helpers (`current_user_role_slug()`, `is_editorial_staff()`, `is_admin()`).
+- **Least-Privilege RLS Everywhere**: RLS is enabled on all 23 tables (`public.*`) and `storage.objects`, backed by `SECURITY DEFINER` RBAC helpers (`current_user_role_slug()`, `is_editorial_staff()`, `is_admin()`, `guard_user_role_escalation()`).
 
 ---
 
@@ -153,7 +153,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
 | Bucket ID | Visibility | Max File Size | Allowed MIME Types | Access Policy Summary |
 | :--- | :--- | :--- | :--- | :--- |
 | `public-media` | Public | 10 MB | `image/png`, `image/jpeg`, `image/webp`, `image/svg+xml` | Public read; editorial staff upload/update/delete |
-| `research-reports` | Private | 50 MB | `application/pdf` | Authenticated read (via signed URLs); editorial staff manage |
+| `research-reports` | Private | 50 MB | `application/pdf` | Strict staff/admin reads via signed download API (`/api/research/[slug]/pdf`) per Migration `0011`; editorial staff manage |
 | `user-avatars` | Public | 5 MB | `image/png`, `image/jpeg`, `image/webp` | Public read; user manages objects inside `<auth.uid()>/` prefix |
 
 ---
@@ -164,7 +164,7 @@ This document explains every table, relationship, index, Row Level Security (RLS
    Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 2. **Apply Migrations & Seed to Supabase**:
    - Using Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push` and run `supabase/seed.sql`.
-   - Or run `supabase/migrations/202612130001` through `0005` in order followed by `supabase/seed.sql` inside the Supabase SQL Editor.
+   - Or run `supabase/migrations/202612130001` through `202612130011` in chronological order followed by `supabase/seed.sql` inside the Supabase SQL Editor.
 3. **Validate Local Schema & Live Connectivity**:
    - Offline schema & RLS audit: `npm run db:validate`
    - Live connectivity, RLS isolation (`newsletter_subscribers`, `admin_activity_logs`), and Storage bucket check: visit **`GET /api/db-status`** or **`GET /api/health`**.

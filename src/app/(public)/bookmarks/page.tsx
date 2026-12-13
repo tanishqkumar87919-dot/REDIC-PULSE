@@ -5,13 +5,16 @@ import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { requireAuthenticatedUserPage } from '@/lib/auth/user-guard';
 import { getUserBookmarks, getUserReadingHistory } from '@/lib/auth/user-data';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Saved Bookmarks & Reading History · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Saved Bookmarks & Reading History',
   description: 'Review saved news articles, research reports, and your reading history.',
-};
+  path: '/bookmarks',
+  noIndex: true,
+});
 
 export default async function BookmarksPage() {
   const member = await requireAuthenticatedUserPage('/bookmarks');

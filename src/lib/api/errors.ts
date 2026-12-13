@@ -67,6 +67,40 @@ export class TimeoutError extends AppError {
   }
 }
 
+export interface RateLimitMeta {
+  limit: number;
+  remaining: number;
+  resetAtMs: number;
+  retryAfterSeconds: number;
+}
+
+export class RateLimitError extends AppError {
+  readonly retryAfterSeconds: number;
+  readonly headers: Record<string, string>;
+
+  constructor(
+    meta: RateLimitMeta,
+    message = 'Too many requests. Please wait before trying again.'
+  ) {
+    super(message, {
+      code: 'RATE_LIMITED',
+      statusCode: 429,
+      details: {
+        retryAfterSeconds: meta.retryAfterSeconds,
+        limit: meta.limit,
+        remaining: meta.remaining,
+      },
+    });
+    this.retryAfterSeconds = meta.retryAfterSeconds;
+    this.headers = {
+      'Retry-After': String(meta.retryAfterSeconds),
+      'X-RateLimit-Limit': String(meta.limit),
+      'X-RateLimit-Remaining': String(meta.remaining),
+      'X-RateLimit-Reset': String(Math.ceil(meta.resetAtMs / 1000)),
+    };
+  }
+}
+
 export function normalizeAppError(error: unknown): AppError {
   if (error instanceof AppError) {
     return error;

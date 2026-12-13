@@ -5,13 +5,16 @@ import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { requireAuthenticatedUserPage } from '@/lib/auth/user-guard';
 import { getUserNotifications } from '@/lib/auth/user-data';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Notifications · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Notifications',
   description: 'Breaking updates, policy alerts, research releases, and account notifications.',
-};
+  path: '/notifications',
+  noIndex: true,
+});
 
 export default async function NotificationsPage() {
   const member = await requireAuthenticatedUserPage('/notifications');

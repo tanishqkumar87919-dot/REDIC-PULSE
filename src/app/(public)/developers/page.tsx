@@ -7,16 +7,18 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { DEVELOPER_ENTRY_TYPES } from '@/config/module-beats';
 import { getVerticalBySlug } from '@/config/verticals';
 import { getDeveloperProjects, getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { cn } from '@/lib/utils/cn';
 
 export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('developer-ecosystem')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Developer Hub — Repos, Tools, APIs, Events & Releases',
   description: vertical.summary,
-};
+  path: '/developers',
+});
 
 export default async function DevelopersPage({
   searchParams,

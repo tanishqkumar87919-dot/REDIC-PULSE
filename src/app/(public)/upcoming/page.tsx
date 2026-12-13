@@ -7,16 +7,18 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { UPCOMING_LAUNCH_TYPES } from '@/config/module-beats';
 import { getVerticalBySlug } from '@/config/verticals';
 import { getPaginatedArticles, getUpcomingLaunches } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { cn } from '@/lib/utils/cn';
 
 export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('upcoming-launches')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Upcoming Launches & Verified Announcements',
   description: vertical.summary,
-};
+  path: '/upcoming',
+});
 
 const LAUNCH_STATUS_BADGE: Record<string, 'electric' | 'warning' | 'positive' | 'negative'> = {
   announced: 'electric',

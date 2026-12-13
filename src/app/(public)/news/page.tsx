@@ -12,16 +12,18 @@ import { FollowCategoryButton } from '@/components/user/FollowCategoryButton';
 import { getVerticalBySlug, INTELLIGENCE_VERTICALS } from '@/config/verticals';
 import { getViewerEngagementState } from '@/lib/auth/user-data';
 import { getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { cn } from '@/lib/utils/cn';
 import type { VerticalSlug } from '@/types/domain';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Latest News',
   description:
     'Latest Indian business, market, technology, policy, launch, open-source, and research briefings from REDIC PULSE.',
-};
+  path: '/news',
+});
 
 export default async function LatestNewsPage({
   searchParams,

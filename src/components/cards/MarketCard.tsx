@@ -79,20 +79,22 @@ export function MarketCard({
   const isUnavailable = dataStatus === 'unavailable' || valueLabel === 'Unavailable';
 
   return (
-    <Card className={cn('font-sans', className)}>
-      <CardHeader className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs font-semibold tracking-wider text-[var(--rp-text-primary)]">
+    <Card className={cn('min-w-0 overflow-hidden font-sans', className)}>
+      <CardHeader className="flex min-w-0 items-center justify-between gap-2">
+        <span className="min-w-0 truncate font-mono text-xs font-semibold tracking-wider text-[var(--rp-text-primary)]">
           {symbol}
         </span>
-        <Badge variant="neutral">{exchange}</Badge>
+        <Badge variant="neutral" className="shrink-0">
+          {exchange}
+        </Badge>
       </CardHeader>
 
-      <CardBody className="space-y-2.5">
+      <CardBody className="min-w-0 space-y-2.5">
         <p className="text-xs font-medium text-[var(--rp-text-muted)]">{name}</p>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <span
             className={cn(
-              'font-mono tracking-tight tabular-nums',
+              'min-w-0 break-words font-mono tracking-tight tabular-nums',
               isUnavailable
                 ? 'text-lg font-medium text-[var(--rp-text-muted)]'
                 : 'text-2xl font-semibold text-[var(--rp-text-primary)]'
@@ -100,19 +102,19 @@ export function MarketCard({
           >
             {valueLabel}
           </span>
-          <Badge variant={badgeVariant} className={deltaColor}>
+          <Badge variant={badgeVariant} className={cn('max-w-full', deltaColor)}>
             {deltaLabel}
           </Badge>
         </div>
       </CardBody>
 
-      <CardFooter className="flex flex-col items-start gap-1 font-mono text-[10px] text-[var(--rp-text-muted)]">
-        <div className="flex w-full items-center justify-between gap-2">
-          <span className="truncate">{updatedLabel}</span>
+      <CardFooter className="flex min-w-0 flex-col items-start gap-1 font-mono text-[10px] text-[var(--rp-text-muted)]">
+        <div className="flex w-full min-w-0 items-center justify-between gap-2">
+          <span className="min-w-0 flex-1 truncate">{updatedLabel}</span>
           {statusTag ? <span className="shrink-0 uppercase">{statusTag}</span> : null}
         </div>
         {recordedAtLabel ? (
-          <span className="text-[10px] text-[var(--rp-text-muted)]">
+          <span className="max-w-full break-words text-[10px] text-[var(--rp-text-muted)]">
             Timestamp: {recordedAtLabel}
           </span>
         ) : null}

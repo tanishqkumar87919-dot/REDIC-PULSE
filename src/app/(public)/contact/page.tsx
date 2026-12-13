@@ -3,12 +3,14 @@ import { ContactForm } from '@/components/forms/ContactForm';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Contact Us',
   description:
     'Contact the REDIC PULSE editorial newsroom, markets research team, or enterprise partnerships desk.',
-};
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (

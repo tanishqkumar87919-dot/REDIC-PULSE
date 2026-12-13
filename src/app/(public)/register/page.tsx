@@ -5,14 +5,17 @@ import { Badge } from '@/components/ui/Badge';
 import { Container } from '@/components/ui/Container';
 import { isSupabasePublicConfigured } from '@/config/env';
 import { getAuthenticatedUserSession } from '@/lib/auth/user-guard';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Register · REDIC PULSE',
+export const metadata: Metadata = buildPublicPageMetadata({
+  title: 'Register',
   description:
     'Create a verified REDIC PULSE member account to bookmark intelligence briefs, follow sectors, and personalize your news feed.',
-};
+  path: '/register',
+  noIndex: true,
+});
 
 export default async function RegisterPage() {
   const session = await getAuthenticatedUserSession();

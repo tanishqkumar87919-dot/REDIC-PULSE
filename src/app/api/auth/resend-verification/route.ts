@@ -2,10 +2,17 @@ import { getPublicEnv, isSupabasePublicConfigured } from '@/config/env';
 import { BadRequestError, ConfigurationError } from '@/lib/api/errors';
 import { apiError, apiSuccess } from '@/lib/api/response';
 import { validateEmailInput } from '@/lib/auth/validation';
+import { enforceRateLimit, RATE_LIMIT_RULES } from '@/lib/security/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
   try {
+    enforceRateLimit(
+      request,
+      RATE_LIMIT_RULES.authRecovery,
+      'Please wait briefly before requesting another verification email.'
+    );
+
     if (!isSupabasePublicConfigured()) {
       throw new ConfigurationError('Supabase Auth is not configured.');
     }

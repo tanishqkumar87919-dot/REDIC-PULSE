@@ -4,14 +4,16 @@ import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { checkSupabaseHealth } from '@/lib/supabase/health';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Newsletter & Briefings',
   description:
     'Subscribe to REDIC PULSE morning dispatches, NSE/BSE market close summaries, and weekly sector research.',
-};
+  path: '/newsletter',
+});
 
 const EDITIONS = [
   {

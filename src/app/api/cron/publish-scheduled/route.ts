@@ -46,3 +46,10 @@ export async function POST(request: Request) {
     return apiError(error);
   }
 }
+
+/**
+ * Vercel Cron invokes scheduled endpoints via HTTP GET with `Authorization: Bearer $CRON_SECRET`.
+ */
+export async function GET(request: Request) {
+  return POST(request);
+}

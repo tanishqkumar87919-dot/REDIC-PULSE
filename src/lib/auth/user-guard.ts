@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { isSupabasePublicConfigured } from '@/config/env';
 import { ConfigurationError, ForbiddenError, UnauthorizedError } from '@/lib/api/errors';
@@ -49,7 +50,8 @@ interface RawMemberProfileRow {
  * Resolves the current authenticated Supabase user + `public.users` RBAC profile
  * for public member routes (`/profile`, `/bookmarks`, `/notifications`) and APIs.
  */
-export async function getAuthenticatedUserSession(): Promise<MemberSessionResult> {
+export const getAuthenticatedUserSession = cache(
+  async function getAuthenticatedUserSession(): Promise<MemberSessionResult> {
   if (!isSupabasePublicConfigured()) {
     return {
       status: 'unconfigured',
@@ -125,7 +127,7 @@ export async function getAuthenticatedUserSession(): Promise<MemberSessionResult
       user: null,
     };
   }
-}
+});
 
 export async function requireAuthenticatedUserPage(nextPath: string): Promise<AuthenticatedMember> {
   const session = await getAuthenticatedUserSession();

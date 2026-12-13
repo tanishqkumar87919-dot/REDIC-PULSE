@@ -7,6 +7,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { GOVERNMENT_SCHEME_CATEGORIES } from '@/config/module-beats';
 import { getVerticalBySlug } from '@/config/verticals';
 import { getGovernmentSchemes, getPaginatedArticles } from '@/lib/data/queries';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 import { cn } from '@/lib/utils/cn';
 import { formatShortDate } from '@/lib/utils/date';
 
@@ -14,10 +15,11 @@ export const dynamic = 'force-dynamic';
 
 const vertical = getVerticalBySlug('government-policies')!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Government Schemes, Policies & Public Initiatives',
   description: vertical.summary,
-};
+  path: '/government',
+});
 
 export default async function GovernmentPage({
   searchParams,

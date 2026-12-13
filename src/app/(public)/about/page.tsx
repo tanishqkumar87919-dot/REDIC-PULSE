@@ -7,12 +7,14 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SITE_CONFIG } from '@/config/site';
+import { buildPublicPageMetadata } from '@/lib/seo/structured-data';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicPageMetadata({
   title: 'About Us',
   description:
     'About REDIC PULSE — Stay Informed. Stay Ahead. India-focused news, capital markets, technology, policy, and research intelligence.',
-};
+  path: '/about',
+});
 
 const DESK_LINKS = [
   { code: '01', name: 'Business & Startups', href: '/business', desc: 'Venture funding, corporate strategy, M&A, and founder execution.' },
