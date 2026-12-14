@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MarketCard } from '@/components/cards/MarketCard';
 import { BriefingPreferencesForm } from '@/components/forms/BriefingPreferencesForm';
+import { ApiPredictionGraphsPanel } from '@/components/markets/ApiPredictionGraphsPanel';
 import { LiveRatePredictionBoard } from '@/components/markets/LiveRatePredictionBoard';
 import { ScrollSequenceShowcase } from '@/components/showcase/ScrollSequenceShowcase';
 import { Badge } from '@/components/ui/Badge';
@@ -305,6 +306,8 @@ export default async function HomePage() {
               />
             ))}
           </div>
+
+          <ApiPredictionGraphsPanel initialPayload={data.externalPredictions} />
         </Container>
       </section>
 

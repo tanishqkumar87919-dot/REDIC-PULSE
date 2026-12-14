@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { MarketCard } from '@/components/cards/MarketCard';
+import { ApiPredictionGraphsPanel } from '@/components/markets/ApiPredictionGraphsPanel';
 import { LiveRatePredictionBoard } from '@/components/markets/LiveRatePredictionBoard';
 import { VerticalDeskPage } from '@/components/sections/VerticalDeskPage';
 import { Badge } from '@/components/ui/Badge';
@@ -77,11 +78,12 @@ export default async function MarketsPage({
       </div>
 
       {/* Live Rate Prediction Interactive Chart Terminal */}
-      <section className="space-y-4">
+      <section className="space-y-6">
         <LiveRatePredictionBoard
           initialSeriesList={marketData.liveSeries}
           defaultSymbol="USD/INR"
         />
+        <ApiPredictionGraphsPanel initialPayload={marketData.externalPredictions} />
       </section>
 
       {/* Benchmarks, Bullion (Gold & Silver) & USD/INR — Bold Black & Charcoal Market Board */}

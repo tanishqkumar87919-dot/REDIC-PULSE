@@ -24,6 +24,10 @@ import {
   type LiveMarketSeriesPayload,
 } from '@/lib/markets/live-series';
 import {
+  getExternalPredictionFeeds,
+  type ExternalPredictionFeedsPayload,
+} from '@/lib/markets/prediction-feeds';
+import {
   SAMPLE_ARTICLES,
   SAMPLE_DEVELOPER_PROJECTS,
   SAMPLE_GOVERNMENT_SCHEMES,
@@ -388,13 +392,21 @@ export const getArticleBySlug = cache(async function getArticleBySlug(slug: stri
 export async function getMarketUpdates(): Promise<{
   items: MarketUpdateItem[];
   liveSeries: LiveMarketSeriesPayload[];
+  externalPredictions: ExternalPredictionFeedsPayload;
   dailySummaries: MarketUpdateItem[];
   configuredProviderName: string | null;
   checkedAtIso: string;
   dataOrigin: DataOrigin;
 }> {
-  const [{ quotes: providerQuotes, configuredProviderName, checkedAtIso }, liveSeries] =
-    await Promise.all([fetchLicensedProviderQuotes(), getAllLiveBenchmarkSeries('1mo')]);
+  const [
+    { quotes: providerQuotes, configuredProviderName, checkedAtIso },
+    liveSeries,
+    externalPredictions,
+  ] = await Promise.all([
+    fetchLicensedProviderQuotes(),
+    getAllLiveBenchmarkSeries('1mo'),
+    getExternalPredictionFeeds(),
+  ]);
 
   const seriesBySymbol = new Map<string, LiveMarketSeriesPayload>(
     liveSeries.map((entry) => [entry.symbol.toUpperCase(), entry])
@@ -530,6 +542,7 @@ export async function getMarketUpdates(): Promise<{
   return {
     items,
     liveSeries,
+    externalPredictions,
     dailySummaries,
     configuredProviderName:
       configuredProviderName ??
@@ -1367,6 +1380,7 @@ export async function getHomepageIntelligenceData() {
     featured: featuredArticles.items,
     markets: marketUpdates.items,
     liveSeries: marketUpdates.liveSeries,
+    externalPredictions: marketUpdates.externalPredictions,
     marketCheckedAtIso: marketUpdates.checkedAtIso,
     marketProviderName: marketUpdates.configuredProviderName,
     business: businessArticles.items,

@@ -1,6 +1,6 @@
-# REDIC PULSE — Final Testing Report (Bold Architectural Boxes, Black + Yellow Redesign & Live Rate Prediction Graphs)
+# REDIC PULSE — Final Testing Report (Free External Prediction APIs, Bold Architectural Boxes, Black + Yellow Redesign & Live Rate Prediction Graphs)
 
-**Status Summary**: All local automated unit/validation suites, clean Next.js `16.5.1` production build, bold architectural framing + Black + Yellow editorial redesign QA, interactive Live Rate Prediction graph verification (`USD/INR`, `NIFTY 50`, `SENSEX`, `BANK NIFTY`, `GOLD`, `SILVER` via `/api/markets/live-series`), Light & Dark theme checks, scrolling transition checks, and Desktop (`1440×900`) + Mobile (`390×844`) responsive checks **passed** against `http://localhost:4174` with `0` console/page/HTTP `500` errors. Because live Supabase project credentials (`.env.local`) and Vercel CLI authentication are not configured in this sandbox, authenticated database mutations, authenticated admin interiors, and remote Vercel/Supabase provisioning remain unexecuted and are documented in [`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md) and [`../DEPLOYMENT.md`](../DEPLOYMENT.md).
+**Status Summary**: All local automated unit/validation suites, clean Next.js `16.5.1` production build (including `/api/markets/predictions` and `/api/markets/live-series`), bold architectural framing + Black + Yellow editorial redesign QA, interactive Live Rate Prediction graph verification (`USD/INR`, `NIFTY 50`, `SENSEX`, `BANK NIFTY`, `GOLD`, `SILVER`), **free zero-API-key external prediction APIs** (`Polymarket Gamma API` + `Polymarket Data API v2` live central-bank/rate odds and `IMF World Economic Outlook DataMapper API` 2022–2031 India CPI & GDP forecasts via `ApiPredictionGraphsPanel`), Light & Dark theme checks, scrolling transition checks, and Desktop (`1440×900`) + Mobile (`390×844`) responsive checks **passed** against `http://localhost:4174` with `0` console/page/HTTP `500` errors. Because live Supabase project credentials (`.env.local`) and Vercel CLI authentication are not configured in this sandbox, authenticated database mutations, authenticated admin interiors, and remote Vercel/Supabase provisioning remain unexecuted and are documented in [`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md) and [`../DEPLOYMENT.md`](../DEPLOYMENT.md).
 
 ---
 
@@ -19,7 +19,7 @@ Executed cleanly on Node/TypeScript/Next.js `16.5.1` (Turbopack):
 | `npm run phase11:test` | Phase 11 Bulk operations RBAC, 50-row cap, Migration `0011` `research-reports` bucket lockdown, sitemap/robots/revalidation files | **PASSED** (`5/5` tests) |
 | `npm run phase12:test` | Phase 12 sliding-window rate limiter (`429`, `Retry-After`), XSS-safe `serializeJsonLd`, canonical/OG builders, 8 guarded routes, secret isolation, `next.config.ts` & `vercel.json` | **PASSED** (`7/7` checks) |
 | `npm run typecheck` | Full-repo `tsc --noEmit` strict typechecking | **PASSED** (`0` errors) |
-| `npm run build` | Clean Next.js production build (`33/33` static pages + dynamic SSR/API routes including `/api/markets/live-series`) | **PASSED** (`Compiled successfully in 2.3s`, `Finished TypeScript in 6.3s`) |
+| `npm run build` | Clean Next.js production build (`33/33` static pages + dynamic SSR/API routes including `/api/markets/live-series` and `/api/markets/predictions`) | **PASSED** (`Compiled successfully in 15.9s`, `Finished TypeScript in 4.6s`) |
 
 ---
 
@@ -33,6 +33,11 @@ Verified in headless Chrome (`1df7f1f5-a6c4-4333-813a-c6d38de1091c`):
   - Verified interactive switching from `USD/INR` (`1M TREND`, observed `92.3180`, projected `+7 Sessions` `92.0616`, `R² 0.63`) to `NIFTY 50` + `5D LIVE` + `↻ SYNC LIVE` (`GET /api/markets/live-series?symbol=NIFTY%2050&range=5d` -> HTTP `200`, observed `25,921.80`, `+32 Hours` target `26,031.51`).
   - SVG graph renders observed historical session lines alongside dashed `#F5C518` OLS linear + EMA forecast trajectory and shaded ±1.28σ empirical volatility corridor.
 - **Themes & Showcase HUD**: Verified Light (`#F8F7F2` Off-White) and Dark (`#171717` Deep Black / `#222222` Charcoal) modes, zero mobile HUD overlap over `#headlines` or `#markets`, **`0` console errors, `0` uncaught `pageerror`, `0` HTTP `500` responses**.
+- **Free Zero-Key External Prediction APIs (`ApiPredictionGraphsPanel` + `/api/markets/predictions`)**:
+  - Verified live integration in headless Chrome (`361df340-95a7-41ea-9133-cc688bf8a08f`) on Desktop (`1440×900`: `/`, `/markets`) and Mobile (`390×844`: `/`, `/markets`), plus `/newsletter`:
+    - **Polymarket Gamma API + Data API v2 (`https://gamma-api.polymarket.com/events` & `https://data-api.polymarket.com/v2/prices-history`)**: Rendered active central-bank/rate prediction events (`Fed Decision in January?`, `Bank of Japan Decision in December`, `ECB Interest Rates: December 2026`, `What will Fed Rate hit in 2027?`) with interactive event tabs, SVG probability curves with hover readouts (`25 bps increase: 66.5%`), outcome probability bars, and live `↻ SYNC PREDICTION APIS` (`GET /api/markets/predictions` -> HTTP `200`, rate-limited via `RATE_LIMIT_RULES.marketLiveRead`). Note: one transient mobile SSR load showed the honest fallback state (`"Live Polymarket prediction feed temporarily unavailable."`) when the `4.5s` upstream timeout hit before recovering cleanly on `/markets`.
+    - **IMF WEO DataMapper API (`https://www.imf.org/external/datamapper/api/v1/{PCPIPCH|NGDP_RPCH}/IND`)**: Rendered interactive `CPI Inflation Forecast` and `Real GDP Growth Forecast` (`2022–2031`) bar charts distinguishing observed historical values from official IMF forecasts (`2031: 4%` CPI / `6.8%` GDP) with hover inspection.
+    - Confirmed `141/141` scroll showcase progression, `0` console/pageerrors, `0` HTTP `>= 400` failures, and `0px` horizontal overflow across Desktop (`1440px`) and Mobile (`390px`).
 
 ---
 
